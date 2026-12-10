@@ -9,7 +9,7 @@
   // An <img> for a sprite key. scale = whole-number multiple of the native size.
   function imgEl(key, scale) {
     var i = new Image(); i.className = 'px'; i.alt = '';
-    if (key.indexOf('gen/') === 0) i.src = N.IMG[key].toDataURL(); else i.src = 'assets/' + key + '.png';
+    if (key.indexOf('gen/') === 0) i.src = N.IMG[key].toDataURL(); else i.src = 'assets/' + key + '.png' + (N.VERSION ? '?v=' + N.VERSION : '');
     var im = N.IMG[key];
     if (im && scale) { var w = im.naturalWidth || im.width; i.style.width = (w * scale) + 'px'; i.style.height = 'auto'; }
     return i;

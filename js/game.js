@@ -17,12 +17,15 @@
   N.seedsFound = function () { return Object.keys(S.got).length; };
   function germCount() { return S.pots.filter(function (p) { return p.germ; }).length; }
   function buff(id) { return S && S.buffs[id] > 0; }
-  // ---- energy: walking, fighting, planting and so on all wear the ranger down ----
+  // ---- energy: walking, fighting, planting and so on all wear you down ----
+  function checkTired() {
+    if (S.energy <= 0.06) { S.faint = true; return; }
+    if (S.energy < 3 && S.tiredDay !== S.day) { S.tiredDay = S.day; ui.toast('Running low on energy! Have lunch at the shed or knock off work before you pass out.', 3400); }
+  }
   N.spend = function (n) {
     if (!S || !n) return;
     S.energy = Math.max(0, S.energy - n);
-    if (S.energy <= 0.01 && S.tiredDay !== S.day) { S.tiredDay = S.day; ui.toast('You are exhausted! Have lunch at the shed or knock off work.', 3200); }
-    ui.hud();
+    checkTired(); ui.hud();
   };
   N.exhausted = function () { return S && S.energy <= 0.01; };
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
@@ -389,6 +392,7 @@
   // ================= UPDATE =================
   function update(dt) {
     var m = G.map, p = G.player;
+    if (S.faint && !G.busy && !ui.blocking && !N.battleActive()) { passOut(); return; }
     G.noEnc = Math.max(0, G.noEnc - dt);
     G.hudT += dt; if (G.hudT > 0.5) { G.hudT = 0; ui.hud(); }
     // movement along path
@@ -444,7 +448,7 @@
   function onCellEnter() {
     var pc = pcell(), m = G.map;
     S.energy = Math.max(0, S.energy - (m.id === 'ngahere' ? 0.045 : 0.025));
-    if (S.energy <= 0.01 && S.tiredDay !== S.day) N.spend(0);
+    checkTired();
     for (var i = 0; i < m.ents.length; i++) {
       var e = m.ents[i];
       if (e.type === 'exit' && e.cells.some(function (c) { return c[0] === pc[0] && c[1] === pc[1]; })) { changeMap(e); return; }
@@ -664,19 +668,54 @@
       await ui.say('Tap a planted pot to use them. You can find more lying around the ngahere.');
     } else if (S.lunchDay !== S.day) {
       S.lunchDay = S.day; S.energy = Math.min(S.maxEnergy, S.energy + 4); N.audio.play('good'); ui.hud();
-      await ui.say(N.pick(['Lunch! A cheese sandwich, slightly squashed. Delicious. (+4 energy)', 'Lunch! Leftover pasta, eaten cold on an upturned bucket. (+4 energy)', 'Lunch! A mandarin and half a muesli bar. Peak ranger. (+4 energy)']));
+      await ui.say(N.pick(['Lunch! A cheese sandwich, slightly squashed. Delicious. (+4 energy)', 'Lunch! Leftover pasta, eaten cold on an upturned bucket. (+4 energy)', 'Lunch! A mandarin and half a muesli bar. Peak conservation. (+4 energy)']));
     } else ui.toast('You already had lunch today. The shed is out of sandwiches.');
   }
 
   // ---- the Rat King ----
   async function tapDen() {
     if (!S.denOpen) return;
-    await ui.say(['The log rustles. Something small and very smug steps out.', 'It is the Rat King. Gold crown, red cape, bandaged tail stub. He lost most of his tail to a trap long ago and has never forgiven the nursery.', '"Another ranger? My rats have eaten better seedlings than yours, ' + S.name + '."'], { pic: 'bosses/rat_king', name: 'Rat King' });
+    await ui.say(['The log rustles. Something small and very smug steps out.', 'It is the Rat King. Gold crown, red cape, bandaged tail stub. He lost most of his tail to a trap long ago and has never forgiven the nursery.', '"Another do-gooder? My rats have eaten better seedlings than yours, ' + S.name + '."'], { pic: 'bosses/rat_king', name: 'Rat King' });
     var res = await N.startBattle('rat_king', { bg: 'tiles/forest_floor' });
     if (res.result !== 'win') return;
     S.won = true; N.audio.play('win'); ui.hud();
     await ui.fade('The ngahere is quiet.\nThen the tūī starts up.', function () { return N.sleep(600); });
     ui.ending();
+  }
+
+  // ---- running out of energy: you pass out and wake at the shed, minus some loot and all buffs ----
+  async function passOut() {
+    S.faint = false; G.busy = true; G.player.path = []; G.pending = null;
+    var inNg = G.map.id === 'ngahere', lost = [], dropped = [];
+    if (inNg) {
+      var pc = pcell(), cells = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1]];
+      var n = Math.min(2, S.seeds.length);
+      for (var i = 0; i < n; i++) {
+        var id = S.seeds.splice(Math.floor(Math.random() * S.seeds.length), 1)[0], c = cells[i + 1] || [0, 0];
+        var cx = pc[0] + c[0], cy = pc[1] + c[1];
+        if (!G.map.walk(cx, cy)) { cx = pc[0]; cy = pc[1]; }
+        G.map.add(N.E('pickup', 'objects/seed_pickup', cx, cy, { kind: 'seed', seed: id, id: 'pk0.' + Math.random() }));
+        dropped.push(N.seed[id].maori);
+      }
+    }
+    var f = Math.ceil(S.fert / 2), sp = Math.ceil(S.speed / 2);
+    S.fert -= f; S.speed -= sp;
+    if (f) lost.push(f + ' fertiliser'); if (sp) lost.push(sp + ' speed grow');
+    var nb = Object.keys(S.buffs).length; S.buffs = {};
+    await ui.fade('Everything goes dark...', function () {
+      G.map = G.maps.nursery; S.map = 'nursery';
+      G.player.x = 16 * T + 16; G.player.y = 8 * T + 28; G.player.dir = 'down';
+      G.follower.x = G.player.x; G.follower.y = G.player.y; S.energy = 6; refreshOcc(); ui.hud();
+    });
+    var lines = ['You wake up on a bag of potting mix beside the shed. A sparrow is staring at you, concerned.'];
+    var l2 = [];
+    if (nb) l2.push('All ' + (nb > 1 ? nb + ' ' : '') + 'buff' + (nb > 1 ? 's' : '') + ' wore off.');
+    if (lost.length) l2.push('You lost ' + lost.join(' and ') + ' on the way back.');
+    if (dropped.length) l2.push('You dropped ' + dropped.join(' and ') + ' seed' + (dropped.length > 1 ? 's' : '') + ' where you fell. Go and find ' + (dropped.length > 1 ? 'them' : 'it') + '.');
+    if (!l2.length) l2.push('At least you had nothing to lose.');
+    lines.push(l2.join('\n'), 'You are at half energy. Have lunch, and knock off work before you do that again!');
+    await ui.say(lines);
+    G.busy = false; N.save();
   }
 
   // ================= DAY CYCLE =================
@@ -849,7 +888,7 @@
     ['nursery', 'ngahere'].forEach(function (mid) {
       G.maps[mid].ents.forEach(function (e) {
         if (!e.id || e.type === 'wander') return;
-        if (/^(sp|pk)0\./.test(e.id)) { if (!e.dead) w.extra.push({ map: mid, type: e.type, enemy: e.enemy, kind: e.kind, tx: e.tx, ty: e.ty }); return; }
+        if (/^(sp|pk)0\./.test(e.id)) { if (!e.dead) w.extra.push({ map: mid, type: e.type, enemy: e.enemy, kind: e.kind, seed: e.seed, tx: e.tx, ty: e.ty }); return; }
         if (e.dead) w.dead.push(mid + ':' + e.id);
         if (e.open) w.open.push(mid + ':' + e.id);
         if (e.shaken) w.shaken.push(mid + ':' + e.id);
@@ -871,6 +910,7 @@
     (w.extra || []).forEach(function (x) {
       var m = G.maps[x.map];
       if (x.type === 'weed') m.add(N.E('weed', 'weeds/' + x.enemy, x.tx, x.ty, { id: 'sp0.' + Math.random(), enemy: x.enemy, solid: true }));
+      else if (x.kind === 'seed') m.add(N.E('pickup', 'objects/seed_pickup', x.tx, x.ty, { kind: 'seed', seed: x.seed, id: 'pk0.' + Math.random() }));
       else m.add(N.E('pickup', null, x.tx, x.ty, { kind: x.kind, id: 'pk0.' + Math.random() }));
     });
     G.map = G.maps[S.map] || nu; S.map = G.map.id;
@@ -883,7 +923,7 @@
 
   N.start = async function (name, saved) {
     if (saved) { S = N.S = saved.S; if (S.maxEnergy < 12) { S.maxEnergy = 12; S.energy = 12; } S.lunchDay = S.lunchDay || 0; } else {
-      name = String(name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14) || 'Ranger';
+      name = String(name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14) || 'Friend';
       S = N.S = newState(name); N.clearSave();
     }
     initWorld();

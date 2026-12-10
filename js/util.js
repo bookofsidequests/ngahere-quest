@@ -26,7 +26,7 @@
           n++; if (onProgress) onProgress(n / list.length);
           if (n === list.length) resolve();
         };
-        im.src = 'assets/' + k + '.png';
+        im.src = 'assets/' + k + '.png' + (N.VERSION ? '?v=' + N.VERSION : '');
         N.IMG[k] = im;
       });
     });

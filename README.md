@@ -48,12 +48,18 @@ GitHub Pages, deployed from the root of `main`. Push to `main` and it is live.
 | `js/game.js` | State, tap-to-move, interactions, day cycle |
 | `assets/` | The pixel sprite pack (see `assets/README.md`) |
 | `qr.png`, `share.html`, `tools/make_qr.py` | QR code for the link |
+| `tools/bump_version.py` | Cache-busting version stamp (run before each push) |
+| `tools/make_conservationist.py` | Rebuilds the player sprites from `tools/original_ranger/` |
+
+## Cache busting
+
+Scripts, styles and sprites carry a `?v=` stamp so phones always load the latest build. Run `python3 tools/bump_version.py` before each push.
 
 ## Rendering notes
 
 - Art is drawn at 2x Stardew density: one tile is 32x32 px.
 - The canvas uses `image-rendering: pixelated` and scales by whole numbers only (the scale is chosen per screen so pixels stay crisp).
-- Sprites are anchored bottom centre and y-sorted so the ranger walks behind trees.
+- Sprites are anchored bottom centre and y-sorted so the player walks behind trees.
 
 ## Tuning
 

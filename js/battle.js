@@ -98,7 +98,7 @@
       b.wrong++; N.audio.play('bad');
       var wm = d.wrong && d.wrong[a];
       await msg(wm || (label + ' does nothing useful on the ' + d.name.toLowerCase() + '.'));
-      if (b.wrong >= 3) { b.wrong = 0; await msg('Ranger tip: ' + d.tip); }
+      if (b.wrong >= 3) { b.wrong = 0; await msg('Tip: ' + d.tip); }
     }
   }
 
@@ -210,7 +210,7 @@
       g.drawImage(im, ex - im.width * es / 2 + ox, ey - im.height * es + 2 * es + oy + bob, im.width * es, im.height * es);
     }
     g.restore();
-    // ranger (back view)
+    // player (back view)
     var pox = 0; if (f.playerHit > 0) { f.playerHit -= dt * 1000; pox = Math.round(Math.sin(b.t * 80) * 4); }
     g.drawImage(pl, px - pl.width * ps / 2 + pox, py - pl.height * ps + 2 * ps, pl.width * ps, pl.height * ps);
     // trap markers for the boss

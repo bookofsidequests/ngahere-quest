@@ -98,7 +98,7 @@
   // ---- HUD ----
   ui.hud = function () {
     var S = N.S; if (!S) return;
-    $('hud-day').textContent = 'Day ' + S.day;
+    $('hud-day').textContent = 'Day ' + S.day + '  ' + N.clockText(); $('hud-day').classList.toggle('late', S.clock >= 930);
     $('hud-seeds').textContent = 'Seeds ' + N.seedsFound() + '/12';
     $('hud-crit').textContent = 'Critters ' + Object.keys(S.spotted).length + '/11';
     var en = $('hud-energy'); en.textContent = 'Energy ';
@@ -111,7 +111,7 @@
       b.appendChild(document.createTextNode(S.buffs[id] + 'd')); b.title = N.critter[id].maori + ': ' + N.critter[id].buff;
       bf.appendChild(b);
     });
-    var k = $('b-knock'); k.textContent = S.map === 'nursery' ? 'Knock off work' : 'Knock off';
+    var k = $('b-knock'); k.textContent = S.map === 'nursery' && window.innerWidth >= 340 ? 'Knock off work' : 'Knock off';
     k.classList.toggle('accent', S.map === 'nursery');
     $('b-sound').textContent = N.audio.on ? 'Sound on' : 'Sound off';
     $('title-sound').textContent = N.audio.on ? 'Sound on' : 'Sound off';

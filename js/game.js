@@ -11,13 +11,21 @@
   function newState(name) {
     var pots = []; for (var i = 0; i < 12; i++) pots.push({ seed: null, prog: 0, germ: false, water: 0, over: false, fert: false, prob: null, hp: 3 });
     return { name: name, day: 1, map: 'nursery', tools: {}, seeds: [], got: {}, fert: 0, speed: 0, pots: pots, traps: [false, false, false, false],
-      buffs: {}, spotted: {}, seen: {}, learned: {}, stage: 0, potsOut: false, denOpen: false, won: false, energy: 12, maxEnergy: 12, lunchDay: 0, cuppaDay: 0, tiredDay: 0, critMiss: {}, snacks: 3,
+      buffs: {}, spotted: {}, seen: {}, learned: {}, stage: 0, potsOut: false, denOpen: false, won: false, energy: 12, maxEnergy: 12, lunchDay: 0, cuppaDay: 0, tiredDay: 0, critMiss: {}, snacks: 3, clock: 450, jokeN: {},
       stats: { weeds: 0, pests: 0, trapped: 0, shakes: 0 }, hints: {}, shedGift: false };
   }
   N.seedsFound = function () { return Object.keys(S.got).length; };
   function germCount() { return S.pots.filter(function (p) { return p.germ; }).length; }
   function buff(id) { return S && S.buffs[id] > 0; }
   // ---- energy: walking, fighting, planting and so on all wear you down ----
+  // ---- the work day: 7:30am to 4:00pm, 15 real minutes. Paused while reading, in menus and in battle screens;
+  // each battle action costs a few game minutes instead. ----
+  var CLOCK_RATE = 510 / 900, DAY_START = 450, DAY_END = 960;   // game minutes per real second, 7:30am, 4:00pm
+  N.passTime = function (mins) { if (S) S.clock += mins; };
+  N.clockText = function () {
+    var m = Math.floor(S.clock), h = Math.floor(m / 60), mm = m % 60, ap = h >= 12 ? 'pm' : 'am', h12 = h % 12 || 12;
+    return h12 + ':' + (mm < 10 ? '0' : '') + mm + ap;
+  };
   function checkTired() {
     if (S.energy <= 0.06) { S.faint = true; return; }
     if (S.energy < 3 && S.tiredDay !== S.day) { S.tiredDay = S.day; ui.toast('Running low on energy! Have lunch at the shed or knock off work before you pass out.', 3400); }
@@ -260,6 +268,10 @@
     list.sort(function (a, b) { return a.y - b.y; });
     list.forEach(function (it) { if (it.player) drawPlayer(); else if (it.follower) drawFollower(); else drawEnt(it.e); });
     drawOverlays(m);
+    // light: cool early on, warming up through the afternoon
+    var late = Math.max(0, Math.min(1, (S.clock - 840) / 120)), early = Math.max(0, 1 - (S.clock - 450) / 50);
+    if (late > 0) { g.fillStyle = 'rgba(255,130,40,' + (late * 0.17).toFixed(3) + ')'; g.fillRect(0, 0, LW, LH); }
+    else if (early > 0) { g.fillStyle = 'rgba(120,170,255,' + (early * 0.1).toFixed(3) + ')'; g.fillRect(0, 0, LW, LH); }
     // tap marker
     if (G.marker) {
       var mk = G.marker, age = (t - mk.t) / 1000;
@@ -423,6 +435,12 @@
   function update(dt) {
     var m = G.map, p = G.player;
     if (S.faint && !G.busy && !ui.blocking && !N.battleActive()) { passOut(); return; }
+    if (!ui.blocking && !G.busy && !S.won && !N.battleActive()) {
+      S.clock += dt * CLOCK_RATE;
+      if (S.clock >= 930 && !G.warn30) { G.warn30 = true; ui.toast('3:30pm. Half an hour until knock off. Head back to the nursery!', 3600); }
+      if (S.clock >= 950 && !G.warn10) { G.warn10 = true; ui.toast('3:50pm. Ten minutes left!', 3000); }
+      if (S.clock >= DAY_END) { clockOut(); return; }
+    }
     G.noEnc = Math.max(0, G.noEnc - dt);
     G.hudT += dt; if (G.hudT > 0.5) { G.hudT = 0; ui.hud(); }
     // movement along path
@@ -574,7 +592,10 @@
     var c = N.critter[e.critter], first = !S.spotted[c.id], days = N.TIER[c.tier].buff;
     S.spotted[c.id] = true; S.buffs[c.id] = Math.max(S.buffs[c.id] || 0, days); N.audio.play('spot'); N.spend(0.5);
     applyBuffEffects();
-    await ui.say([(first ? 'New in your field guide: ' : 'Spotted again: ') + c.maori + ' (' + c.common + ')', c.text, 'Buff: ' + c.buff + '\nLasts ' + days + ' day' + (days > 1 ? 's' : '') + '.'], { pic: c.sprite });
+    var lines = [(first ? 'New in your field guide: ' : 'Spotted again: ') + c.maori + ' (' + c.common + ')', c.text];
+    if (c.dayJoke) { var jk = S.jokeN['c_' + c.id] || 0; if (jk < c.dayJoke.length) { lines.push(c.dayJoke[jk]); S.jokeN['c_' + c.id] = jk + 1; } }
+    lines.push('Buff: ' + c.buff + '\nLasts ' + days + ' day' + (days > 1 ? 's' : '') + '.');
+    await ui.say(lines, { pic: c.sprite });
     if (Object.keys(S.spotted).length === 11 && !S.hints.allCritters) { S.hints.allCritters = true; await ui.say('Field guide critter page: complete! Every critter spotted.'); }
   }
   function applyBuffEffects() {
@@ -728,6 +749,21 @@
     ui.ending();
   }
 
+  // ---- 4pm: the day ends whether you are ready or not ----
+  async function clockOut() {
+    if (G.busy || ui.blocking) return;
+    G.busy = true; G.player.path = []; G.pending = null;
+    await ui.say(['4:00pm. Time to knock off work!', S.map === 'nursery' ? 'Pack up the tools. The day is done.' : 'You trudge back to the nursery with your tools.']);
+    if (S.map !== 'nursery') {
+      await ui.fade('Walking back to the nursery...', function () {
+        G.map = G.maps.nursery; S.map = 'nursery'; N.audio.scene('nursery');
+        G.player.x = 16 * T + 16; G.player.y = 8 * T + 28; G.player.dir = 'down'; G.follower.x = G.player.x; G.follower.y = G.player.y; refreshOcc(); ui.hud();
+      });
+    }
+    G.busy = false;
+    await night();
+  }
+
   // ---- running out of energy: you pass out and wake at the shed, minus some loot and all buffs ----
   async function passOut() {
     S.faint = false; G.busy = true; G.player.path = []; G.pending = null;
@@ -743,6 +779,7 @@
         dropped.push(N.seed[id].maori);
       }
     }
+    S.clock += 60; // you were out cold for an hour
     var f = Math.ceil(S.fert / 2), sp = Math.ceil(S.speed / 2);
     S.fert -= f; S.speed -= sp;
     if (f) lost.push(f + ' fertiliser'); if (sp) lost.push(sp + ' speed grow');
@@ -752,7 +789,7 @@
       G.player.x = 16 * T + 16; G.player.y = 8 * T + 28; G.player.dir = 'down';
       G.follower.x = G.player.x; G.follower.y = G.player.y; S.energy = 6; refreshOcc(); ui.hud();
     });
-    var lines = ['You wake up on a bag of potting mix beside the shed. A sparrow is staring at you, concerned.'];
+    var lines = ['You wake up on a bag of potting mix beside the shed. A sparrow is staring at you, concerned. You were out cold for an hour.'];
     var l2 = [];
     if (nb) l2.push('All ' + (nb > 1 ? nb + ' ' : '') + 'buff' + (nb > 1 ? 's' : '') + ' wore off.');
     if (lost.length) l2.push('You lost ' + lost.join(' and ') + ' on the way back.');
@@ -896,6 +933,7 @@
   function newDay() {
     // trees can be shaken again
     G.maps.ngahere.ents.forEach(function (e) { if (e.type === 'tree') e.shaken = false; });
+    S.clock = DAY_START; G.warn30 = G.warn10 = false;
     S.energy = S.maxEnergy; S.snacks = Math.max(S.snacks, 3); placeCritters(); spawnDaily(false); applyBuffEffects();
   }
 
@@ -947,7 +985,8 @@
       { value: 'seeds', label: 'Give all 12 seeds', sub: 'Into your pouch, ready to plant.' },
       { value: 'grow', label: 'Germinate every planted seed' },
       { value: 'energy', label: 'Refill energy' },
-      { value: 'critters', label: 'Spot every critter' }
+      { value: 'critters', label: 'Spot every critter' },
+      { value: 'time', label: 'Skip to 3:55pm', sub: 'Test the forced knock-off.' }
     ]).then(function (v) {
       if (!v) return;
       if (v === 'tools' || v === 'king') {
@@ -957,6 +996,7 @@
       if (v === 'seeds') { N.SEEDS.forEach(function (sd) { if (!S.got[sd.id]) { S.got[sd.id] = true; S.seeds.push(sd.id); } }); }
       if (v === 'grow') { S.pots.forEach(function (p) { if (p.seed) { p.germ = true; p.prob = null; } }); checkAllGerminated(); }
       if (v === 'energy') S.energy = S.maxEnergy;
+      if (v === 'time') { S.clock = 955; G.warn30 = G.warn10 = true; }
       if (v === 'critters') { N.CRITTERS.forEach(function (c) { S.spotted[c.id] = true; S.buffs[c.id] = N.TIER[c.tier].buff; }); applyBuffEffects(); }
       if (v === 'king') {
         S.stage = 8; S.potsOut = true;
@@ -1027,11 +1067,11 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) N.save(); });
 
   N.start = async function (name, saved) {
-    if (saved) { S = N.S = saved.S; if (S.maxEnergy < 12) { S.maxEnergy = 12; S.energy = 12; } S.lunchDay = S.lunchDay || 0; if (S.snacks == null) S.snacks = 3; S.pots.forEach(function (p) { if (p.hp == null) p.hp = 3; }); } else {
+    if (saved) { S = N.S = saved.S; if (S.maxEnergy < 12) { S.maxEnergy = 12; S.energy = 12; } S.lunchDay = S.lunchDay || 0; if (S.snacks == null) S.snacks = 3; S.pots.forEach(function (p) { if (p.hp == null) p.hp = 3; }); if (S.clock == null) S.clock = DAY_START; S.jokeN = S.jokeN || {}; } else {
       name = String(name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14) || 'Friend';
       S = N.S = newState(name); N.clearSave();
     }
-    initWorld();
+    initWorld(); G.warn30 = S.clock >= 930; G.warn10 = S.clock >= 950;
     if (saved) applySave(saved);
     $('title').hidden = true; $('hud').hidden = false; G.mode = 'play'; resize(); ui.hud(); N.audio.scene(S.map);
     if (saved) { await ui.say('Welcome back, ' + S.name + '! Day ' + S.day + ' awaits.'); }
@@ -1041,7 +1081,7 @@
     resize(); requestAnimationFrame(frame);
     if (N.debugMode) {
       var db = document.createElement('button'); db.id = 'b-debug'; db.className = 'btn small'; db.textContent = 'Debug';
-      db.style.cssText = 'position:absolute;right:8px;top:calc(120px + env(safe-area-inset-top,0px));background:#ffdf6e';
+      db.style.cssText = 'position:absolute;right:8px;bottom:calc(70px + env(safe-area-inset-bottom,0px));background:#ffdf6e';
       db.onclick = debugMenu; $('hud').appendChild(db);
     }
     $('b-guide').onclick = function () { if (!ui.blocking && !G.busy) ui.guide(); };

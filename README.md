@@ -9,6 +9,7 @@ A printable QR card is in [`share.html`](share.html).
 
 - **Tap the ground to walk, tap things to use them.** Desktop click works the same way.
 - Start in the nursery (a short tutorial), then head into the ngahere for your first seed.
+- The work day runs 7:30am to 4:00pm in about 15 real minutes. The clock pauses while you read, use menus or sit in a battle screen, but each battle action costs a few game minutes. At 4pm you are sent home and the night happens whether you are ready or not.
 - Pot a seed, water it, then **Knock off work**. Watered seeds germinate overnight. Rarer seeds take longer (common 1 night, rare 2, ultra rare 3).
 - Find all 12 Waikato native seeds: shake the trees, search the ground, and spot critters for buffs.
 - Weeds and pests have battle screens. Each enemy has its own set of options: a best tool, slower and riskier "in a pinch" options that cost more energy, and decoys. The wrong tool can make some weeds spread.

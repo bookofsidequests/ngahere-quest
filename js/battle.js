@@ -85,7 +85,7 @@
   async function resolveSimple(a) {
     var S = N.S, d = b.def, entry = entryFor(a), cost = costOf(a);
     var exhausted = S.energy <= 0.01;
-    N.spend(cost); setBars();
+    N.spend(cost); N.passTime(4); setBars();
     var label = (d.labels && d.labels[a]) || N.ACTIONS[a].label;
     if (exhausted && entry && Math.random() < 0.5) {
       b.wrong = 0; N.audio.play('bad');
@@ -204,9 +204,10 @@
     N.ui.blocking++;
     var out = { result: 'win', spread: 0 };
     await msg((ctx && ctx.intro) || d.intro);
+    if (d.dayJokes) { var jn = S.jokeN['e_' + id] || 0; if (jn < d.dayJokes.length) { S.jokeN['e_' + id] = jn + 1; await msg(d.dayJokes[jn]); } }
     for (;;) {
       var a = await chooseAction();
-      if (a === 'flee') { N.spend(0.5); await msg('You back away from the ' + d.name.toLowerCase() + '.'); out.result = 'flee'; break; }
+      if (a === 'flee') { N.spend(0.5); N.passTime(2); await msg('You back away from the ' + d.name.toLowerCase() + '.'); out.result = 'flee'; break; }
       if (a === 'snack') { await eatSnack(); continue; }
       var spent = true;
       if (d.kind === 'boss') spent = await resolveBoss(a); else await resolveSimple(a);

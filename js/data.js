@@ -40,8 +40,10 @@ window.NQ = window.NQ || {};
     { id: 'kereru', maori: 'Kererū', common: 'NZ pigeon', tier: 'rare', buff: 'Better chance of rare seeds.', text: 'The kererū is far too round to be flying. It does anyway.' },
     { id: 'tuna', maori: 'Tuna', common: 'Longfin eel', tier: 'rare', buff: 'Watered pots stay watered an extra night.', text: 'A tuna slides through the shallows. It may be older than you.' },
     { id: 'pepeketua', maori: 'Pepeketua', common: 'Native frog', tier: 'rare', buff: 'Pots that need water or have mildew glow.', text: 'The frog blinks once. That is as excited as it gets.' },
-    { id: 'ruru', maori: 'Ruru', common: 'Morepork', tier: 'rare', buff: 'Rats cannot raid at night.', text: 'Two huge eyes. The ruru has seen everything and says so.' },
-    { id: 'pekapeka', maori: 'Pekapeka', common: 'Long-tailed bat', tier: 'rare', buff: 'Seedlings germinate overnight a bit faster.', text: 'A Hamilton long-tailed bat flutters by. Tiny, fast, rare.' },
+    { id: 'ruru', maori: 'Ruru', common: 'Morepork', tier: 'rare', buff: 'Rats cannot raid at night.', text: 'Two huge eyes. The ruru has seen everything and says so.',
+      dayJoke: ['Hang on. It is the middle of the day. Moreporks are nocturnal. The ruru gives you a look that says: do not ask.', 'A ruru, wide awake in daylight, again. Nobody mentions it. The ruru is grateful.'] },
+    { id: 'pekapeka', maori: 'Pekapeka', common: 'Long-tailed bat', tier: 'rare', buff: 'Seedlings germinate overnight a bit faster.', text: 'A Hamilton long-tailed bat flutters by. Tiny, fast, rare.',
+      dayJoke: ['A bat. In the daytime. Someone has definitely set their alarm wrong.', 'The pekapeka squints at the sun and flutters off to find a nice dark corner.'] },
     { id: 'karearea', maori: 'Kārearea', common: 'NZ falcon', tier: 'ultra', buff: 'Rats and magpies stay away.', text: 'The kārearea fixes you with a look. Everything else goes quiet.' }
   ];
   N.critter = {};
@@ -190,6 +192,7 @@ window.NQ = window.NQ || {};
     possum: { kind: 'pest', name: 'Possum', sprite: 'pests/possum', hp: 4, ambush: 'a possum',
       menu: ['trap', 'scare', 'fence', 'spray_bottle'], labels: { scare: 'Bang a bucket' },
       intro: 'A possum is wrecking the canopy!', tool: 'trap',
+      dayJokes: ['Wait, it is the middle of the day. Possums are meant to be asleep. This one has clearly missed the memo.', 'Another possum out in broad daylight. Is the whole ngahere running on the wrong timetable?', 'The possum yawns mid-fight. Fair enough. It is well past its bedtime, which is now.'],
       tip: 'Set Trap. A noisy bucket only moves it on for a bit.',
       acts: {
         trap: A(2, ['You wedge a trap against the trunk. The possum eyes it up.', 'SNAP! One less possum in the ngahere.']),

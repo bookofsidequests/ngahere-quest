@@ -569,6 +569,7 @@
   function bgFor() { return G.map.id === 'nursery' ? 'tiles/mulch_floor' : 'tiles/forest_floor'; }
   async function fightWeed(e) {
     var res = await N.startBattle(e.enemy, { bg: bgFor() });
+    if (res.result === 'faint') return; // you collapse; the pass-out takes over
     if (res.result === 'flee') { G.noEnc = 3; return; }
     e.dead = true; S.stats.weeds++; refreshOcc(); N.audio.play('good');
     if (e.id === 'tutWeed') { setStage(2); await ui.say(['Nice work! Now head through the gate at the top of the nursery.', 'Somewhere in the ngahere a seed is waiting. Find it and bring it back.']); }
@@ -576,6 +577,7 @@
   }
   async function fightWander(e) {
     var res = await N.startBattle(e.enemy, { bg: bgFor() });
+    if (res.result === 'faint') return;
     if (res.result === 'flee') { G.noEnc = 6; return; }
     e.dead = true; S.stats.pests++; refreshOcc(); N.audio.play('good');
     if (res.spread) ui.toast('Careful, it spread!');
@@ -587,6 +589,7 @@
       var enemy = e.ambush, clump = (e.img.split('/')[1] || 'clump'); e.ambush = null;
       N.audio.play('bad');
       var res = await N.startBattle(enemy, { bg: bgFor(), intro: cap(N.ENEMIES[enemy].ambush || 'a pest') + ' bursts out of the ' + clump + '!' });
+      if (res.result === 'faint') return;
       if (res.result === 'flee') { G.noEnc = 6; return; }
       S.stats.pests++; N.audio.play('good');
       if (res.spread) ui.toast('Careful, it spread!');
@@ -639,7 +642,7 @@
     var p = S.pots[e.slot];
     if (p.prob) {
       var en = N.ENEMIES[p.prob], res = await N.startBattle(p.prob, { bg: bgFor() });
-      if (res.result === 'flee') return;
+      if (res.result === 'faint' || res.result === 'flee') return;
       var was = p.prob; p.prob = null; if (en.kind === 'weed') S.stats.weeds++; else S.stats.pests++;
       N.audio.play('good');
       if (res.spread) spreadPots(e.slot, was, res.spread);

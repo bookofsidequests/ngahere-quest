@@ -193,7 +193,7 @@
     setBars();
   }
 
-  // Run a whole battle. ctx = { bg: tile sprite key }. Resolves { result: 'win'|'flee', spread: n }
+  // Run a whole battle. ctx = { bg: tile sprite key }. Resolves { result: 'win'|'flee'|'faint', spread: n }
   N.startBattle = async function (id, ctx) {
     var S = N.S, d = N.ENEMIES[id];
     b = { id: id, def: d, hp: d.hp, max: d.hp, uses: {}, spread: 0, wrong: 0, bg: (ctx && ctx.bg) || 'tiles/forest_floor',
@@ -219,6 +219,11 @@
         else await msg('The ' + d.name.toLowerCase() + ' is dealt with.');
         if (!S.learned[id] && d.kind !== 'boss') { S.learned[id] = true; await msg('Field guide updated. Right tool: ' + d.tip); }
         out.spread = b.spread; break;
+      }
+      if (d.kind !== 'boss' && S.faint) {
+        N.audio.play('bad');
+        await msg('You are completely out of energy. Your knees give way and everything goes fuzzy...');
+        out.result = 'faint'; break;
       }
       if (d.kind === 'boss' && spent) await kingAct();
     }

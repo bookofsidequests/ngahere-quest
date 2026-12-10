@@ -64,20 +64,29 @@
   // and it slips away after a few seconds if you do not tap it.
   var REVEAL = { common: 3.4, rare: 2.5, ultra: 1.7 };   // tiles
   var WINDOW = { common: 6.5, rare: 5, ultra: 3.5 };   // seconds before it flits off
-  var PRESENT = { common: 0.65, rare: 0.45, ultra: 0.3 }; // chance it is out on a given day
-  function moveCritter(e, avoidCurrent) {
+    function moveCritter(e, avoidCurrent) {
     var opts = e.spots.filter(function (c) { return !(avoidCurrent && c[0] === e.tx && c[1] === e.ty); });
     var c = opts[Math.floor(Math.random() * opts.length)];
     e.tx = c[0]; e.ty = c[1]; e.x = c[0] * T + T / 2; e.y = c[1] * T + 30;
   }
+  // Only a few critters are out each day (a daily budget of 2 or 3), picked by rarity weight,
+  // with a boost for ones that have been missing for days so every critter turns up eventually.
+  var WEIGHT = { common: 3, rare: 2, ultra: 1 };
   function placeCritters() {
     S.critMiss = S.critMiss || {};
-    G.maps.ngahere.ents.forEach(function (e) {
-      if (e.type !== 'critter' || !e.spots) return;
+    var all = G.maps.ngahere.ents.filter(function (e) { return e.type === 'critter' && e.spots; });
+    var budget = 2 + (Math.random() < 0.5 ? 1 : 0), chosen = {};
+    for (var k = 0; k < budget; k++) {
+      var pool = all.filter(function (e) { return !chosen[e.critter]; });
+      var total = 0, wts = pool.map(function (e) { var w = WEIGHT[N.critter[e.critter].tier] + 3 * (S.critMiss[e.critter] || 0); total += w; return w; });
+      var r = Math.random() * total, pick = pool[pool.length - 1];
+      for (var i = 0; i < pool.length; i++) { r -= wts[i]; if (r <= 0) { pick = pool[i]; break; } }
+      chosen[pick.critter] = true;
+    }
+    all.forEach(function (e) {
       moveCritter(e, false);
-      var miss = S.critMiss[e.critter] || 0;
-      e.present = Math.random() < PRESENT[N.critter[e.critter].tier] || miss >= 2;
-      S.critMiss[e.critter] = e.present ? 0 : miss + 1;
+      e.present = !!chosen[e.critter];
+      S.critMiss[e.critter] = e.present ? 0 : (S.critMiss[e.critter] || 0) + 1;
       e.coolT = 0; e.revealT = 0;
     });
   }

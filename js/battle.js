@@ -283,8 +283,13 @@
     if (b.def.kind === 'boss') {
       var rat = N.IMG['pests/rat'], tr = N.IMG['gen/trap_set'], fnc = N.IMG['objects/fence'], an = b.anim, pr = 0;
       if (an) { an.t += dt; pr = Math.min(1, an.t / an.dur); if (an.t >= an.dur + 0.1) { b.anim = null; an = null; } }
-      var my = Math.round((ey + py) / 2);
-      function ratBase(i) { return { x: Math.max(rat.width / 2 + 4, ex - 36 - (i % 3) * 34 + (i >= 3 ? 17 : 0)), y: my + (i >= 3 ? 24 : 0) + (i % 3 === 1 ? 7 : 0) }; }
+      // the swarm gathers in a staggered cluster below the king, clear of you and of each other
+      // spread the swarm over the free width (clear of you), zig-zagging so rats never pile on each other
+      var minRatX = px + pl.width * ps / 2 + rat.width / 2 - 4, maxRatX = Math.max(minRatX, arenaW - rat.width / 2 - 2), span = maxRatX - minRatX;
+      function ratBase(i) {
+        var col = i % 2, row = (i / 2) | 0;
+        return { x: Math.round(minRatX + span * (col ? 0.97 : 0.06) + (row % 2 ? (col ? -span * 0.14 : span * 0.14) : 0)), y: ey + 36 + row * 21 + (col ? 11 : 0) };
+      }
       var fenceX = px + 84;
       // swarm (during a charge they run at you)
       var showN = (an && an.type === 'charge') ? an.n : b.rats;

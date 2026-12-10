@@ -237,8 +237,10 @@
     if (!b) return;
     b.t += dt;
     var dpr = window.devicePixelRatio || 1;
-    var panelH = ($('b-panel').offsetHeight + 16) * dpr / Z;
-    var arenaH = Math.max(120, LH - panelH);
+    var pr = $('b-panel').getBoundingClientRect(), hr = $('b-hud').getBoundingClientRect();
+    var land = pr.left > window.innerWidth * 0.3;                       // panel sits at the side on wide, short screens
+    var arenaW = land ? Math.max(120, pr.left * dpr / Z - 4) : LW;
+    var arenaH = land ? LH : Math.max(120, pr.top * dpr / Z - 4);
     // floor
     var bg = N.IMG[b.bg], ts = 64;
     g.fillStyle = '#10190f'; g.fillRect(0, 0, LW, LH);
@@ -247,13 +249,13 @@
     g.fillStyle = gr; g.fillRect(0, 0, LW, LH);
 
     var im = N.IMG[b.def.sprite], pl = N.IMG['characters/ranger/up_walk_0'];
-    var hudTop = 96 * dpr / Z; // keep sprites below the HUD cards
+    var hudTop = Math.max(40, (hr.bottom + 6) * dpr / Z); // keep sprites below the HUD cards
     function fit(img, maxW, maxH) { var s = 1; while ((img.width * (s + 1) <= maxW) && (img.height * (s + 1) <= maxH) && s < 4) s++; return s; }
-    var es = fit(im, LW * 0.55, (arenaH - hudTop) * 0.5);
-    var ps = fit(pl, LW * 0.4, (arenaH - hudTop) * 0.45);
-    var enter = Math.min(1, b.t / 0.45), slide = (1 - enter) * LW * 0.5;
-    var ex = Math.round(LW * 0.66 + slide), ey = Math.round(hudTop + (arenaH - hudTop) * 0.5);
-    var px = Math.round(LW * 0.27 - slide), py = Math.round(arenaH - 8);
+    var es = fit(im, arenaW * 0.55, (arenaH - hudTop) * 0.5);
+    var ps = fit(pl, arenaW * 0.4, (arenaH - hudTop) * 0.45);
+    var enter = Math.min(1, b.t / 0.45), slide = (1 - enter) * arenaW * 0.5;
+    var ex = Math.round(arenaW * 0.66 + slide), ey = Math.round(hudTop + (arenaH - hudTop) * 0.5);
+    var px = Math.round(arenaW * 0.27 - slide), py = Math.round(arenaH - 8);
     // platforms
     g.fillStyle = 'rgba(0,0,0,0.28)';
     g.beginPath(); g.ellipse(ex, ey + 2, im.width * es * 0.5, 10 * es, 0, 0, 7); g.fill();

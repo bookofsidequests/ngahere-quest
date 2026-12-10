@@ -5,7 +5,7 @@
   --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; overscroll-behavior: none; touch-action: none;
+html, body { margin: 0; height: 100%; height: 100dvh; background: var(--bg); overflow: hidden; overscroll-behavior: none; touch-action: none;
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace; color: var(--ink); -webkit-user-select: none; user-select: none; }
 #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; image-rendering: crisp-edges; touch-action: none; }
 .px { image-rendering: pixelated; image-rendering: crisp-edges; }
@@ -56,7 +56,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; o
 #dialog-pic img { display: block; max-height: 96px; width: auto; }
 #dialog-text { font-size: 16px; line-height: 1.4; font-weight: 700; min-height: 44px; white-space: pre-line; }
 .more { text-align: right; font-size: 11px; opacity: .6; margin-top: 4px; }
-.modal { width: 100%; max-width: 560px; max-height: 88vh; display: flex; flex-direction: column; padding: 10px 12px; touch-action: pan-y; }
+.modal { width: 100%; max-width: 560px; max-height: 88vh; max-height: 88dvh; display: flex; flex-direction: column; padding: 10px 12px; touch-action: pan-y; }
 .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
 .modal h2 { margin: 0; font-size: 18px; }
 #modal-body { overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: 2px; }
@@ -96,7 +96,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; o
 .b-bar.green i { background: #4fb04a; }
 #b-panel { position: absolute; left: 8px; right: 8px; bottom: calc(8px + var(--safe-b)); padding: 10px; max-width: 640px; margin: 0 auto; }
 #b-msg { font-size: 16px; font-weight: 800; line-height: 1.35; min-height: 44px; cursor: pointer; white-space: pre-line; }
-#b-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; max-height: 42vh; overflow-y: auto; touch-action: pan-y; }
+#b-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; max-height: 42vh; max-height: 42dvh; overflow-y: auto; touch-action: pan-y; }
 #b-menu:empty { display: none; }
 #b-menu .row { box-shadow: 0 3px 0 var(--edge); padding: 4px 6px; min-height: 52px; }
 #b-menu .row .ico { width: 32px; flex-basis: 32px; }
@@ -106,9 +106,9 @@ html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; o
 @keyframes shake { 25% { transform: translateX(-4px) } 75% { transform: translateX(4px) } }
 
 /* screens */
-.screen { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 14px;
+.screen { position: fixed; inset: 0; z-index: 40; display: flex; padding: 14px;
   background: radial-gradient(ellipse at 50% 30%, #2f5a36 0%, #14201a 75%); overflow-y: auto; touch-action: pan-y; }
-.title-card { width: 100%; max-width: 420px; text-align: center; color: #fff6d8; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.title-card { margin: auto; width: 100%; max-width: 420px; text-align: center; color: #fff6d8; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .title-card h1 { margin: 0; font-size: 42px; line-height: .95; letter-spacing: 2px; color: #ffdf6e; text-shadow: 0 4px 0 #6b3a14, 0 8px 0 rgba(0,0,0,.3); }
 .title-card .sub { margin: 0; font-size: 15px; line-height: 1.4; font-weight: 700; }
 .title-card label { font-size: 12px; font-weight: 800; opacity: .85; }
@@ -124,7 +124,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; o
 #fade.on { opacity: 1; pointer-events: auto; }
 
 /* certificate / ending */
-.cert { width: 100%; max-width: 520px; background: #fff7dc; border: 6px double var(--edge); border-radius: 4px; padding: 18px 16px; text-align: center; color: var(--ink); box-shadow: 0 6px 0 rgba(0,0,0,.4); }
+.cert { margin: auto; width: 100%; max-width: 520px; background: #fff7dc; border: 6px double var(--edge); border-radius: 4px; padding: 18px 16px; text-align: center; color: var(--ink); box-shadow: 0 6px 0 rgba(0,0,0,.4); }
 .cert h1 { margin: 0 0 4px; font-size: 30px; color: var(--green2); letter-spacing: 1px; }
 .cert .big-name { font-size: 28px; font-weight: 900; margin: 6px 0; color: var(--accent2); border-bottom: 3px solid var(--edge); display: inline-block; padding: 0 10px 2px; }
 .cert p { font-size: 14px; line-height: 1.45; margin: 6px 0; font-weight: 700; }
@@ -137,3 +137,25 @@ html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; o
   .btn { font-size: 15px; } #hud-obj { max-width: 520px; } .chip { font-size: 13px; }
 }
 #fade.quick { transition-duration: .18s; }
+
+/* ---- small and short screens ---- */
+@media (max-height: 700px) {
+  #title-ranger { height: 96px; }
+  .title-card { gap: 6px; } .title-card h1 { font-size: 34px; } .title-card .sub { font-size: 13px; }
+  .title-card input { font-size: 18px; padding: 8px; } .btn.big { font-size: 18px; padding: 10px 24px; min-height: 48px; }
+  #b-panel { padding: 8px; } #b-msg { font-size: 14px; min-height: 36px; }
+  #b-menu { gap: 6px; margin-top: 6px; } #b-menu .row { min-height: 44px; padding: 3px 5px; } #b-menu .row .txt { font-size: 12px; } #b-menu .row .txt small { font-size: 10px; }
+  .b-card { padding: 3px 7px; } .b-name { font-size: 12px; } .b-sub { font-size: 10px; } .b-bar { height: 8px; margin: 2px 0; }
+}
+@media (max-height: 520px) { #title-ranger { display: none; } .title-card h1 { font-size: 28px; } .title-card .fine { display: none; } }
+/* wide and short (a phone on its side): menu goes down the right-hand side */
+@media (orientation: landscape) and (max-height: 520px) {
+  #b-panel { left: auto; right: calc(8px + env(safe-area-inset-right, 0px)); top: 8px; bottom: calc(8px + var(--safe-b)); width: min(54%, 520px); margin: 0; display: flex; flex-direction: column; }
+  #b-menu { max-height: none; flex: 1; overflow-y: auto; align-content: start; }
+  #b-hud { right: auto; width: 42%; left: calc(8px + env(safe-area-inset-left, 0px)); }
+  .b-card { width: 100%; } #b-player { align-self: stretch; }
+  #hud-obj { font-size: 12px; padding: 5px 8px; } #hud-buffs { top: calc(86px + var(--safe-t)); }
+  .modal { max-height: 94dvh; }
+}
+/* keep HUD clear of notches when on its side */
+#hud-top, #hud-obj, #hud-buffs { margin-left: env(safe-area-inset-left, 0px); margin-right: env(safe-area-inset-right, 0px); }

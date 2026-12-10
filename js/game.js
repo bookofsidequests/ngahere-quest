@@ -32,7 +32,7 @@
 
   // ================= CANVAS / SCALE =================
   function resize() {
-    var dpr = window.devicePixelRatio || 1, cw = window.innerWidth, ch = window.innerHeight;
+    var dpr = window.devicePixelRatio || 1, cw = cv.clientWidth || window.innerWidth, ch = cv.clientHeight || window.innerHeight;
     cv.width = Math.max(1, Math.round(cw * dpr)); cv.height = Math.max(1, Math.round(ch * dpr));
     // integer device pixels per art pixel, so pixel art stays crisp at any screen size
     var short = Math.min(cw, ch), tiles = short < 520 ? 9.5 : (short < 800 ? 12 : 16); // tiles along the short side

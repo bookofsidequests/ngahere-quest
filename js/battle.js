@@ -59,6 +59,9 @@
         menu.appendChild(btn);
       });
       if (b.def.kind !== 'boss') {
+        var sn = N.h('button', 'row'); sn.appendChild(N.h('div', 'ico')); var st = N.h('div', 'txt', 'Eat a snack'); st.appendChild(N.h('small', null, S.snacks > 0 ? 'x' + S.snacks + ' left, +2 energy' : 'None left today')); sn.appendChild(st);
+        if (S.snacks <= 0) sn.style.opacity = '.55';
+        sn.onclick = function () { resolve('snack'); }; menu.appendChild(sn);
         var run = N.h('button', 'row'); run.appendChild(N.h('div', 'ico')); run.appendChild(N.h('div', 'txt', 'Run away'));
         run.firstChild.nextSibling.appendChild(N.h('small', null, 'Energy 0.5'));
         run.onclick = function () { resolve('flee'); }; menu.appendChild(run);
@@ -102,6 +105,14 @@
     }
   }
 
+  var SNACKS = ['You crunch into an apple. Good fuel.', 'You unwrap a muesli bar and wolf it down. Crumbs everywhere.', 'You peel a mandarin. The smell alone helps.', 'You eat a handful of scroggin, picking out the good bits.', 'You take a big bite of a cheese scone. Where did that come from?'];
+  async function eatSnack() {
+    var S = N.S;
+    if (S.snacks <= 0) { await msg('You pat your pockets. No snacks left today. Lunch at the shed is the next best thing.'); return; }
+    S.snacks--; S.energy = Math.min(S.maxEnergy, S.energy + 2); if (S.energy > 0.06) S.faint = false;
+    N.audio.play('good'); setBars(); N.ui.hud();
+    await msg(N.pick(SNACKS) + ' (+2 energy)');
+  }
   var WIND = ['The Rat King puffs out his chest and squeaks an order...', 'The Rat King waves his bandaged tail stub. The rat swarm gathers...', 'The Rat King pulls a wedge of cheese from his cape and winds up...'];
   var ATK = ['A rat swarm charges! You take a nasty nibble.', 'CHEESE CANNON! It bounces off your hat and your pride.', 'The Rat King dive-bombs you in his cape. Ow.'];
   var BLOCK = ['The fence holds! The swarm bounces off it.', 'Your fence panel catches the cheese cannon. Smug moment.'];
@@ -151,6 +162,7 @@
     for (;;) {
       var a = await chooseAction();
       if (a === 'flee') { N.spend(0.5); await msg('You back away from the ' + d.name.toLowerCase() + '.'); out.result = 'flee'; break; }
+      if (a === 'snack') { await eatSnack(); continue; }
       if (d.kind === 'boss') await resolveBoss(a); else await resolveSimple(a);
       if (b.hp <= 0) {
         b.fx.dead = 1; N.audio.play('win');

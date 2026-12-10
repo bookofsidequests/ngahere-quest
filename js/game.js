@@ -11,7 +11,7 @@
   function newState(name) {
     var pots = []; for (var i = 0; i < 12; i++) pots.push({ seed: null, prog: 0, germ: false, water: 0, over: false, fert: false, prob: null });
     return { name: name, day: 1, map: 'nursery', tools: {}, seeds: [], got: {}, fert: 0, speed: 0, pots: pots, traps: [false, false, false, false],
-      buffs: {}, spotted: {}, seen: {}, learned: {}, stage: 0, potsOut: false, denOpen: false, won: false, energy: 12, maxEnergy: 12, lunchDay: 0, cuppaDay: 0, tiredDay: 0, critMiss: {},
+      buffs: {}, spotted: {}, seen: {}, learned: {}, stage: 0, potsOut: false, denOpen: false, won: false, energy: 12, maxEnergy: 12, lunchDay: 0, cuppaDay: 0, tiredDay: 0, critMiss: {}, snacks: 3,
       stats: { weeds: 0, pests: 0, trapped: 0, shakes: 0 }, hints: {}, shedGift: false };
   }
   N.seedsFound = function () { return Object.keys(S.got).length; };
@@ -831,7 +831,7 @@
   function newDay() {
     // trees can be shaken again
     G.maps.ngahere.ents.forEach(function (e) { if (e.type === 'tree') e.shaken = false; });
-    S.energy = S.maxEnergy; placeCritters(); spawnDaily(false); applyBuffEffects();
+    S.energy = S.maxEnergy; S.snacks = Math.max(S.snacks, 3); placeCritters(); spawnDaily(false); applyBuffEffects();
   }
 
   // ---- daily spawns (ngahere wanderers, pickups, nursery rabbit) ----
@@ -922,7 +922,7 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) N.save(); });
 
   N.start = async function (name, saved) {
-    if (saved) { S = N.S = saved.S; if (S.maxEnergy < 12) { S.maxEnergy = 12; S.energy = 12; } S.lunchDay = S.lunchDay || 0; } else {
+    if (saved) { S = N.S = saved.S; if (S.maxEnergy < 12) { S.maxEnergy = 12; S.energy = 12; } S.lunchDay = S.lunchDay || 0; if (S.snacks == null) S.snacks = 3; } else {
       name = String(name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14) || 'Friend';
       S = N.S = newState(name); N.clearSave();
     }

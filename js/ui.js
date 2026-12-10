@@ -196,6 +196,8 @@
       var ft = h('div', 'txt', 'Fertiliser x' + S.fert); ft.appendChild(h('small', null, 'Tap a watered pot. It grows even if you forget to water tomorrow.')); f.appendChild(ft); inv.appendChild(f);
       var g = h('div', 'row'); g.style.cursor = 'default'; var gi = h('div', 'ico'); gi.appendChild(imgEl('gen/speed', 2)); g.appendChild(gi);
       var gt = h('div', 'txt', 'Speed grow x' + S.speed); gt.appendChild(h('small', null, 'Tap a planted pot. Takes a whole night off its germination.')); g.appendChild(gt); inv.appendChild(g);
+      var sn = h('div', 'row'); sn.style.cursor = 'default'; sn.appendChild(h('div', 'ico'));
+      var snt = h('div', 'txt', 'Snacks x' + S.snacks); snt.appendChild(h('small', null, 'Eat one in a battle for +2 energy. You restock every morning.')); sn.appendChild(snt); inv.appendChild(sn);
       body.appendChild(inv);
       body.appendChild(h('p', 'note', ' '));
       body.appendChild(h('p', 'note', S.seeds.length ? 'Seeds in your pouch (plant them in an empty pot at the nursery):' : 'No loose seeds right now.'));

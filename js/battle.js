@@ -146,7 +146,7 @@
     if (kind === 'snack') { S.snacks = Math.min(9, S.snacks + 1); text = weed ? 'You find a snack someone dropped under it. (+1 snack)' : 'It was sitting on a squashed muesli bar. Still wrapped. (+1 snack)'; }
     else if (kind === 'fert') { S.fert = Math.min(9, S.fert + 1); text = 'A bag of fertiliser was buried in the roots. (+1 fertiliser)'; }
     else if (kind === 'speed') { S.speed = Math.min(9, S.speed + 1); text = 'A bottle of speed grow rolls out of the mess. (+1 speed grow)'; }
-    else { S.boosts[kind] = Math.min(5, (S.boosts[kind] || 0) + 1); text = { whetstone: 'You find a handy pocket whetstone.', gloves: 'You find a pair of grippy gloves.', sweet: 'You find a forgotten barley sugar in your pocket.' }[kind] + ' (Boost: ' + N.BOOSTS[kind].sub.toLowerCase().replace(/\.$/, '') + ')'; }
+    else { S.boosts[kind] = Math.min(5, (S.boosts[kind] || 0) + 1); text = { whetstone: 'You find a handy pocket whetstone.', gloves: 'You find a pair of grippy gloves.', sweet: 'You find a forgotten lolly in your pocket.' }[kind] + ' (Boost: ' + N.BOOSTS[kind].sub.toLowerCase().replace(/\.$/, '') + ')'; }
     N.audio.play('seed'); N.ui.hud();
     return (first ? 'Battles can drop loot! Boosts are used from the battle menu. ' : 'Loot! ') + text;
   }

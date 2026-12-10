@@ -65,8 +65,9 @@
     for (var k = 0; k < 11; k++) {
       var cx = k * 56 + 28;
       if (cx > 262 && cx < 346) continue;
-      m.add(E('deco', 'objects/fence', 0, 1, { x: cx, y: 1 * T + 30 }));
-      m.add(E('deco', 'objects/fence', 0, 15, { x: cx, y: 15 * T + 30 }));
+      var fcx = Math.floor(cx / T);
+      m.add(E('fence', 'objects/fence', fcx, 1, { x: cx, y: 1 * T + 30, id: 'fence_t' + k, broken: false }));
+      m.add(E('fence', 'objects/fence', fcx, 15, { x: cx, y: 15 * T + 30, id: 'fence_b' + k, broken: false }));
     }
     for (y = 2; y < 15; y++) {
       m.add(E('deco', 'objects/hedge', 0, y));

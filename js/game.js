@@ -9,7 +9,7 @@
 
   // ================= STATE =================
   function newState(name) {
-    var pots = []; for (var i = 0; i < 12; i++) pots.push({ seed: null, prog: 0, germ: false, water: 0, over: false, fert: false, prob: null });
+    var pots = []; for (var i = 0; i < 12; i++) pots.push({ seed: null, prog: 0, germ: false, water: 0, over: false, fert: false, prob: null, hp: 3 });
     return { name: name, day: 1, map: 'nursery', tools: {}, seeds: [], got: {}, fert: 0, speed: 0, pots: pots, traps: [false, false, false, false],
       buffs: {}, spotted: {}, seen: {}, learned: {}, stage: 0, potsOut: false, denOpen: false, won: false, energy: 12, maxEnergy: 12, lunchDay: 0, cuppaDay: 0, tiredDay: 0, critMiss: {}, snacks: 3,
       stats: { weeds: 0, pests: 0, trapped: 0, shakes: 0 }, hints: {}, shedGift: false };
@@ -189,6 +189,12 @@
       }
       case 'pickup': drawImg(sprKey(e), e.x, e.y + Math.round(Math.sin(t * 3 + e.tx) * 2), false); return;
       case 'den': drawImg('objects/log', e.x, e.y, false); return;
+      case 'fence':
+        if (e.broken) {   // gnawed through: just the two end posts remain
+          var fi = N.IMG['objects/fence'], fdx = Math.round(e.x - fi.width / 2 - G.cam.x), fdy = Math.round(e.y - fi.height + 2 - G.cam.y);
+          g.drawImage(fi, 0, 0, 14, fi.height, fdx, fdy, 14, fi.height); g.drawImage(fi, fi.width - 12, 0, 12, fi.height, fdx + fi.width - 12, fdy, 12, fi.height);
+        } else drawImg(sprKey(e), e.x, e.y, false);
+        return;
       case 'deco': if (e.ambush && Math.hypot(e.x - G.player.x, e.y - G.player.y) < 4.5 * T) { drawImg(sprKey(e), e.x + Math.round(Math.sin(t * 38 + e.tx) * 1.6), e.y, false); return; } drawImg(sprKey(e), e.x, e.y, false); return;
       case 'exit': return;
       default: drawImg(sprKey(e), e.x, e.y, false);
@@ -200,6 +206,7 @@
     // overlay pests that live on pots
     if (p.prob && N.ENEMIES[p.prob].kind === 'pest') drawImg(N.ENEMIES[p.prob].sprite, e.x, e.y - 4, false);
     if (p.water > 0 && !p.germ) drawImg('gen/drop', e.x + 16, e.y - 36, false);
+    if (p.seed && p.hp < 3) { var hh = N.IMG['gen/heart']; for (var hi = 0; hi < p.hp; hi++) g.drawImage(hh, Math.round(e.x - p.hp * 6 + hi * 12 - G.cam.x), Math.round(e.y - 70 - G.cam.y)); }
   }
   function drawPlayer() {
     var p = G.player, frames = { up: 'up', down: 'down', left: 'left', right: 'right' };
@@ -284,6 +291,7 @@
         g.globalAlpha = 0.5 + 0.5 * Math.sin(t * 5 + e.tx); g.drawImage(N.IMG['gen/lantern'], Math.round(e.x + 14 - cx), Math.round(e.y - 44 - cy)); g.globalAlpha = 1;
       }
       if (e.type === 'den') drawImg2('ui/bubble_alert', e.x - 17, e.y - 80 + bob);
+      if (e.type === 'fence' && e.broken) drawImg2('ui/bubble_alert', e.x - 17, e.y - 78 + bob);
       if (e.type === 'pot' && S.pots[e.slot].prob) { var im2 = N.IMG[sprKey(e)]; drawImg2('ui/bubble_alert', e.x - 17, e.y - im2.height - 30 + bob); }
     });
     // objective arrow
@@ -372,7 +380,7 @@
   }
   function approach(e) {
     var m = G.map;
-    if (e.type === 'critter' || e.type === 'wander') e.adj = !m.walk(e.cx != null ? e.cx : e.tx, e.cy != null ? e.cy : e.ty);
+    if (e.type === 'critter' || e.type === 'wander' || e.type === 'fence') e.adj = !m.walk(e.cx != null ? e.cx : e.tx, e.cy != null ? e.cy : e.ty);
     if (nearEnt(e)) { faceTo(e); G.player.path = []; interact(e); return; }
     var cells = e.cells || [[e.tx, e.ty]], pc = pcell(), path;
     if (e.solid || e.adj) {
@@ -496,6 +504,7 @@
         case 'wander': await fightWander(e); break;
         case 'pot': await tapPot(e); break;
         case 'trap': toggleTrap(e); break;
+        case 'fence': mendFence(e); break;
         case 'shed': await tapShed(); break;
         case 'bench': G.busy = false; await knockOffRequest(); break;
         case 'den': await tapDen(); break;
@@ -594,6 +603,16 @@
     if (!buff('piwakawaka')) plan.push(['wasp', 3]);
     var k = 0; plan.forEach(function (pl) { for (var n = 0; n < pl[1] && k < clumps.length; n++) clumps[k++].ambush = pl[0]; });
   }
+  function mendFence(e) {
+    if (!e.broken) {
+      var nb = G.maps.nursery.ents.filter(function (f) { return f.type === 'fence' && f.broken; }).length;
+      ui.toast(nb ? 'This panel is solid. ' + nb + ' broken panel' + (nb > 1 ? 's' : '') + ' to fix elsewhere.' : 'The fence is solid all the way round. Rabbits hate that.');
+      return;
+    }
+    e.broken = false; N.audio.play('good'); N.spend(0.5);
+    var left = G.maps.nursery.ents.filter(function (f) { return f.type === 'fence' && f.broken; }).length;
+    ui.toast(left ? 'Fence mended. ' + left + ' more to go.' : 'Fence mended. No more holes!');
+  }
   function spreadWeed(e, n) {
     var m = G.map, placed = 0;
     for (var tries = 0; tries < 40 && placed < n; tries++) {
@@ -632,12 +651,12 @@
         var s = N.seed[id]; return { value: id, label: s.maori + ' (' + s.common + ')', sub: N.TIER[s.tier].label + ', ' + N.TIER[s.tier].germ + ' night' + (N.TIER[s.tier].germ > 1 ? 's' : ''), icon: s.sprite };
       }));
       if (!pick) return;
-      S.seeds.splice(S.seeds.indexOf(pick), 1); p.seed = pick; p.prog = 0; N.audio.play('seed'); N.spend(0.5);
+      S.seeds.splice(S.seeds.indexOf(pick), 1); p.seed = pick; p.prog = 0; p.hp = 3; N.audio.play('seed'); N.spend(0.5);
       if (S.stage < 6) { setStage(6); await ui.say(N.seed[pick].maori + ' is planted. Now tap the pot to water it. The rest of your pots are out too.'); }
       else ui.toast(N.seed[pick].maori + ' planted. Water it!');
       return;
     }
-    if (p.germ) { ui.toast(N.seed[p.seed].maori + ' is up and thriving. Nice one!'); return; }
+    if (p.germ) { ui.toast(N.seed[p.seed].maori + (p.hp < 3 ? ' is up but chewed. Health ' + p.hp + '/3. It will recover.' : ' is up and thriving. Nice one!')); return; }
     var sd = N.seed[p.seed], left = N.TIER[sd.tier].germ - p.prog;
     if (p.water === 0 && !(S.fert + S.speed)) { waterPot(p); return; }
     var items = [
@@ -645,7 +664,7 @@
       { value: 'speed', label: 'Speed grow (x' + S.speed + ')', sub: 'Takes a night off right now.', icon: 'gen/speed', disabled: S.speed < 1 },
       { value: 'fert', label: 'Fertiliser (x' + S.fert + ')', sub: p.fert ? 'Already fertilised.' : 'Grows tonight even if it is dry.', icon: 'gen/fert', disabled: S.fert < 1 || p.fert }
     ];
-    var ch = await ui.choose(sd.maori + ': ' + left + ' night' + (left > 1 ? 's' : '') + ' to go', null, items);
+    var ch = await ui.choose(sd.maori + ': ' + left + ' night' + (left > 1 ? 's' : '') + ' to go' + (p.hp < 3 ? ', health ' + p.hp + '/3' : ''), null, items);
     if (ch === 'water') waterPot(p, true);
     else if (ch === 'speed') {
       S.speed--; p.prog++; N.audio.play('seed'); N.spend(0.25);
@@ -752,31 +771,51 @@
     newly.forEach(function (i) { rep.push('Pot ' + (i + 1) + ': ' + N.seed[S.pots[i].seed].maori + ' has germinated!'); });
     if (blocked.length) rep.push(blocked.length + ' pot' + (blocked.length > 1 ? 's' : '') + ' did not grow because something is wrong with ' + (blocked.length > 1 ? 'them' : 'it') + '.');
     if (dryList.length) rep.push(dryList.length + ' dry pot' + (dryList.length > 1 ? 's' : '') + ' did not grow. Water them each day!');
-    // rats
-    var targets = S.pots.map(function (p, i) { return i; }).filter(function (i) { var p = S.pots[i]; return p.seed && !p.germ; });
+    // ---- pests that chew seedlings: rats get in unless trapped, rabbits only through holes in the fence ----
+    var attacked = {};
+    var planted = S.pots.map(function (p, i) { return i; }).filter(function (i) { return S.pots[i].seed; });
+    function chew(who) {
+      var live = planted.filter(function (i) { return S.pots[i].seed; });
+      if (!live.length) return false;
+      var pi = live[Math.floor(Math.random() * live.length)], pp = S.pots[pi], nm = N.seed[pp.seed].maori;
+      attacked[pi] = true; pp.hp--;
+      if (pp.hp <= 0) {
+        S.seeds.push(pp.seed); pp.seed = null; pp.prog = 0; pp.germ = false; pp.prob = null; pp.water = 0; pp.fert = false; pp.hp = 3;
+        rep.push('A ' + who + ' destroyed the ' + nm + ' seedling in pot ' + (pi + 1) + '! You salvaged the seed. Replant it.');
+      } else rep.push('A ' + who + ' chewed the ' + nm + ' in pot ' + (pi + 1) + '. Health ' + pp.hp + '/3.');
+      return true;
+    }
     var set = S.traps.filter(Boolean).length;
     if (S.day >= 2 && S.stage >= 8) {
       if (buff('ruru')) rep.push('The ruru kept watch all night. Rats stayed out.');
       else if (buff('karearea')) rep.push('The kārearea circled overhead. Rats stayed away.');
       else {
         var alive = ng.ents.filter(function (e) { return (e.type === 'wander' && e.enemy === 'rat' && !e.dead) || e.ambush === 'rat'; }).length;
-        var R = Math.min(4, 1 + Math.floor(alive / 3));
+        var R = Math.min(3, 1 + Math.floor(alive / 4));
         var caught = Math.min(set, R); S.stats.trapped += caught;
         if (caught) rep.push(caught + ' rat' + (caught > 1 ? 's were' : ' was') + ' caught in your traps.');
-        var loose = R - caught;
-        if (targets.length === 0) loose = 0;
-        var pool = targets.slice();
-        for (i = 0; i < loose && pool.length; i++) {
-          var pi = pool.splice(Math.floor(Math.random() * pool.length), 1)[0], pp = S.pots[pi];
-          pp.prog = 0; rep.push('A rat got into pot ' + (pi + 1) + ' (' + N.seed[pp.seed].maori + '). Growth reset. Set more traps!');
+        var loose = R - caught, bitten = 0;
+        for (i = 0; i < loose; i++) if (chew('rat')) bitten++;
+        if (!caught && !bitten) rep.push('A quiet night. No rats got in.');
+        else if (bitten) rep.push('Set more traps to keep the rats off your seedlings!');
+      }
+      // rabbits: one may already be inside; others have to find a hole in the fence
+      if (!buff('kahu')) {
+        var inside = nu.ents.filter(function (e) { return e.type === 'wander' && e.enemy === 'rabbit' && !e.dead; }).length;
+        for (i = 0; i < inside; i++) chew('rabbit');
+        if (Math.random() < 0.6) {
+          var fences = nu.ents.filter(function (f) { return f.type === 'fence'; }), holes = fences.filter(function (f) { return f.broken; });
+          if (holes.length) { if (!chew('rabbit')) rep.push('A rabbit got in through the fence but found nothing to eat.'); else rep.push('(It got in through a hole in the fence. Mend the broken panels!)'); }
+          else if (Math.random() < 0.5) { var intact = fences[Math.floor(Math.random() * fences.length)]; intact.broken = true; rep.push('A rabbit gnawed a hole in the fence. Tap the broken panel to mend it.'); }
+          else rep.push('A rabbit sniffed all round the fence but could not get in.');
         }
-        if (!caught && !loose) rep.push('A quiet night. No rats got in.');
       }
     } else if (S.day === 1) rep.push('The first night is quiet.');
     S.traps = [false, false, false, false];
-    // rabbit nibble
-    var rab = nu.ents.filter(function (e) { return e.type === 'wander' && e.enemy === 'rabbit' && !e.dead; });
-    if (rab.length && targets.length) { var rp = S.pots[targets[Math.floor(Math.random() * targets.length)]]; if (!rp.germ && rp.prog > 0) { rp.prog--; rep.push('A rabbit nibbled one of your pots and set it back a night.'); } }
+    // chewed seedlings recover if they were left alone and are watered (or already up)
+    var healed = 0;
+    S.pots.forEach(function (p, i) { if (p.seed && !attacked[i] && p.hp < 3 && (p.germ || p.water > 0 || p.fert)) { p.hp++; healed++; } });
+    if (healed) rep.push(healed + ' chewed seedling' + (healed > 1 ? 's are' : ' is') + ' recovering.');
     // watering and overwatering
     S.pots.forEach(function (p, i) {
       p.water = Math.max(0, p.water - 1); p.fert = false;
@@ -816,7 +855,7 @@
     await ui.say(pages);
     if (S.stage === 7) {
       setStage(8);
-      await ui.say(['Your first seedling is up! Nice work, ' + S.name + '.', 'Heads up: rats raid unprotected seeds overnight. The four trap spots are now out in the nursery. Tap one to set a trap before you knock off.', 'Now find the other 11 seeds. Shake trees, check the ground, and spot critters for buffs. Weeds and pests will get in your way.']);
+      await ui.say(['Your first seedling is up! Nice work, ' + S.name + '.', 'Heads up: rats chew unprotected seedlings overnight. Each seedling has 3 hearts, and it dies at zero. The four trap spots are now out in the nursery. Tap one to set a trap before you knock off.', 'Rabbits chew seedlings too, but they can only get in through holes in the fence. They gnaw new holes over time. Walk the fence line and tap any broken panel to mend it.', 'Now find the other 11 seeds. Shake trees, check the ground, and spot critters for buffs. Weeds and pests will get in your way.']);
     }
     G.busy = false; N.save(); ui.toast('Game saved');
     await checkAllGerminated(); N.save();
@@ -923,7 +962,7 @@
   N.debugMode = /[?&]debug\b/.test(location.search);
   N.save = function () {
     if (!S || G.mode !== 'play' || N.debugMode) return false;
-    var w = { dead: [], open: [], shaken: [], extra: [] };
+    var w = { dead: [], open: [], shaken: [], broken: [], extra: [] };
     ['nursery', 'ngahere'].forEach(function (mid) {
       G.maps[mid].ents.forEach(function (e) {
         if (!e.id || e.type === 'wander') return;
@@ -931,6 +970,7 @@
         if (e.dead) w.dead.push(mid + ':' + e.id);
         if (e.open) w.open.push(mid + ':' + e.id);
         if (e.shaken) w.shaken.push(mid + ':' + e.id);
+        if (e.broken) w.broken.push(mid + ':' + e.id);
       });
     });
     try {
@@ -946,6 +986,7 @@
     (w.dead || []).forEach(function (k) { var e = look(k); if (e) e.dead = true; });
     (w.open || []).forEach(function (k) { var e = look(k); if (e) e.open = true; });
     (w.shaken || []).forEach(function (k) { var e = look(k); if (e) e.shaken = true; });
+    (w.broken || []).forEach(function (k) { var e = look(k); if (e) e.broken = true; });
     (w.extra || []).forEach(function (x) {
       var m = G.maps[x.map];
       if (x.type === 'weed') m.add(N.E('weed', 'weeds/' + x.enemy, x.tx, x.ty, { id: 'sp0.' + Math.random(), enemy: x.enemy, solid: true }));
@@ -961,7 +1002,7 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) N.save(); });
 
   N.start = async function (name, saved) {
-    if (saved) { S = N.S = saved.S; if (S.maxEnergy < 12) { S.maxEnergy = 12; S.energy = 12; } S.lunchDay = S.lunchDay || 0; if (S.snacks == null) S.snacks = 3; } else {
+    if (saved) { S = N.S = saved.S; if (S.maxEnergy < 12) { S.maxEnergy = 12; S.energy = 12; } S.lunchDay = S.lunchDay || 0; if (S.snacks == null) S.snacks = 3; S.pots.forEach(function (p) { if (p.hp == null) p.hp = 3; }); } else {
       name = String(name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14) || 'Friend';
       S = N.S = newState(name); N.clearSave();
     }

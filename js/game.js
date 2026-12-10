@@ -11,7 +11,7 @@
   function newState(name) {
     var pots = []; for (var i = 0; i < 12; i++) pots.push({ seed: null, prog: 0, germ: false, water: 0, over: false, fert: false, prob: null });
     return { name: name, day: 1, map: 'nursery', tools: {}, seeds: [], got: {}, fert: 0, speed: 0, pots: pots, traps: [false, false, false, false],
-      buffs: {}, spotted: {}, seen: {}, learned: {}, stage: 0, potsOut: false, denOpen: false, won: false, energy: 12, maxEnergy: 12, lunchDay: 0, cuppaDay: 0, tiredDay: 0,
+      buffs: {}, spotted: {}, seen: {}, learned: {}, stage: 0, potsOut: false, denOpen: false, won: false, energy: 12, maxEnergy: 12, lunchDay: 0, cuppaDay: 0, tiredDay: 0, critMiss: {},
       stats: { weeds: 0, pests: 0, trapped: 0, shakes: 0 }, hints: {}, shedGift: false };
   }
   N.seedsFound = function () { return Object.keys(S.got).length; };
@@ -54,15 +54,41 @@
     G.follower = { x: G.player.x - 20, y: G.player.y, flip: false };
     placeCritters(); spawnDaily(true);
     G.maps.ngahere.ents.forEach(function (e) {
-      if (e.type === 'critter') e.hidden = function () { return Math.hypot(e.x - G.player.x, e.y - G.player.y) > (S.spotted[e.critter] ? 6 : REVEAL[N.critter[e.critter].tier]) * T; };
+      if (e.type === 'critter') e.hidden = function () { return !e.present || e.coolT > 0 || Math.hypot(e.x - G.player.x, e.y - G.player.y) > (S.spotted[e.critter] ? 3.2 : REVEAL[N.critter[e.critter].tier]) * T; };
     });
   }
-  var REVEAL = { common: 3.5, rare: 2.5, ultra: 1.7 }; // tiles: how close you must be before a critter shows itself
+  // Critters are shy: not all are out each day, you only see one when nearly on top of it,
+  // and it slips away after a few seconds if you do not tap it.
+  var REVEAL = { common: 2.6, rare: 1.9, ultra: 1.3 };   // tiles
+  var WINDOW = { common: 4.5, rare: 3.2, ultra: 2.2 };   // seconds before it flits off
+  var PRESENT = { common: 0.45, rare: 0.3, ultra: 0.2 }; // chance it is out on a given day
+  function moveCritter(e, avoidCurrent) {
+    var opts = e.spots.filter(function (c) { return !(avoidCurrent && c[0] === e.tx && c[1] === e.ty); });
+    var c = opts[Math.floor(Math.random() * opts.length)];
+    e.tx = c[0]; e.ty = c[1]; e.x = c[0] * T + T / 2; e.y = c[1] * T + 30;
+  }
   function placeCritters() {
+    S.critMiss = S.critMiss || {};
     G.maps.ngahere.ents.forEach(function (e) {
       if (e.type !== 'critter' || !e.spots) return;
-      var c = e.spots[Math.floor(Math.random() * e.spots.length)];
-      e.tx = c[0]; e.ty = c[1]; e.x = c[0] * T + T / 2; e.y = c[1] * T + 30;
+      moveCritter(e, false);
+      var miss = S.critMiss[e.critter] || 0;
+      e.present = Math.random() < PRESENT[N.critter[e.critter].tier] || miss >= 3;
+      S.critMiss[e.critter] = e.present ? 0 : miss + 1;
+      e.coolT = 0; e.revealT = 0;
+    });
+  }
+  function updateCritters(dt) {
+    if (G.map.id !== 'ngahere' || G.busy || ui.blocking) return;
+    G.map.ents.forEach(function (e) {
+      if (e.type !== 'critter') return;
+      if (e.coolT > 0) { e.coolT -= dt; return; }
+      if (isHidden(e)) { e.revealT = 0; return; }
+      e.revealT = (e.revealT || 0) + dt;
+      if (e.revealT > WINDOW[N.critter[e.critter].tier] * (S.spotted[e.critter] ? 1.6 : 1)) {
+        e.revealT = 0; e.coolT = 25; moveCritter(e, true);
+        if (!S.spotted[e.critter]) ui.toast('Something slipped away into the bush...', 1800);
+      }
     });
   }
   function isHidden(e) { return e.dead || (e.hidden && e.hidden()); }
@@ -381,6 +407,7 @@
     if (G.map.id !== (G.followerMap || G.map.id)) { f.x = fx; f.y = fy; }
     f.x += (fx - f.x) * Math.min(1, dt * 4); f.y += (fy - f.y) * Math.min(1, dt * 4); f.flip = fx < f.x - 1 ? false : (fx > f.x + 1 ? true : f.flip);
     G.followerMap = G.map.id;
+    updateCritters(dt);
     // entities
     m.ents.forEach(function (e) {
       if (isHidden(e)) return;
@@ -801,7 +828,7 @@
   }
 
   // ================= LOOP / BOOT =================
-  G.approach = approach; G.walkToCell = walkToCell; // used by the automated playthrough tests
+  G.placeCritters = placeCritters; G.approach = approach; G.walkToCell = walkToCell; // used by the automated playthrough tests
   var last = 0;
   function frame(ts) {
     requestAnimationFrame(frame);

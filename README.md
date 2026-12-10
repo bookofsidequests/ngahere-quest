@@ -13,7 +13,7 @@ A printable QR card is in [`share.html`](share.html).
 - Find all 12 Waikato native seeds: shake the trees, search the ground, and spot critters for buffs.
 - Weeds and pests have battle screens. Each enemy has its own set of options: a best tool, slower and riskier "in a pinch" options that cost more energy, and decoys. The wrong tool can make some weeds spread.
 - Energy drains as you walk, fight, plant, water and shake trees. At zero you slow down and fumble actions. Knock off work refills it, and lunch at the shed (once a day) or a lost lunchbox in the ngahere gives a small boost.
-- Critters hide until you get close, and sit somewhere different each day. Many pests ambush you from ferns, tussock and carex that rustle as you approach.
+- Critters are shy: only some are out each day, each sits somewhere different, you only see one when you are nearly on top of it, and it slips away if you do not tap it quickly. Many pests ambush you from ferns, tussock and carex that rustle as you approach.
 - Rats are the constant enemy. They raid unprotected seeds overnight, so set traps before you knock off.
 - Get all 12 seedlings up and the Rat King comes out of his den for the final fight.
 - Sound is off by default (toggle on the title screen or HUD). The game autosaves to this device's browser storage (when you knock off work, change area or finish an action). Use Continue on the title screen to resume. Clearing site data or switching browser starts fresh.

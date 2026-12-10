@@ -867,6 +867,37 @@
   }
 
   // ================= LOOP / BOOT =================
+  // ---- test shortcuts, only available with ?debug on the link ----
+  function debugMenu() {
+    if (ui.blocking || G.busy || N.battleActive()) return;
+    ui.choose('Debug (not saved)', 'Shortcuts for testing. Debug games never overwrite your real save.', [
+      { value: 'king', label: 'Jump to the Rat King', sub: 'All seedlings up, tools found, standing at his den.' },
+      { value: 'tools', label: 'Give all tools', sub: 'Plus fertiliser, speed grow and snacks.' },
+      { value: 'seeds', label: 'Give all 12 seeds', sub: 'Into your pouch, ready to plant.' },
+      { value: 'grow', label: 'Germinate every planted seed' },
+      { value: 'energy', label: 'Refill energy' },
+      { value: 'critters', label: 'Spot every critter' }
+    ]).then(function (v) {
+      if (!v) return;
+      if (v === 'tools' || v === 'king') {
+        ['spray_bottle', 'baking_soda', 'silky_saw', 'loppers', 'weed_eater', 'gel'].forEach(function (t) { S.tools[t] = true; });
+        S.fert = Math.max(S.fert, 5); S.speed = Math.max(S.speed, 5); S.snacks = 3;
+      }
+      if (v === 'seeds') { N.SEEDS.forEach(function (sd) { if (!S.got[sd.id]) { S.got[sd.id] = true; S.seeds.push(sd.id); } }); }
+      if (v === 'grow') { S.pots.forEach(function (p) { if (p.seed) { p.germ = true; p.prob = null; } }); checkAllGerminated(); }
+      if (v === 'energy') S.energy = S.maxEnergy;
+      if (v === 'critters') { N.CRITTERS.forEach(function (c) { S.spotted[c.id] = true; S.buffs[c.id] = N.TIER[c.tier].buff; }); applyBuffEffects(); }
+      if (v === 'king') {
+        S.stage = 8; S.potsOut = true;
+        N.SEEDS.forEach(function (sd, i) { var p = S.pots[i]; p.seed = sd.id; p.germ = true; p.prob = null; p.prog = 3; S.got[sd.id] = true; });
+        S.seeds = []; S.denOpen = true; S.won = false; S.energy = S.maxEnergy;
+        G.map = G.maps.ngahere; S.map = 'ngahere'; G.player.x = 19 * T + 16; G.player.y = 5 * T + 28; G.player.path = []; G.noEnc = 999;
+        refreshOcc(); ui.hud();
+        ui.toast('At the den. Tap the log to start the fight.', 3000);
+      }
+      ui.hud();
+    });
+  }
   G.placeCritters = placeCritters; G.approach = approach; G.walkToCell = walkToCell; // used by the automated playthrough tests
   var last = 0;
   function frame(ts) {
@@ -882,8 +913,9 @@
   N.hasSave = function () { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } };
   N.peekSave = function () { try { var d = JSON.parse(localStorage.getItem(SAVE_KEY)); return d && d.S ? d : null; } catch (e) { return null; } };
   N.clearSave = function () { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} };
+  N.debugMode = /[?&]debug\b/.test(location.search);
   N.save = function () {
-    if (!S || G.mode !== 'play') return false;
+    if (!S || G.mode !== 'play' || N.debugMode) return false;
     var w = { dead: [], open: [], shaken: [], extra: [] };
     ['nursery', 'ngahere'].forEach(function (mid) {
       G.maps[mid].ents.forEach(function (e) {
@@ -934,6 +966,11 @@
   };
   function boot() {
     resize(); requestAnimationFrame(frame);
+    if (N.debugMode) {
+      var db = document.createElement('button'); db.id = 'b-debug'; db.className = 'btn small'; db.textContent = 'Debug';
+      db.style.cssText = 'position:absolute;right:8px;top:calc(120px + env(safe-area-inset-top,0px));background:#ffdf6e';
+      db.onclick = debugMenu; $('hud').appendChild(db);
+    }
     $('b-guide').onclick = function () { if (!ui.blocking && !G.busy) ui.guide(); };
     $('b-pouch').onclick = function () { if (!ui.blocking && !G.busy) ui.pouch(); };
     $('b-knock').onclick = function () { knockOffRequest(); };

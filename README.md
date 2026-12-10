@@ -64,3 +64,7 @@ Scripts, styles and sprites carry a `?v=` stamp so phones always load the latest
 ## Tuning
 
 Everything balance-related is in `js/data.js` (germination nights, buff days, enemy health, tool pairings) and the top of `processNight()` in `js/game.js` (rat raids, overnight problems).
+
+## Testing shortcuts
+
+Add `?debug` to the link (for example `.../ngahere-quest/?debug`) and a yellow Debug button appears in game. It can jump straight to the Rat King, hand out every tool and seed, germinate everything, refill energy, or spot every critter. Debug games never write to the save.

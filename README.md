@@ -2,7 +2,7 @@
 
 A small 8-bit native conservation game. Collect seeds, spot critters, pull weeds, restore the ngahere.
 
-**Play:** https://bookofsidequests.github.io/ngahere-quest/ (best on a phone; plan on an hour or so, and it autosaves so you can play in sittings)
+**Play:** https://bookofsidequests.github.io/ngahere-quest/ (best on a phone; it autosaves so you can play in sittings)
 A printable QR card is in [`share.html`](share.html).
 
 ## How it plays

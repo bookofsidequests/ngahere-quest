@@ -180,7 +180,7 @@
       b.fenced = true; setBars(); await msg('You drag a fence panel across the front. It will stop his next attack.');
     } else if (a === 'spray_bottle') {
       var gone = Math.min(3, b.rats); b.rats -= gone; b.hp = Math.max(0, b.hp - 1); hit(); floatText('-1', 'enemy'); setBars();
-      await msg('Biosecurity Spray Down! ' + (gone ? gone + ' rat' + (gone > 1 ? 's' : '') + ' scatter into the ferns and the Rat King loses a little swagger.' : 'There are no rats to scatter, but the Rat King gets a faceful.'));
+      await msg('Spray It! ' + (gone ? gone + ' rat' + (gone > 1 ? 's' : '') + ' scatter into the ferns and the Rat King loses a little swagger.' : 'There are no rats to scatter, but the Rat King gets a faceful.'));
     } else if (a === 'boot') {
       if (b.rats < 1) { await msg('There are no rats close enough to boot.'); return false; }
       if (Math.random() < 0.35) { N.audio.play('bad'); await msg('You swing, miss, and the rat scampers off to rejoin the swarm. Wow.'); }

@@ -209,9 +209,9 @@ window.NQ = window.NQ || {};
     wasp: { kind: 'pest', name: 'Wasp', sprite: 'pests/wasp', hp: 3, ambush: 'a wasp',
       menu: ['spray_bottle', 'scare', 'trap', 'fence'], labels: { scare: 'Swat it with your hat' },
       intro: 'A wasp is buzzing about!', tool: 'spray bottle',
-      tip: 'Biosecurity Spray Down (the spray bottle). Swatting is risky.',
+      tip: 'Spray bottle. Swatting is risky.',
       acts: {
-        spray_bottle: A(2, ['You give it a Biosecurity Spray Down. It staggers.', 'The wasp drops. Nest problem sorted.']),
+        spray_bottle: A(2, ['You give it a good spray. It staggers.', 'The wasp drops. Nest problem sorted.']),
         scare: A(1, 'You swat it with your hat. It stings you through the glove.', { cost: 1.5, fail: 0.5, failMsg: 'Swish. You miss, and it is angry now.' }) },
       wrong: { trap: 'Wasps do not care about traps.', fence: 'It flies over the fence.' } },
     magpie: { kind: 'pest', name: 'Magpie', sprite: 'pests/magpie', hp: 3,
@@ -242,7 +242,7 @@ window.NQ = window.NQ || {};
     myrtle_rust: { kind: 'pest', name: 'Myrtle rust', sprite: 'pests/myrtle_rust', hp: 3,
       menu: ['spray_bottle', 'baking_soda', 'hand'], labels: { hand: 'Rub it off' },
       intro: 'Myrtle rust! Yellow powder on the leaves.', tool: 'spray bottle',
-      tip: 'Biosecurity Spray Down. Baking soda slows it. Never rub it off.',
+      tip: 'Spray bottle. Baking soda slows it. Never rub it off.',
       acts: {
         spray_bottle: A(2, ['You spray it down carefully, no shaking.', 'The rust is gone. Wash your gear!']),
         baking_soda: A(1, 'A baking soda wash slows the rust a little.'),
@@ -250,7 +250,7 @@ window.NQ = window.NQ || {};
     powdery_mildew: { kind: 'pest', name: 'Powdery mildew', sprite: 'pests/powdery_mildew', hp: 3,
       menu: ['spray_bottle', 'baking_soda', 'hand'], labels: { hand: 'Wipe it off' },
       intro: 'Powdery mildew has dusted a seedling white.', tool: 'spray bottle',
-      tip: 'Biosecurity Spray Down. Baking soda helps a bit. Wiping spreads it. Space the pots out.',
+      tip: 'Spray bottle. Baking soda helps a bit. Wiping spreads it. Space the pots out.',
       acts: {
         spray_bottle: A(2, ['You spray the mildew. It starts to clear.', 'All clean. A bit more space between pots would not hurt.']),
         baking_soda: A(1, 'A baking soda spray is an old garden fix. It helps a bit.'),
@@ -258,7 +258,7 @@ window.NQ = window.NQ || {};
 
     // ---- the boss ----
     rat_king: { kind: 'boss', name: 'Rat King', sprite: 'bosses/rat_king', hp: 30,
-      menu: ['trap', 'barrage', 'fence', 'spray_bottle', 'boot', 'cuppa'], labels: { spray_bottle: 'Biosecurity Spray Down' },
+      menu: ['trap', 'barrage', 'fence', 'spray_bottle', 'boot', 'cuppa'], labels: { spray_bottle: 'Spray It' },
       intro: 'The Rat King squares up, bandaged tail stub twitching!', tip: 'Read his next move, then answer it.' }
   };
   // Seed ids for weeds that grow in pots in the nursery

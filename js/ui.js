@@ -225,7 +225,7 @@
     var d = new Date(); c.appendChild(h('p', null, d.toLocaleDateString('en-NZ', { day: 'numeric', month: 'long', year: 'numeric' })));
     var bt = h('div', 'btns');
     var save = h('button', 'btn accent', 'Save certificate'); save.onclick = function () { N.saveCertificate(); }; bt.appendChild(save);
-    var again = h('button', 'btn', 'Play again'); again.onclick = function () { location.reload(); }; bt.appendChild(again);
+    var again = h('button', 'btn', 'Play again'); again.onclick = function () { N.clearSave(); location.reload(); }; bt.appendChild(again);
     var back = h('button', 'btn', 'Keep exploring'); back.onclick = function () { sc.hidden = true; }; bt.appendChild(back);
     c.appendChild(bt); sc.appendChild(c);
   };

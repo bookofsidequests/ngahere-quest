@@ -14,7 +14,7 @@ A printable QR card is in [`share.html`](share.html).
 - Weeds and pests have battle screens. The right tool wins; the wrong tool can make some weeds spread.
 - Rats are the constant enemy. They raid unprotected seeds overnight, so set traps before you knock off.
 - Get all 12 seedlings up and the Rat King comes out of his den for the final fight.
-- Sound is off by default (toggle on the title screen or HUD). There is no saving.
+- Sound is off by default (toggle on the title screen or HUD). The game autosaves to this device's browser storage (when you knock off work, change area or finish an action). Use Continue on the title screen to resume. Clearing site data or switching browser starts fresh.
 
 ## Run it locally
 

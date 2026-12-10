@@ -416,7 +416,7 @@
     G.follower.x = p.x; G.follower.y = p.y;
     ui.hud();
     await N.sleep(120); f.classList.remove('on'); await N.sleep(300); f.classList.remove('quick');
-    G.busy = false;
+    G.busy = false; N.save();
     if (ex.to === 'ngahere') { setStage(3 > S.stage && S.stage === 2 ? 3 : S.stage); await hintOnce('ngahere', ['This is the ngahere, the forest. Seeds, critters and trouble all live here.', 'Glowing seeds lie on the ground. Some trees drop seeds when tapped. Pests wander about: tap them to fight, or keep away.']); }
     else if (S.stage === 4 || (S.stage >= 2 && S.got.mahoe && S.stage < 6 && S.stage !== 5)) { setStage(5); }
   }
@@ -447,7 +447,7 @@
         case 'bench': G.busy = false; await knockOffRequest(); break;
         case 'den': await tapDen(); break;
       }
-    } finally { G.busy = false; ui.hud(); }
+    } finally { G.busy = false; ui.hud(); if (!N.battleActive()) N.save(); }
   }
 
   async function openChest(e) {
@@ -702,8 +702,8 @@
       setStage(8);
       await ui.say(['Your first seedling is up! Nice work, ' + S.name + '.', 'Heads up: rats raid unprotected seeds overnight. The four trap spots are now out in the nursery. Tap one to set a trap before you knock off.', 'Now find the other 11 seeds. Shake trees, check the ground, and spot critters for buffs. Weeds and pests will get in your way.']);
     }
-    G.busy = false;
-    await checkAllGerminated();
+    G.busy = false; N.save(); ui.toast('Game saved');
+    await checkAllGerminated(); N.save();
   }
   async function checkAllGerminated() {
     if (germCount() >= 12 && !S.denOpen && !S.won) {
@@ -760,12 +760,60 @@
     if (N.battleActive()) { g.setTransform(G.Z, 0, 0, G.Z, 0, 0); g.imageSmoothingEnabled = false; N.drawBattle(g, G.LW, G.LH, G.Z, dt, ts); return; }
     update(dt); drawWorld();
   }
-  N.start = async function (name) {
-    name = String(name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14) || 'Ranger';
-    S = N.S = newState(name);
+  // ================= SAVE / LOAD (localStorage, this device only) =================
+  var SAVE_KEY = 'ngahere-quest-save-v1';
+  function isDyn(e) { return /^(sp|pk|w)0\./.test(e.id || ''); }
+  N.hasSave = function () { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } };
+  N.peekSave = function () { try { var d = JSON.parse(localStorage.getItem(SAVE_KEY)); return d && d.S ? d : null; } catch (e) { return null; } };
+  N.clearSave = function () { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} };
+  N.save = function () {
+    if (!S || G.mode !== 'play') return false;
+    var w = { dead: [], open: [], shaken: [], extra: [] };
+    ['nursery', 'ngahere'].forEach(function (mid) {
+      G.maps[mid].ents.forEach(function (e) {
+        if (!e.id || e.type === 'wander') return;
+        if (/^(sp|pk)0\./.test(e.id)) { if (!e.dead) w.extra.push({ map: mid, type: e.type, enemy: e.enemy, kind: e.kind, tx: e.tx, ty: e.ty }); return; }
+        if (e.dead) w.dead.push(mid + ':' + e.id);
+        if (e.open) w.open.push(mid + ':' + e.id);
+        if (e.shaken) w.shaken.push(mid + ':' + e.id);
+      });
+    });
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, S: S, w: w, px: Math.round(G.player.x), py: Math.round(G.player.y) }));
+      return true;
+    } catch (e) { return false; }
+  };
+  function applySave(d) {
+    var w = d.w || {}, ng = G.maps.ngahere, nu = G.maps.nursery;
+    // drop the pickups the fresh daily spawn made; the saved ones replace them
+    ng.ents = ng.ents.filter(function (e) { return !(e.type === 'pickup' && e.kind !== 'seed' && !e.dead); });
+    function look(key) { var i = key.indexOf(':'); return G.maps[key.slice(0, i)].byId(key.slice(i + 1)); }
+    (w.dead || []).forEach(function (k) { var e = look(k); if (e) e.dead = true; });
+    (w.open || []).forEach(function (k) { var e = look(k); if (e) e.open = true; });
+    (w.shaken || []).forEach(function (k) { var e = look(k); if (e) e.shaken = true; });
+    (w.extra || []).forEach(function (x) {
+      var m = G.maps[x.map];
+      if (x.type === 'weed') m.add(N.E('weed', 'weeds/' + x.enemy, x.tx, x.ty, { id: 'sp0.' + Math.random(), enemy: x.enemy, solid: true }));
+      else m.add(N.E('pickup', null, x.tx, x.ty, { kind: x.kind, id: 'pk0.' + Math.random() }));
+    });
+    G.map = G.maps[S.map] || nu; S.map = G.map.id;
+    G.player.x = d.px; G.player.y = d.py; G.player.path = [];
+    G.follower.x = d.px; G.follower.y = d.py;
+    applyBuffEffects(); refreshOcc();
+  }
+  window.addEventListener('pagehide', function () { N.save(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) N.save(); });
+
+  N.start = async function (name, saved) {
+    if (saved) S = N.S = saved.S; else {
+      name = String(name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14) || 'Ranger';
+      S = N.S = newState(name); N.clearSave();
+    }
     initWorld();
+    if (saved) applySave(saved);
     $('title').hidden = true; $('hud').hidden = false; G.mode = 'play'; resize(); ui.hud();
-    await ui.say(['Kia ora, ' + S.name + '! ' + N.TUTORIAL_TEXT.opening[0], N.TUTORIAL_TEXT.opening[1]]);
+    if (saved) { await ui.say('Welcome back, ' + S.name + '! Day ' + S.day + ' awaits.'); }
+    else { await ui.say(['Kia ora, ' + S.name + '! ' + N.TUTORIAL_TEXT.opening[0], N.TUTORIAL_TEXT.opening[1]]); N.save(); }
   };
   function boot() {
     resize(); requestAnimationFrame(frame);
@@ -776,9 +824,17 @@
     $('b-sound').onclick = snd; $('title-sound').onclick = snd;
     var btn = $('start-btn'); btn.disabled = true;
     N.loadAssets(function (p) { $('loadbar').firstChild.style.width = Math.round(p * 100) + '%'; }).then(function () {
-      N.makeGenSprites(); $('loadbar').classList.add('done'); btn.disabled = false;
+      N.makeGenSprites(); $('loadbar').classList.add('done'); btn.disabled = false; cont.disabled = false;
     });
-    btn.onclick = function () { if (btn.disabled) return; btn.disabled = true; N.start($('name-input').value); };
+    var cont = $('continue-btn'), sv = N.peekSave();
+    if (sv) { cont.hidden = false; cont.textContent = 'Continue: ' + sv.S.name + ', day ' + sv.S.day; }
+    cont.disabled = true;
+    cont.onclick = function () { if (cont.disabled) return; cont.disabled = true; btn.disabled = true; N.start(null, N.peekSave()); };
+    btn.onclick = function () {
+      if (btn.disabled) return;
+      if (N.peekSave() && !window.confirm('Start a new game? Your saved game will be replaced.')) return;
+      btn.disabled = true; cont.disabled = true; N.start($('name-input').value);
+    };
     $('name-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') btn.onclick(); });
   }
   boot();

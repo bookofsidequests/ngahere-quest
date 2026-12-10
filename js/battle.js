@@ -56,7 +56,7 @@
         btn.appendChild(ico);
         var t = N.h('div', 'txt', label), off = false;
         if (b.def.kind === 'boss') {
-          var hint = { trap: 'Set one (' + b.traps + '/3 down)', barrage: b.traps >= 2 ? 'Fire ' + b.traps + ' traps at him' : 'Needs 2 traps set', fence: b.fenced ? 'Already up' : 'Blocks his next attack',
+          var hint = { trap: 'Set one (' + b.traps + '/3 down)', barrage: b.traps >= 2 ? 'Spring ' + b.traps + ' traps at his feet' : 'Needs 2 traps set', fence: b.fenced ? 'Already up' : 'Blocks his next attack',
             spray_bottle: 'Scatters 3 rats, chips him', boot: b.rats > 0 ? 'Kick a rat back at him' : 'No rats close', cuppa: b.cuppas + ' left, heals 8' }[id];
           if (hint) t.appendChild(N.h('small', null, hint));
           off = (id === 'barrage' && b.traps < 2) || (id === 'boot' && b.rats < 1) || (id === 'fence' && b.fenced) || (id === 'cuppa' && b.cuppas < 1);
@@ -113,7 +113,11 @@
       var u = b.uses[a] || 0; b.uses[a] = u + 1; b.wrong = 0;
       var text = Array.isArray(entry.msg) ? entry.msg[Math.min(u, entry.msg.length - 1)] : entry.msg;
       var dmg = entry.dmg + (b.boosts.whetstone ? 1 : 0); if (b.boosts.whetstone) { delete b.boosts.whetstone; text += ' The whetstone edge bites deeper!'; }
-      b.hp = Math.max(0, b.hp - dmg); hit(); setBars(); floatText('-' + dmg, 'enemy');
+      b.hp = Math.max(0, b.hp - dmg); setBars();
+      if (d.kind === 'pest' && (a === 'trap' || a === 'fence')) {   // pest control, not a weapon: the item goes down on the field
+        b.props.push(a); b.fx.wobble = 350; N.audio.play(b.hp <= 0 ? 'good' : 'tap');
+        floatText(b.hp <= 0 ? (a === 'trap' ? 'Caught!' : 'Fenced out!') : (a === 'trap' ? 'Trap set' : 'Fence up'), 'enemy', '#bfe8a0');
+      } else { hit(); floatText('-' + dmg, 'enemy'); }
       await msg(text);
     } else {
       b.wrong++; N.audio.play('bad');
@@ -168,13 +172,13 @@
     if (a === 'trap') {
       if (b.traps >= 3) { await msg('Three traps are already down. Time to use them!'); return false; }
       b.traps++; N.audio.play('good'); setBars();
-      await msg('You set trap number ' + b.traps + ' of 3. ' + (b.traps >= 2 ? 'A barrage is ready, but rats will spring them on a charge.' : 'One more and you can fire a barrage.'));
+      await msg('You set trap number ' + b.traps + ' of 3. ' + (b.traps >= 2 ? 'That is enough to spring together, but charging rats will set them off first.' : 'One more and you can spring them together.'));
     } else if (a === 'barrage') {
-      if (b.traps < 2) { await msg('A barrage needs at least two traps set.'); return false; }
+      if (b.traps < 2) { await msg('You need at least two traps set to spring them together.'); return false; }
       var n = b.traps, dmg = n >= 3 ? 13 : 10;
       b.anim = { type: 'barrage', t: 0, dur: 0.8, n: n }; await N.sleep(820);
-      b.traps = 0; b.hp = Math.max(0, b.hp - dmg); hit(500); floatText('-' + dmg, 'enemy', '#ffd23a'); setBars();
-      await msg('TRAP BARRAGE! ' + (n >= 3 ? 'All three traps' : 'Both traps') + ' fly across the clearing and the Rat King goes flying!');
+      b.traps = 0; b.hp = Math.max(0, b.hp - dmg); b.fx.wobble = 700; N.audio.play('hit'); floatText('Yelp!', 'enemy', '#ffd23a'); setBars();
+      await msg('SNAP SNAP' + (n >= 3 ? ' SNAP' : '') + '! You spring the traps all at once. The Rat King yelps, hops about holding his sore toes, and the swarm scatters a little.');
     } else if (a === 'fence') {
       if (b.fenced) { await msg('The fence panel is already up.'); return false; }
       b.fenced = true; setBars(); await msg('You drag a fence panel across the front. It will stop his next attack.');
@@ -233,7 +237,7 @@
   N.startBattle = async function (id, ctx) {
     var S = N.S, d = N.ENEMIES[id];
     b = { id: id, def: d, hp: d.hp, max: d.hp, uses: {}, spread: 0, wrong: 0, bg: (ctx && ctx.bg) || 'tiles/forest_floor',
-      boosts: {}, traps: 0, rats: 0, fenced: false, turn: 0, intent: 'summon', anim: null, php: 20, pmax: 20, cuppas: 2, t: 0,
+      boosts: {}, props: [], traps: 0, rats: 0, fenced: false, turn: 0, intent: 'summon', anim: null, php: 20, pmax: 20, cuppas: 2, t: 0,
       fx: { shake: 0, flash: 0, wobble: 0, playerHit: 0, dead: 0 }, floats: [] };
     S.seen[id] = true; N.audio.scene(d.kind === 'boss' ? 'boss' : 'battle');
     $('battle').hidden = false; $('hud').hidden = true; setBars();
@@ -317,6 +321,14 @@
     // player (back view)
     var pox = 0; if (f.playerHit > 0) { f.playerHit -= dt * 1000; pox = Math.round(Math.sin(b.t * 80) * 4); }
     g.drawImage(pl, px - pl.width * ps / 2 + pox, py - pl.height * ps + 2 * ps, pl.width * ps, pl.height * ps);
+    // traps and fences you have put down in front of an ordinary pest
+    if (b.def.kind === 'pest' && b.props.length) {
+      var ptr = N.IMG['gen/trap_set'], pfn = N.IMG['objects/fence'], tc = 0, fc = 0;
+      b.props.forEach(function (k) {
+        if (k === 'trap') { g.drawImage(ptr, Math.round(ex - 38 - tc * 36 - ptr.width / 2), Math.round(ey + 16 - ptr.height)); tc++; }
+        else { g.drawImage(pfn, Math.round(ex - 56 - fc * 12 - pfn.width / 2), Math.round(ey + 16 - pfn.height)); fc++; }
+      });
+    }
     // boss field: visible swarm, traps, fence, projectiles
     if (b.def.kind === 'boss') {
       var rat = N.IMG['pests/rat'], tr = N.IMG['gen/trap_set'], fnc = N.IMG['objects/fence'], an = b.anim, pr = 0;
@@ -341,11 +353,15 @@
         var hop = Math.round(Math.abs(Math.sin(time / 140 + ri * 1.7)) * 3);
         g.drawImage(rat, Math.round(rxp - rat.width / 2), Math.round(ryp - rat.height + 2 - hop));
       }
-      // traps waiting in front of you (fly off to the king in a barrage)
+      // traps set at his feet; when sprung they snap with a burst (they are never thrown)
       for (var ti = 0; ti < (an && an.type === 'barrage' ? an.n : b.traps); ti++) {
-        var tx0 = px + 40 + ti * 38, ty0 = py + 2 - tr.height, tx1 = ex - 10 + ti * 8, ty1 = ey - 30;
-        var tq = (an && an.type === 'barrage') ? pr : 0, tyy = ty0 + (ty1 - ty0) * tq - Math.sin(tq * Math.PI) * 50;
-        g.drawImage(tr, Math.round(tx0 + (tx1 - tx0) * tq), Math.round(tyy));
+        var tpx = Math.round(ex - 86 + ti * 38 - tr.width / 2 + 18), tpy = Math.round(ey + 14 - tr.height);
+        g.drawImage(tr, tpx, tpy + (an && an.type === 'barrage' && pr > 0.4 ? 3 : 0));
+        if (an && an.type === 'barrage') {
+          var bx = tpx + tr.width / 2, by = tpy + tr.height / 2;
+          g.strokeStyle = 'rgba(255,245,200,' + Math.max(0, 1 - pr).toFixed(2) + ')'; g.lineWidth = 2;
+          for (var kk = 0; kk < 8; kk++) { var an2 = kk * Math.PI / 4 + ti; g.beginPath(); g.moveTo(bx + Math.cos(an2) * (7 + pr * 8), by + Math.sin(an2) * (7 + pr * 8)); g.lineTo(bx + Math.cos(an2) * (15 + pr * 20), by + Math.sin(an2) * (15 + pr * 20)); g.stroke(); }
+        }
       }
       // fence panels
       if (b.fenced || (an && an.type === 'charge' && an.blocked) || (an && an.type === 'cannon' && an.blocked)) {

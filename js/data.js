@@ -65,7 +65,7 @@ window.NQ = window.NQ || {};
     scare: { label: 'Scare off' },
     slug_bait: { label: 'Slug bait' },
     cuppa: { label: 'Cuppa break' },
-    barrage: { label: 'Trap Barrage' },
+    barrage: { label: 'Spring the Traps' },
     boot: { label: 'Boot a rat back' }
   };
   // Battle boosts: dropped by enemies, used from the battle menu
@@ -259,7 +259,7 @@ window.NQ = window.NQ || {};
     // ---- the boss ----
     rat_king: { kind: 'boss', name: 'Rat King', sprite: 'bosses/rat_king', hp: 30,
       menu: ['trap', 'barrage', 'fence', 'spray_bottle', 'boot', 'cuppa'], labels: { spray_bottle: 'Spray It' },
-      intro: 'The Rat King squares up, bandaged tail stub twitching!', tip: 'Read his next move, then answer it.' }
+      intro: 'The Rat King squares up, bandaged tail stub twitching!', tip: 'Read his next move, then answer it. Set traps at his feet and spring them together.' }
   };
   // Seed ids for weeds that grow in pots in the nursery
   N.NURSERY_WEEDS = ['liverwort', 'moss', 'oxalis'];

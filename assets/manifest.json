@@ -1,0 +1,1252 @@
+[
+ {
+  "id": "rat_king",
+  "name": "Rat King",
+  "category": "bosses",
+  "file": "assets/bosses/rat_king.png",
+  "width": 64,
+  "height": 72,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "down_walk_0",
+  "name": "Ranger",
+  "category": "characters",
+  "file": "assets/characters/ranger/down_walk_0.png",
+  "width": 40,
+  "height": 72,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "down_walk_1",
+  "name": "Ranger",
+  "category": "characters",
+  "file": "assets/characters/ranger/down_walk_1.png",
+  "width": 40,
+  "height": 72,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "down_walk_2",
+  "name": "Ranger",
+  "category": "characters",
+  "file": "assets/characters/ranger/down_walk_2.png",
+  "width": 40,
+  "height": 72,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "down_walk_3",
+  "name": "Ranger",
+  "category": "characters",
+  "file": "assets/characters/ranger/down_walk_3.png",
+  "width": 40,
+  "height": 72,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "left_walk_0",
+  "name": "Ranger",
+  "category": "characters",
+  "file": "assets/characters/ranger/left_walk_0.png",
+  "width": 40,
+  "height": 72,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "left_walk_1",
+  "name": "Ranger",
+  "category": "characters",
+  "file": "assets/characters/ranger/left_walk_1.png",
+  "width": 40,
+  "height": 72,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "left_walk_2",
+  "name": "Ranger",
+  "category": "characters",
+  "file": "assets/characters/ranger/left_walk_2.png",
+  "width": 40,
+  "height": 72,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "left_walk_3",
+  "name": "Ranger",
+  "category": "characters",
+  "file": "assets/characters/ranger/left_walk_3.png",
+  "width": 40,
+  "height": 72,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "right_walk_0",
+  "name": "Ranger",
+  "category": "characters",
+  "file": "assets/characters/ranger/right_walk_0.png",
+  "width": 40,
+  "height": 72,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "right_walk_1",
+  "name": "Ranger",
+  "category": "characters",
+  "file": "assets/characters/ranger/right_walk_1.png",
+  "width": 40,
+  "height": 72,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "right_walk_2",
+  "name": "Ranger",
+  "category": "characters",
+  "file": "assets/characters/ranger/right_walk_2.png",
+  "width": 40,
+  "height": 72,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "right_walk_3",
+  "name": "Ranger",
+  "category": "characters",
+  "file": "assets/characters/ranger/right_walk_3.png",
+  "width": 40,
+  "height": 72,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "up_walk_0",
+  "name": "Ranger",
+  "category": "characters",
+  "file": "assets/characters/ranger/up_walk_0.png",
+  "width": 40,
+  "height": 72,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "up_walk_1",
+  "name": "Ranger",
+  "category": "characters",
+  "file": "assets/characters/ranger/up_walk_1.png",
+  "width": 40,
+  "height": 72,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "up_walk_2",
+  "name": "Ranger",
+  "category": "characters",
+  "file": "assets/characters/ranger/up_walk_2.png",
+  "width": 40,
+  "height": 72,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "up_walk_3",
+  "name": "Ranger",
+  "category": "characters",
+  "file": "assets/characters/ranger/up_walk_3.png",
+  "width": 40,
+  "height": 72,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "duck",
+  "name": "Duck",
+  "category": "critters",
+  "file": "assets/critters/duck.png",
+  "width": 56,
+  "height": 42,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "kahu",
+  "name": "Kāhu",
+  "category": "critters",
+  "file": "assets/critters/kahu.png",
+  "width": 54,
+  "height": 58,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "karearea",
+  "name": "Kārearea",
+  "category": "critters",
+  "file": "assets/critters/karearea.png",
+  "width": 48,
+  "height": 52,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "kereru",
+  "name": "Kererū",
+  "category": "critters",
+  "file": "assets/critters/kereru.png",
+  "width": 54,
+  "height": 44,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "moko",
+  "name": "Moko",
+  "category": "critters",
+  "file": "assets/critters/moko.png",
+  "width": 64,
+  "height": 32,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "pekapeka",
+  "name": "Pekapeka",
+  "category": "critters",
+  "file": "assets/critters/pekapeka.png",
+  "width": 74,
+  "height": 42,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "pepeketua",
+  "name": "Pepeketua",
+  "category": "critters",
+  "file": "assets/critters/pepeketua.png",
+  "width": 44,
+  "height": 38,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "piwakawaka",
+  "name": "Pīwakawaka",
+  "category": "critters",
+  "file": "assets/critters/piwakawaka.png",
+  "width": 52,
+  "height": 44,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "ruru",
+  "name": "Ruru",
+  "category": "critters",
+  "file": "assets/critters/ruru.png",
+  "width": 46,
+  "height": 50,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tui",
+  "name": "Tūī",
+  "category": "critters",
+  "file": "assets/critters/tui.png",
+  "width": 52,
+  "height": 46,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tuna",
+  "name": "Tuna",
+  "category": "critters",
+  "file": "assets/critters/tuna.png",
+  "width": 64,
+  "height": 36,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "bench",
+  "name": "Potting bench",
+  "category": "objects",
+  "file": "assets/objects/bench.png",
+  "width": 92,
+  "height": 52,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "carex",
+  "name": "Carex clump",
+  "category": "objects",
+  "file": "assets/objects/carex.png",
+  "width": 60,
+  "height": 44,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "carex_edge",
+  "name": "Carex edge row",
+  "category": "objects",
+  "file": "assets/objects/carex_edge.png",
+  "width": 104,
+  "height": 46,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "chest_closed",
+  "name": "Chest, closed",
+  "category": "objects",
+  "file": "assets/objects/chest_closed.png",
+  "width": 56,
+  "height": 52,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "chest_open",
+  "name": "Chest, open",
+  "category": "objects",
+  "file": "assets/objects/chest_open.png",
+  "width": 56,
+  "height": 52,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "fence",
+  "name": "Picket fence",
+  "category": "objects",
+  "file": "assets/objects/fence.png",
+  "width": 56,
+  "height": 52,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "fern",
+  "name": "Fern clump",
+  "category": "objects",
+  "file": "assets/objects/fern.png",
+  "width": 48,
+  "height": 34,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "hedge",
+  "name": "Hedge",
+  "category": "objects",
+  "file": "assets/objects/hedge.png",
+  "width": 52,
+  "height": 48,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "log",
+  "name": "Fallen log",
+  "category": "objects",
+  "file": "assets/objects/log.png",
+  "width": 84,
+  "height": 48,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "rock",
+  "name": "Rocks",
+  "category": "objects",
+  "file": "assets/objects/rock.png",
+  "width": 56,
+  "height": 40,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "seed_drop",
+  "name": "Seed drop",
+  "category": "objects",
+  "file": "assets/objects/seed_drop.png",
+  "width": 24,
+  "height": 28,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "seed_pickup",
+  "name": "Seed pickup",
+  "category": "objects",
+  "file": "assets/objects/seed_pickup.png",
+  "width": 36,
+  "height": 40,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "shed",
+  "name": "Tool shed",
+  "category": "objects",
+  "file": "assets/objects/shed.png",
+  "width": 116,
+  "height": 104,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "toetoe",
+  "name": "Toetoe",
+  "category": "objects",
+  "file": "assets/objects/toetoe.png",
+  "width": 68,
+  "height": 92,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tree",
+  "name": "Tree, large",
+  "category": "objects",
+  "file": "assets/objects/tree.png",
+  "width": 90,
+  "height": 104,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tree_fern",
+  "name": "Ponga tree fern",
+  "category": "objects",
+  "file": "assets/objects/tree_fern.png",
+  "width": 72,
+  "height": 84,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tree_kauri_0",
+  "name": "Kauri tree",
+  "category": "objects",
+  "file": "assets/objects/tree_kauri_0.png",
+  "width": 96,
+  "height": 128,
+  "frames": 3,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tree_kauri_1",
+  "name": "Kauri tree",
+  "category": "objects",
+  "file": "assets/objects/tree_kauri_1.png",
+  "width": 96,
+  "height": 128,
+  "frames": 3,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tree_kauri_2",
+  "name": "Kauri tree",
+  "category": "objects",
+  "file": "assets/objects/tree_kauri_2.png",
+  "width": 96,
+  "height": 128,
+  "frames": 3,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tree_kowhai_0",
+  "name": "Kōwhai tree",
+  "category": "objects",
+  "file": "assets/objects/tree_kowhai_0.png",
+  "width": 96,
+  "height": 128,
+  "frames": 3,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tree_kowhai_1",
+  "name": "Kōwhai tree",
+  "category": "objects",
+  "file": "assets/objects/tree_kowhai_1.png",
+  "width": 96,
+  "height": 128,
+  "frames": 3,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tree_kowhai_2",
+  "name": "Kōwhai tree",
+  "category": "objects",
+  "file": "assets/objects/tree_kowhai_2.png",
+  "width": 96,
+  "height": 128,
+  "frames": 3,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tree_miro_0",
+  "name": "Miro tree",
+  "category": "objects",
+  "file": "assets/objects/tree_miro_0.png",
+  "width": 96,
+  "height": 128,
+  "frames": 3,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tree_miro_1",
+  "name": "Miro tree",
+  "category": "objects",
+  "file": "assets/objects/tree_miro_1.png",
+  "width": 96,
+  "height": 128,
+  "frames": 3,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tree_miro_2",
+  "name": "Miro tree",
+  "category": "objects",
+  "file": "assets/objects/tree_miro_2.png",
+  "width": 96,
+  "height": 128,
+  "frames": 3,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tree_pukatea_0",
+  "name": "Pukatea tree",
+  "category": "objects",
+  "file": "assets/objects/tree_pukatea_0.png",
+  "width": 96,
+  "height": 128,
+  "frames": 3,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tree_pukatea_1",
+  "name": "Pukatea tree",
+  "category": "objects",
+  "file": "assets/objects/tree_pukatea_1.png",
+  "width": 96,
+  "height": 128,
+  "frames": 3,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tree_pukatea_2",
+  "name": "Pukatea tree",
+  "category": "objects",
+  "file": "assets/objects/tree_pukatea_2.png",
+  "width": 96,
+  "height": 128,
+  "frames": 3,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tree_small",
+  "name": "Tree, small",
+  "category": "objects",
+  "file": "assets/objects/tree_small.png",
+  "width": 64,
+  "height": 80,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tree_tanekaha_0",
+  "name": "Tānekaha tree",
+  "category": "objects",
+  "file": "assets/objects/tree_tanekaha_0.png",
+  "width": 96,
+  "height": 128,
+  "frames": 3,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tree_tanekaha_1",
+  "name": "Tānekaha tree",
+  "category": "objects",
+  "file": "assets/objects/tree_tanekaha_1.png",
+  "width": 96,
+  "height": 128,
+  "frames": 3,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tree_tanekaha_2",
+  "name": "Tānekaha tree",
+  "category": "objects",
+  "file": "assets/objects/tree_tanekaha_2.png",
+  "width": 96,
+  "height": 128,
+  "frames": 3,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tree_titoki_0",
+  "name": "Titoki tree",
+  "category": "objects",
+  "file": "assets/objects/tree_titoki_0.png",
+  "width": 96,
+  "height": 128,
+  "frames": 3,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tree_titoki_1",
+  "name": "Titoki tree",
+  "category": "objects",
+  "file": "assets/objects/tree_titoki_1.png",
+  "width": 96,
+  "height": 128,
+  "frames": 3,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tree_titoki_2",
+  "name": "Titoki tree",
+  "category": "objects",
+  "file": "assets/objects/tree_titoki_2.png",
+  "width": 96,
+  "height": 128,
+  "frames": 3,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "trough",
+  "name": "Seedling trough",
+  "category": "objects",
+  "file": "assets/objects/trough.png",
+  "width": 84,
+  "height": 52,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tussock",
+  "name": "Blue tussock",
+  "category": "objects",
+  "file": "assets/objects/tussock.png",
+  "width": 56,
+  "height": 44,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "magpie",
+  "name": "Magpie",
+  "category": "pests",
+  "file": "assets/pests/magpie.png",
+  "width": 56,
+  "height": 40,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "myrtle_rust",
+  "name": "Myrtle rust",
+  "category": "pests",
+  "file": "assets/pests/myrtle_rust.png",
+  "width": 48,
+  "height": 40,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "possum",
+  "name": "Possum",
+  "category": "pests",
+  "file": "assets/pests/possum.png",
+  "width": 72,
+  "height": 40,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "powdery_mildew",
+  "name": "Powdery mildew",
+  "category": "pests",
+  "file": "assets/pests/powdery_mildew.png",
+  "width": 48,
+  "height": 40,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "rabbit",
+  "name": "Rabbit",
+  "category": "pests",
+  "file": "assets/pests/rabbit.png",
+  "width": 48,
+  "height": 40,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "rat",
+  "name": "Rat",
+  "category": "pests",
+  "file": "assets/pests/rat.png",
+  "width": 72,
+  "height": 40,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "snail",
+  "name": "Snail",
+  "category": "pests",
+  "file": "assets/pests/snail.png",
+  "width": 48,
+  "height": 40,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "wasp",
+  "name": "Wasp",
+  "category": "pests",
+  "file": "assets/pests/wasp.png",
+  "width": 40,
+  "height": 40,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "harakeke",
+  "name": "Harakeke",
+  "category": "seedlings",
+  "file": "assets/seedlings/harakeke.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "harakeke_ground",
+  "name": "Harakeke (planted, no pot)",
+  "category": "seedlings",
+  "file": "assets/seedlings/harakeke_ground.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "hukihuki",
+  "name": "Hukihuki",
+  "category": "seedlings",
+  "file": "assets/seedlings/hukihuki.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "hukihuki_ground",
+  "name": "Hukihuki (planted, no pot)",
+  "category": "seedlings",
+  "file": "assets/seedlings/hukihuki_ground.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "kanuka",
+  "name": "Kānuka",
+  "category": "seedlings",
+  "file": "assets/seedlings/kanuka.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "kanuka_ground",
+  "name": "Kānuka (planted, no pot)",
+  "category": "seedlings",
+  "file": "assets/seedlings/kanuka_ground.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "kauri",
+  "name": "Kauri",
+  "category": "seedlings",
+  "file": "assets/seedlings/kauri.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "kowhai",
+  "name": "Kōwhai",
+  "category": "seedlings",
+  "file": "assets/seedlings/kowhai.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "mahoe",
+  "name": "Māhoe",
+  "category": "seedlings",
+  "file": "assets/seedlings/mahoe.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "mahoe_ground",
+  "name": "Māhoe (planted, no pot)",
+  "category": "seedlings",
+  "file": "assets/seedlings/mahoe_ground.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "mangeao",
+  "name": "Mangeao",
+  "category": "seedlings",
+  "file": "assets/seedlings/mangeao.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "mangeao_ground",
+  "name": "Mangeao (planted, no pot)",
+  "category": "seedlings",
+  "file": "assets/seedlings/mangeao_ground.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "manuka",
+  "name": "Mānuka",
+  "category": "seedlings",
+  "file": "assets/seedlings/manuka.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "manuka_ground",
+  "name": "Mānuka (planted, no pot)",
+  "category": "seedlings",
+  "file": "assets/seedlings/manuka_ground.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "miro",
+  "name": "Miro",
+  "category": "seedlings",
+  "file": "assets/seedlings/miro.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "pot_empty",
+  "name": "Empty pot",
+  "category": "seedlings",
+  "file": "assets/seedlings/pot_empty.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "pot_sprout",
+  "name": "Sprout",
+  "category": "seedlings",
+  "file": "assets/seedlings/pot_sprout.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "pot_sprout_ground",
+  "name": "Sprout (planted, no pot)",
+  "category": "seedlings",
+  "file": "assets/seedlings/pot_sprout_ground.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "pot_young",
+  "name": "Young seedling",
+  "category": "seedlings",
+  "file": "assets/seedlings/pot_young.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "pot_young_ground",
+  "name": "Young seedling (planted, no pot)",
+  "category": "seedlings",
+  "file": "assets/seedlings/pot_young_ground.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "pukatea",
+  "name": "Pukatea",
+  "category": "seedlings",
+  "file": "assets/seedlings/pukatea.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tanekaha",
+  "name": "Tānekaha",
+  "category": "seedlings",
+  "file": "assets/seedlings/tanekaha.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "titoki",
+  "name": "Titoki",
+  "category": "seedlings",
+  "file": "assets/seedlings/titoki.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "dirt_path",
+  "name": "Dirt path",
+  "category": "tiles",
+  "file": "assets/tiles/dirt_path.png",
+  "width": 32,
+  "height": 32,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "forest_floor",
+  "name": "Ngahere forest floor",
+  "category": "tiles",
+  "file": "assets/tiles/forest_floor.png",
+  "width": 32,
+  "height": 32,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "grass_a",
+  "name": "Grass A",
+  "category": "tiles",
+  "file": "assets/tiles/grass_a.png",
+  "width": 32,
+  "height": 32,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "grass_b",
+  "name": "Grass B",
+  "category": "tiles",
+  "file": "assets/tiles/grass_b.png",
+  "width": 32,
+  "height": 32,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "grass_flowers",
+  "name": "Grass with flowers",
+  "category": "tiles",
+  "file": "assets/tiles/grass_flowers.png",
+  "width": 32,
+  "height": 32,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "gravel",
+  "name": "Gravel",
+  "category": "tiles",
+  "file": "assets/tiles/gravel.png",
+  "width": 32,
+  "height": 32,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "mulch_floor",
+  "name": "Nursery mulch floor",
+  "category": "tiles",
+  "file": "assets/tiles/mulch_floor.png",
+  "width": 32,
+  "height": 32,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "water_0",
+  "name": "Stream water, frame 1",
+  "category": "tiles",
+  "file": "assets/tiles/water_0.png",
+  "width": 32,
+  "height": 32,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "water_1",
+  "name": "Stream water, frame 2",
+  "category": "tiles",
+  "file": "assets/tiles/water_1.png",
+  "width": 32,
+  "height": 32,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "arrow_down",
+  "name": "Interact arrow",
+  "category": "ui",
+  "file": "assets/ui/arrow_down.png",
+  "width": 32,
+  "height": 36,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "bubble_alert",
+  "name": "Alert bubble",
+  "category": "ui",
+  "file": "assets/ui/bubble_alert.png",
+  "width": 34,
+  "height": 38,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tap_marker_0",
+  "name": "Tap marker, frame 1",
+  "category": "ui",
+  "file": "assets/ui/tap_marker_0.png",
+  "width": 44,
+  "height": 44,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tap_marker_1",
+  "name": "Tap marker, frame 2",
+  "category": "ui",
+  "file": "assets/ui/tap_marker_1.png",
+  "width": 44,
+  "height": 44,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tool_baking_soda",
+  "name": "Baking soda",
+  "category": "ui",
+  "file": "assets/ui/tool_baking_soda.png",
+  "width": 36,
+  "height": 36,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tool_gel",
+  "name": "Cut and paste gel",
+  "category": "ui",
+  "file": "assets/ui/tool_gel.png",
+  "width": 36,
+  "height": 36,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tool_loppers",
+  "name": "Loppers",
+  "category": "ui",
+  "file": "assets/ui/tool_loppers.png",
+  "width": 36,
+  "height": 36,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tool_silky_saw",
+  "name": "Silky saw",
+  "category": "ui",
+  "file": "assets/ui/tool_silky_saw.png",
+  "width": 36,
+  "height": 36,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tool_spray_bottle",
+  "name": "Spray bottle",
+  "category": "ui",
+  "file": "assets/ui/tool_spray_bottle.png",
+  "width": 36,
+  "height": 36,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "tool_weed_eater",
+  "name": "Weed eater",
+  "category": "ui",
+  "file": "assets/ui/tool_weed_eater.png",
+  "width": 36,
+  "height": 36,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "barberry",
+  "name": "Barberry",
+  "category": "weeds",
+  "file": "assets/weeds/barberry.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "climbing_asparagus",
+  "name": "Climbing asparagus",
+  "category": "weeds",
+  "file": "assets/weeds/climbing_asparagus.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "convolvulus",
+  "name": "Convolvulus",
+  "category": "weeds",
+  "file": "assets/weeds/convolvulus.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "japanese_honeysuckle",
+  "name": "Japanese honeysuckle",
+  "category": "weeds",
+  "file": "assets/weeds/japanese_honeysuckle.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "liverwort",
+  "name": "Liverwort",
+  "category": "weeds",
+  "file": "assets/weeds/liverwort.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "moss",
+  "name": "Moss",
+  "category": "weeds",
+  "file": "assets/weeds/moss.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "moth_plant",
+  "name": "Moth plant",
+  "category": "weeds",
+  "file": "assets/weeds/moth_plant.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "oxalis",
+  "name": "Oxalis",
+  "category": "weeds",
+  "file": "assets/weeds/oxalis.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "privet",
+  "name": "Privet",
+  "category": "weeds",
+  "file": "assets/weeds/privet.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ },
+ {
+  "id": "woolly_nightshade",
+  "name": "Woolly nightshade",
+  "category": "weeds",
+  "file": "assets/weeds/woolly_nightshade.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, approved in review"
+ }
+]

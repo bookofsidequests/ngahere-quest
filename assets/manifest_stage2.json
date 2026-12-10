@@ -1,0 +1,92 @@
+[
+ {
+  "asset": "Rat King",
+  "common_name": "Final boss: crowned brown rat, red cape, bandaged tail stub",
+  "file": "assets/bosses/rat_king.png",
+  "width": 64,
+  "height": 72,
+  "animation": null,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Rat",
+  "common_name": "Brown rat (Rattus)",
+  "file": "assets/pests/rat.png",
+  "width": 72,
+  "height": 40,
+  "animation": null,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Possum",
+  "common_name": "Australian brushtail possum (Trichosurus vulpecula)",
+  "file": "assets/pests/possum.png",
+  "width": 72,
+  "height": 40,
+  "animation": null,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Wasp",
+  "common_name": "Common/German wasp",
+  "file": "assets/pests/wasp.png",
+  "width": 40,
+  "height": 40,
+  "animation": null,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Magpie",
+  "common_name": "Australian magpie (Gymnorhina tibicen)",
+  "file": "assets/pests/magpie.png",
+  "width": 56,
+  "height": 40,
+  "animation": null,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Rabbit",
+  "common_name": "European rabbit",
+  "file": "assets/pests/rabbit.png",
+  "width": 48,
+  "height": 40,
+  "animation": null,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Snail",
+  "common_name": "Garden snail",
+  "file": "assets/pests/snail.png",
+  "width": 48,
+  "height": 40,
+  "animation": null,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Myrtle rust",
+  "common_name": "Austropuccinia psidii on myrtle leaves",
+  "file": "assets/pests/myrtle_rust.png",
+  "width": 48,
+  "height": 40,
+  "animation": null,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Powdery mildew",
+  "common_name": "Powdery mildew on leaves",
+  "file": "assets/pests/powdery_mildew.png",
+  "width": 48,
+  "height": 40,
+  "animation": null,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ }
+]

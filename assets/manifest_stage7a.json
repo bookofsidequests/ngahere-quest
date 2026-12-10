@@ -1,0 +1,142 @@
+[
+ {
+  "asset": "Kauri tree",
+  "tier": "ultra rare",
+  "file_pattern": "assets/objects/tree_kauri_{0,1,2}.png",
+  "width": 96,
+  "height": 128,
+  "frames": 3,
+  "frame_notes": "0 idle, 1 shake right, 2 shake left; fixed origin so frames align",
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Kōwhai tree",
+  "tier": "common",
+  "file_pattern": "assets/objects/tree_kowhai_{0,1,2}.png",
+  "width": 96,
+  "height": 128,
+  "frames": 3,
+  "frame_notes": "0 idle, 1 shake right, 2 shake left; fixed origin so frames align",
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Pukatea tree",
+  "tier": "rare",
+  "file_pattern": "assets/objects/tree_pukatea_{0,1,2}.png",
+  "width": 96,
+  "height": 128,
+  "frames": 3,
+  "frame_notes": "0 idle, 1 shake right, 2 shake left; fixed origin so frames align",
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Titoki tree",
+  "tier": "common",
+  "file_pattern": "assets/objects/tree_titoki_{0,1,2}.png",
+  "width": 96,
+  "height": 128,
+  "frames": 3,
+  "frame_notes": "0 idle, 1 shake right, 2 shake left; fixed origin so frames align",
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Miro tree",
+  "tier": "rare",
+  "file_pattern": "assets/objects/tree_miro_{0,1,2}.png",
+  "width": 96,
+  "height": 128,
+  "frames": 3,
+  "frame_notes": "0 idle, 1 shake right, 2 shake left; fixed origin so frames align",
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Tānekaha tree",
+  "tier": "ultra rare",
+  "file_pattern": "assets/objects/tree_tanekaha_{0,1,2}.png",
+  "width": 96,
+  "height": 128,
+  "frames": 3,
+  "frame_notes": "0 idle, 1 shake right, 2 shake left; fixed origin so frames align",
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Seed drop",
+  "file": "assets/objects/seed_drop.png",
+  "width": 24,
+  "height": 28,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Sprout (planted, no pot)",
+  "species": "Day 1 sprout (generic)",
+  "file": "assets/seedlings/pot_sprout_ground.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Young seedling (planted, no pot)",
+  "species": "Growing seedling (generic)",
+  "file": "assets/seedlings/pot_young_ground.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Mānuka (planted, no pot)",
+  "species": "Leptospermum scoparium (common)",
+  "file": "assets/seedlings/manuka_ground.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Kānuka (planted, no pot)",
+  "species": "Kunzea robusta (common)",
+  "file": "assets/seedlings/kanuka_ground.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Harakeke (planted, no pot)",
+  "species": "Phormium tenax (common)",
+  "file": "assets/seedlings/harakeke_ground.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Māhoe (planted, no pot)",
+  "species": "Melicytus ramiflorus (common)",
+  "file": "assets/seedlings/mahoe_ground.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Hukihuki (planted, no pot)",
+  "species": "Coprosma tenuicaulis (rare)",
+  "file": "assets/seedlings/hukihuki_ground.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Mangeao (planted, no pot)",
+  "species": "Litsea calicaris (rare)",
+  "file": "assets/seedlings/mangeao_ground.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ }
+]

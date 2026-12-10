@@ -1,0 +1,121 @@
+'use strict';
+/* util.js: rng, asset loading, generated mini sprites, sound. */
+(function (N) {
+  // Seeded RNG (mulberry32) so the ngahere layout is the same every run
+  N.rng = function (seed) {
+    var a = seed >>> 0;
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  };
+  N.pick = function (arr) { return arr[Math.floor(Math.random() * arr.length)]; };
+  N.sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+
+  // ---- assets ----
+  N.IMG = {};
+  N.loadAssets = function (onProgress) {
+    return new Promise(function (resolve) {
+      var list = N.ASSETS, n = 0;
+      list.forEach(function (k) {
+        var im = new Image();
+        im.onload = im.onerror = function () {
+          if (!im.naturalWidth) console.warn('missing sprite', k);
+          n++; if (onProgress) onProgress(n / list.length);
+          if (n === list.length) resolve();
+        };
+        im.src = 'assets/' + k + '.png';
+        N.IMG[k] = im;
+      });
+    });
+  };
+
+  // Alpha hit test for big sprites (trees, shed). Falls back to true if canvas is tainted.
+  var masks = {};
+  N.opaqueAt = function (key, x, y) {
+    var im = N.IMG[key];
+    if (!im || x < 0 || y < 0 || x >= im.width || y >= im.height) return false;
+    var m = masks[key];
+    if (m === undefined) {
+      try {
+        var c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+        var g = c.getContext('2d'); g.drawImage(im, 0, 0);
+        m = g.getImageData(0, 0, im.width, im.height).data;
+      } catch (e) { m = null; }
+      masks[key] = m;
+    }
+    if (!m) return true;
+    return m[((y | 0) * im.width + (x | 0)) * 4 + 3] > 10;
+  };
+
+  // ---- tiny generated sprites (no art exists for these) ----
+  function mk(w, h, fn) { var c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d')); return c; }
+  function R(g, col, x, y, w, h) { g.fillStyle = col; g.fillRect(x, y, w, h); }
+  N.makeGenSprites = function () {
+    var I = N.IMG;
+    I['gen/fert'] = mk(20, 24, function (g) {
+      R(g, '#3b2414', 3, 5, 14, 18); R(g, '#c9a15a', 4, 6, 12, 16); R(g, '#3b2414', 4, 2, 12, 4); R(g, '#8a5a2b', 5, 3, 10, 2);
+      R(g, '#2f6b34', 6, 11, 8, 7); R(g, '#a6d36a', 9, 12, 2, 5); R(g, '#a6d36a', 8, 13, 4, 2);
+    });
+    I['gen/speed'] = mk(16, 24, function (g) {
+      R(g, '#1b2a4a', 6, 2, 4, 4); R(g, '#8a5a2b', 6, 1, 4, 2); R(g, '#1b2a4a', 3, 6, 10, 17);
+      R(g, '#b779e8', 4, 7, 8, 15); R(g, '#e4c4ff', 5, 8, 2, 8); R(g, '#f6e36a', 6, 14, 4, 4); R(g, '#ffffff', 7, 15, 2, 2);
+    });
+    I['gen/drop'] = mk(12, 16, function (g) {
+      R(g, '#1b3a6b', 5, 1, 2, 2); R(g, '#1b3a6b', 4, 3, 4, 2); R(g, '#1b3a6b', 2, 5, 8, 8); R(g, '#1b3a6b', 3, 13, 6, 2);
+      R(g, '#5ec4f0', 5, 3, 2, 2); R(g, '#5ec4f0', 3, 6, 6, 6); R(g, '#a8e6ff', 4, 7, 2, 3);
+    });
+    I['gen/trap_spot'] = mk(36, 22, function (g) {
+      g.fillStyle = 'rgba(40,24,12,0.35)'; g.fillRect(4, 8, 28, 10);
+      g.strokeStyle = 'rgba(245,230,180,0.75)'; g.setLineDash([3, 3]); g.strokeRect(4.5, 8.5, 27, 9);
+      R(g, 'rgba(245,230,180,0.8)', 16, 11, 4, 4);
+    });
+    I['gen/trap_set'] = mk(36, 26, function (g) {
+      R(g, '#3b2414', 3, 6, 30, 18); R(g, '#a8763a', 4, 7, 28, 16); R(g, '#c9944f', 4, 7, 28, 4);
+      R(g, '#3b2414', 12, 13, 12, 10); R(g, '#1b110a', 13, 14, 10, 9);
+      R(g, '#e04a3a', 28, 1, 2, 6); R(g, '#e04a3a', 24, 1, 6, 3);
+    });
+    I['gen/glow'] = mk(64, 24, function (g) {
+      var gr = g.createRadialGradient(32, 12, 2, 32, 12, 30); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.save(); g.scale(1, 0.4); g.fillStyle = gr; g.fillRect(0, 0, 64, 60); g.restore();
+    });
+    I['gen/lantern'] = mk(8, 8, function (g) { R(g, '#ffffff', 3, 0, 2, 8); R(g, '#ffffff', 0, 3, 8, 2); });
+  };
+
+  // ---- sound: tiny square-wave blips, off by default ----
+  var A = N.audio = { on: false, ctx: null };
+  A.toggle = function () {
+    A.on = !A.on;
+    if (A.on && !A.ctx) { try { A.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { A.on = false; } }
+    if (A.ctx && A.ctx.state === 'suspended') A.ctx.resume();
+    if (A.on) A.play('good');
+    return A.on;
+  };
+  var SEQ = {
+    tap: [[620, 0, 0.04]],
+    step: [[220, 0, 0.02]],
+    good: [[523, 0, 0.08], [659, 0.08, 0.08], [784, 0.16, 0.14]],
+    bad: [[196, 0, 0.14], [147, 0.12, 0.2]],
+    hit: [[330, 0, 0.05], [260, 0.05, 0.08]],
+    seed: [[784, 0, 0.07], [988, 0.07, 0.07], [1319, 0.14, 0.14]],
+    spot: [[880, 0, 0.06], [1175, 0.07, 0.06], [1760, 0.14, 0.12]],
+    water: [[400, 0, 0.05], [330, 0.05, 0.05], [280, 0.1, 0.08]],
+    win: [[523, 0, 0.12], [659, 0.12, 0.12], [784, 0.24, 0.12], [1047, 0.36, 0.3]]
+  };
+  A.play = function (name) {
+    if (!A.on || !A.ctx) return;
+    var s = SEQ[name]; if (!s) return;
+    var t0 = A.ctx.currentTime;
+    s.forEach(function (n) {
+      var o = A.ctx.createOscillator(), g = A.ctx.createGain();
+      o.type = 'square'; o.frequency.value = n[0];
+      g.gain.setValueAtTime(0.0001, t0 + n[1]);
+      g.gain.exponentialRampToValueAtTime(0.06, t0 + n[1] + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + n[1] + n[2]);
+      o.connect(g); g.connect(A.ctx.destination);
+      o.start(t0 + n[1]); o.stop(t0 + n[1] + n[2] + 0.02);
+    });
+  };
+})(window.NQ);

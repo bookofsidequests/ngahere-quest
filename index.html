@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1d2b21">
+<meta name="description" content="Ngahere Quest: a small 8-bit native conservation game. Collect seeds, spot critters, pull weeds, restore the ngahere.">
+<title>Ngahere Quest</title>
+<link rel="icon" href="assets/seedlings/kowhai.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- HUD -->
+<div id="hud" hidden>
+  <div id="hud-top">
+    <span class="chip" id="hud-day">Day 1</span>
+    <span class="chip" id="hud-seeds">Seeds 0/12</span>
+    <span class="chip" id="hud-crit">Critters 0/11</span>
+    <span class="chip" id="hud-energy" title="Energy"></span>
+  </div>
+  <div id="hud-obj"></div>
+  <div id="hud-buffs"></div>
+  <div id="hud-bottom">
+    <button id="b-guide" class="btn">Field guide</button>
+    <button id="b-pouch" class="btn">Pouch</button>
+    <button id="b-knock" class="btn accent">Knock off work</button>
+    <button id="b-sound" class="btn small">Sound off</button>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+
+<!-- dialog (tap to continue) -->
+<div id="dialog" class="overlay bottom" hidden>
+  <div class="panel dlg">
+    <div id="dialog-name"></div>
+    <div id="dialog-row"><div id="dialog-pic"></div><div id="dialog-text"></div></div>
+    <div class="more">tap to continue</div>
+  </div>
+</div>
+
+<!-- generic modal -->
+<div id="modal" class="overlay" hidden>
+  <div class="panel modal">
+    <div class="modal-head"><h2 id="modal-title"></h2><button id="modal-close" class="btn small">Close</button></div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- battle UI (the scene itself is drawn on the canvas) -->
+<div id="battle" hidden>
+  <div id="b-hud">
+    <div class="b-card" id="b-enemy"><div class="b-name"></div><div class="b-bar"><i></i></div><div class="b-sub"></div></div>
+    <div class="b-card" id="b-player" hidden><div class="b-name"></div><div class="b-bar green"><i></i></div><div class="b-sub"></div></div>
+  </div>
+  <div id="b-panel" class="panel">
+    <div id="b-msg"></div>
+    <div id="b-menu"></div>
+  </div>
+</div>
+
+<!-- title -->
+<div id="title" class="screen">
+  <div class="title-card">
+    <img id="title-ranger" class="px" alt="" src="assets/characters/ranger/down_walk_0.png">
+    <h1>NGAHERE<br>QUEST</h1>
+    <p class="sub">Collect seeds. Spot critters. Pull weeds.<br>Bring the ngahere back.</p>
+    <label for="name-input">Your ranger name</label>
+    <input id="name-input" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Type your name">
+    <button id="start-btn" class="btn big accent">Start</button>
+    <button id="title-sound" class="btn small">Sound off</button>
+    <p class="fine">Tap the ground to walk. Tap things to use them.<br>About 10 to 15 minutes. No saving.</p>
+    <div id="loadbar"><i></i></div>
+  </div>
+</div>
+
+<!-- ending -->
+<div id="ending" class="screen" hidden></div>
+
+<div id="fade"><span></span></div>
+
+<script src="js/assetlist.js"></script>
+<script src="js/data.js"></script>
+<script src="js/util.js"></script>
+<script src="js/maps.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+[
+ {
+  "asset": "Ranger",
+  "common_name": "NZ conservation ranger (player)",
+  "file": "assets/characters/ranger/down_walk_0.png",
+  "width": 40,
+  "height": 72,
+  "animation": "down walk",
+  "frame": 0,
+  "frames_in_cycle": 4,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Ranger",
+  "common_name": "NZ conservation ranger (player)",
+  "file": "assets/characters/ranger/down_walk_1.png",
+  "width": 40,
+  "height": 72,
+  "animation": "down walk",
+  "frame": 1,
+  "frames_in_cycle": 4,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Ranger",
+  "common_name": "NZ conservation ranger (player)",
+  "file": "assets/characters/ranger/down_walk_2.png",
+  "width": 40,
+  "height": 72,
+  "animation": "down walk",
+  "frame": 2,
+  "frames_in_cycle": 4,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Ranger",
+  "common_name": "NZ conservation ranger (player)",
+  "file": "assets/characters/ranger/down_walk_3.png",
+  "width": 40,
+  "height": 72,
+  "animation": "down walk",
+  "frame": 3,
+  "frames_in_cycle": 4,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Ranger",
+  "common_name": "NZ conservation ranger (player)",
+  "file": "assets/characters/ranger/up_walk_0.png",
+  "width": 40,
+  "height": 72,
+  "animation": "up walk",
+  "frame": 0,
+  "frames_in_cycle": 4,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Ranger",
+  "common_name": "NZ conservation ranger (player)",
+  "file": "assets/characters/ranger/up_walk_1.png",
+  "width": 40,
+  "height": 72,
+  "animation": "up walk",
+  "frame": 1,
+  "frames_in_cycle": 4,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Ranger",
+  "common_name": "NZ conservation ranger (player)",
+  "file": "assets/characters/ranger/up_walk_2.png",
+  "width": 40,
+  "height": 72,
+  "animation": "up walk",
+  "frame": 2,
+  "frames_in_cycle": 4,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Ranger",
+  "common_name": "NZ conservation ranger (player)",
+  "file": "assets/characters/ranger/up_walk_3.png",
+  "width": 40,
+  "height": 72,
+  "animation": "up walk",
+  "frame": 3,
+  "frames_in_cycle": 4,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Ranger",
+  "common_name": "NZ conservation ranger (player)",
+  "file": "assets/characters/ranger/left_walk_0.png",
+  "width": 40,
+  "height": 72,
+  "animation": "left walk",
+  "frame": 0,
+  "frames_in_cycle": 4,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Ranger",
+  "common_name": "NZ conservation ranger (player)",
+  "file": "assets/characters/ranger/left_walk_1.png",
+  "width": 40,
+  "height": 72,
+  "animation": "left walk",
+  "frame": 1,
+  "frames_in_cycle": 4,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Ranger",
+  "common_name": "NZ conservation ranger (player)",
+  "file": "assets/characters/ranger/left_walk_2.png",
+  "width": 40,
+  "height": 72,
+  "animation": "left walk",
+  "frame": 2,
+  "frames_in_cycle": 4,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Ranger",
+  "common_name": "NZ conservation ranger (player)",
+  "file": "assets/characters/ranger/left_walk_3.png",
+  "width": 40,
+  "height": 72,
+  "animation": "left walk",
+  "frame": 3,
+  "frames_in_cycle": 4,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Ranger",
+  "common_name": "NZ conservation ranger (player)",
+  "file": "assets/characters/ranger/right_walk_0.png",
+  "width": 40,
+  "height": 72,
+  "animation": "right walk",
+  "frame": 0,
+  "frames_in_cycle": 4,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Ranger",
+  "common_name": "NZ conservation ranger (player)",
+  "file": "assets/characters/ranger/right_walk_1.png",
+  "width": 40,
+  "height": 72,
+  "animation": "right walk",
+  "frame": 1,
+  "frames_in_cycle": 4,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Ranger",
+  "common_name": "NZ conservation ranger (player)",
+  "file": "assets/characters/ranger/right_walk_2.png",
+  "width": 40,
+  "height": 72,
+  "animation": "right walk",
+  "frame": 2,
+  "frames_in_cycle": 4,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Ranger",
+  "common_name": "NZ conservation ranger (player)",
+  "file": "assets/characters/ranger/right_walk_3.png",
+  "width": 40,
+  "height": 72,
+  "animation": "right walk",
+  "frame": 3,
+  "frames_in_cycle": 4,
+  "status": "draft, awaiting approval"
+ }
+]

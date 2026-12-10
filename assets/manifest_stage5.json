@@ -1,0 +1,152 @@
+[
+ {
+  "asset": "Empty pot",
+  "species": "Empty pot",
+  "file": "assets/seedlings/pot_empty.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval",
+  "tier": "n/a"
+ },
+ {
+  "asset": "Sprout",
+  "species": "Day 1 sprout (generic)",
+  "file": "assets/seedlings/pot_sprout.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval",
+  "tier": "n/a"
+ },
+ {
+  "asset": "Young seedling",
+  "species": "Growing seedling (generic)",
+  "file": "assets/seedlings/pot_young.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval",
+  "tier": "n/a"
+ },
+ {
+  "asset": "Kōwhai",
+  "species": "Sophora (common)",
+  "file": "assets/seedlings/kowhai.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval",
+  "tier": "common"
+ },
+ {
+  "asset": "Mānuka",
+  "species": "Leptospermum scoparium (common)",
+  "file": "assets/seedlings/manuka.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval",
+  "tier": "common"
+ },
+ {
+  "asset": "Kānuka",
+  "species": "Kunzea robusta (common)",
+  "file": "assets/seedlings/kanuka.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval",
+  "tier": "common"
+ },
+ {
+  "asset": "Harakeke",
+  "species": "Phormium tenax (common)",
+  "file": "assets/seedlings/harakeke.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval",
+  "tier": "common"
+ },
+ {
+  "asset": "Māhoe",
+  "species": "Melicytus ramiflorus (common)",
+  "file": "assets/seedlings/mahoe.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval",
+  "tier": "common"
+ },
+ {
+  "asset": "Titoki",
+  "species": "Alectryon excelsus (common)",
+  "file": "assets/seedlings/titoki.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval",
+  "tier": "common"
+ },
+ {
+  "asset": "Hukihuki",
+  "species": "Coprosma tenuicaulis (rare)",
+  "file": "assets/seedlings/hukihuki.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval",
+  "tier": "rare"
+ },
+ {
+  "asset": "Mangeao",
+  "species": "Litsea calicaris (rare)",
+  "file": "assets/seedlings/mangeao.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval",
+  "tier": "rare"
+ },
+ {
+  "asset": "Pukatea",
+  "species": "Laurelia novae-zelandiae (rare)",
+  "file": "assets/seedlings/pukatea.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval",
+  "tier": "rare"
+ },
+ {
+  "asset": "Miro",
+  "species": "Prumnopitys ferruginea (rare)",
+  "file": "assets/seedlings/miro.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval",
+  "tier": "rare"
+ },
+ {
+  "asset": "Kauri",
+  "species": "Agathis australis (ultra rare, glow)",
+  "file": "assets/seedlings/kauri.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval",
+  "tier": "ultra rare"
+ },
+ {
+  "asset": "Tānekaha",
+  "species": "Phyllocladus trichomanoides (ultra rare, glow)",
+  "file": "assets/seedlings/tanekaha.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval",
+  "tier": "ultra rare"
+ }
+]

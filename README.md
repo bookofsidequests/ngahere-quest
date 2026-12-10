@@ -1,2 +1,58 @@
-# ngahere-quest
-Ngahere Quest: a small 8-bit native conservation game. Collect seeds, spot critters, pull weeds, restore the ngahere.
+# Ngahere Quest
+
+A small 8-bit native conservation game. Collect seeds, spot critters, pull weeds, restore the ngahere.
+
+**Play:** https://bookofsidequests.github.io/ngahere-quest/ (best on a phone, about 10 to 15 minutes)
+A printable QR card is in [`share.html`](share.html).
+
+## How it plays
+
+- **Tap the ground to walk, tap things to use them.** Desktop click works the same way.
+- Start in the nursery (a short tutorial), then head into the ngahere for your first seed.
+- Pot a seed, water it, then **Knock off work**. Watered seeds germinate overnight. Rarer seeds take longer (common 1 night, rare 2, ultra rare 3).
+- Find all 12 Waikato native seeds: shake the trees, search the ground, and spot critters for buffs.
+- Weeds and pests have battle screens. The right tool wins; the wrong tool can make some weeds spread.
+- Rats are the constant enemy. They raid unprotected seeds overnight, so set traps before you knock off.
+- Get all 12 seedlings up and the Rat King comes out of his den for the final fight.
+- Sound is off by default (toggle on the title screen or HUD). There is no saving.
+
+## Run it locally
+
+No build step. Any static server works:
+
+```
+python3 -m http.server 8000
+# then open http://localhost:8000
+```
+
+Opening `index.html` straight from disk also works, apart from the "Save certificate" button.
+
+## Hosting
+
+GitHub Pages, deployed from the root of `main`. Push to `main` and it is live.
+
+## Files
+
+| Path | What it is |
+| --- | --- |
+| `index.html` | Page shell: canvas, HUD, dialogs, battle UI, title screen |
+| `css/style.css` | All UI styling |
+| `js/assetlist.js` | Generated list of sprite names to preload |
+| `js/data.js` | Species, critters, weeds, pests, tool pairings, text |
+| `js/util.js` | RNG, asset loader, tiny generated sprites, sound |
+| `js/maps.js` | Nursery and ngahere layouts |
+| `js/ui.js` | Dialogs, menus, field guide, pouch, ending certificate |
+| `js/battle.js` | The one reusable battle screen (weeds, pests, Rat King) |
+| `js/game.js` | State, tap-to-move, interactions, day cycle |
+| `assets/` | The pixel sprite pack (see `assets/README.md`) |
+| `qr.png`, `share.html`, `tools/make_qr.py` | QR code for the link |
+
+## Rendering notes
+
+- Art is drawn at 2x Stardew density: one tile is 32x32 px.
+- The canvas uses `image-rendering: pixelated` and scales by whole numbers only (the scale is chosen per screen so pixels stay crisp).
+- Sprites are anchored bottom centre and y-sorted so the ranger walks behind trees.
+
+## Tuning
+
+Everything balance-related is in `js/data.js` (germination nights, buff days, enemy health, tool pairings) and the top of `processNight()` in `js/game.js` (rat raids, overnight problems).

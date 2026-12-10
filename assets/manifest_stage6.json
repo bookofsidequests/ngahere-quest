@@ -1,0 +1,307 @@
+[
+ {
+  "asset": "Grass A",
+  "file": "assets/tiles/grass_a.png",
+  "width": 32,
+  "height": 32,
+  "frames": 1,
+  "seamless": true,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Grass B",
+  "file": "assets/tiles/grass_b.png",
+  "width": 32,
+  "height": 32,
+  "frames": 1,
+  "seamless": true,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Grass with flowers",
+  "file": "assets/tiles/grass_flowers.png",
+  "width": 32,
+  "height": 32,
+  "frames": 1,
+  "seamless": true,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Dirt path",
+  "file": "assets/tiles/dirt_path.png",
+  "width": 32,
+  "height": 32,
+  "frames": 1,
+  "seamless": true,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Gravel",
+  "file": "assets/tiles/gravel.png",
+  "width": 32,
+  "height": 32,
+  "frames": 1,
+  "seamless": true,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Nursery mulch floor",
+  "file": "assets/tiles/mulch_floor.png",
+  "width": 32,
+  "height": 32,
+  "frames": 1,
+  "seamless": true,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Ngahere forest floor",
+  "file": "assets/tiles/forest_floor.png",
+  "width": 32,
+  "height": 32,
+  "frames": 1,
+  "seamless": true,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Stream water, frame 1",
+  "file": "assets/tiles/water_0.png",
+  "width": 32,
+  "height": 32,
+  "frames": 1,
+  "seamless": true,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Stream water, frame 2",
+  "file": "assets/tiles/water_1.png",
+  "width": 32,
+  "height": 32,
+  "frames": 1,
+  "seamless": true,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Tree, large",
+  "file": "assets/objects/tree.png",
+  "width": 90,
+  "height": 104,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Tree, small",
+  "file": "assets/objects/tree_small.png",
+  "width": 64,
+  "height": 80,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Ponga tree fern",
+  "file": "assets/objects/tree_fern.png",
+  "width": 72,
+  "height": 84,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Fern clump",
+  "file": "assets/objects/fern.png",
+  "width": 48,
+  "height": 34,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Rocks",
+  "file": "assets/objects/rock.png",
+  "width": 56,
+  "height": 40,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Fallen log",
+  "file": "assets/objects/log.png",
+  "width": 84,
+  "height": 48,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Potting bench",
+  "file": "assets/objects/bench.png",
+  "width": 92,
+  "height": 52,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Tool shed",
+  "file": "assets/objects/shed.png",
+  "width": 116,
+  "height": 104,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Seedling trough",
+  "file": "assets/objects/trough.png",
+  "width": 84,
+  "height": 52,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Chest, closed",
+  "file": "assets/objects/chest_closed.png",
+  "width": 56,
+  "height": 52,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Chest, open",
+  "file": "assets/objects/chest_open.png",
+  "width": 56,
+  "height": 52,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Seed pickup",
+  "file": "assets/objects/seed_pickup.png",
+  "width": 36,
+  "height": 40,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Hedge",
+  "file": "assets/objects/hedge.png",
+  "width": 52,
+  "height": 48,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Picket fence",
+  "file": "assets/objects/fence.png",
+  "width": 56,
+  "height": 52,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Carex clump",
+  "file": "assets/objects/carex.png",
+  "width": 60,
+  "height": 44,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Blue tussock",
+  "file": "assets/objects/tussock.png",
+  "width": 56,
+  "height": 44,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Toetoe",
+  "file": "assets/objects/toetoe.png",
+  "width": 68,
+  "height": 92,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Carex edge row",
+  "file": "assets/objects/carex_edge.png",
+  "width": 104,
+  "height": 46,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Tap marker, frame 1",
+  "file": "assets/ui/tap_marker_0.png",
+  "width": 44,
+  "height": 44,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Tap marker, frame 2",
+  "file": "assets/ui/tap_marker_1.png",
+  "width": 44,
+  "height": 44,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Interact arrow",
+  "file": "assets/ui/arrow_down.png",
+  "width": 32,
+  "height": 36,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Alert bubble",
+  "file": "assets/ui/bubble_alert.png",
+  "width": 34,
+  "height": 38,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Weed eater",
+  "file": "assets/ui/tool_weed_eater.png",
+  "width": 36,
+  "height": 36,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Silky saw",
+  "file": "assets/ui/tool_silky_saw.png",
+  "width": 36,
+  "height": 36,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Loppers",
+  "file": "assets/ui/tool_loppers.png",
+  "width": 36,
+  "height": 36,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Spray bottle",
+  "file": "assets/ui/tool_spray_bottle.png",
+  "width": 36,
+  "height": 36,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Cut and paste gel",
+  "file": "assets/ui/tool_gel.png",
+  "width": 36,
+  "height": 36,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Baking soda",
+  "file": "assets/ui/tool_baking_soda.png",
+  "width": 36,
+  "height": 36,
+  "frames": 1,
+  "status": "draft, awaiting approval"
+ }
+]

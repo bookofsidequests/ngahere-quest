@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ngahere Quest: share card</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #1d2b21; font-family: ui-monospace, Menlo, Consolas, "Courier New", monospace; }
+  .card { background: #f4e9c8; border: 6px solid #3b2a1a; border-radius: 8px; padding: 22px; text-align: center; max-width: 360px; margin: 16px; box-shadow: 0 6px 0 rgba(0,0,0,.35); }
+  img.px { image-rendering: pixelated; display: block; margin: 0 auto; }
+  h1 { margin: 8px 0 2px; font-size: 30px; color: #2a5a2a; letter-spacing: 1px; }
+  p { margin: 6px 0; font-weight: 700; line-height: 1.4; color: #2a1c10; }
+  a { color: #c25a14; word-break: break-all; }
+  #qr { width: 240px; height: 240px; margin: 12px auto; border: 4px solid #3b2a1a; background: #fff; }
+  @media print { body { background: #fff; } .card { box-shadow: none; } }
+</style>
+</head>
+<body>
+<div class="card">
+  <img class="px" src="assets/characters/ranger/down_walk_0.png" width="80" alt="">
+  <h1>Ngahere Quest</h1>
+  <p>Collect seeds. Spot critters. Pull weeds. Bring the ngahere back.</p>
+  <img id="qr" class="px" src="qr.png" alt="QR code for Ngahere Quest">
+  <p>Scan with your phone camera, or visit:</p>
+  <p><a href="https://bookofsidequests.github.io/ngahere-quest/">bookofsidequests.github.io/ngahere-quest</a></p>
+  <p style="font-size:12px;opacity:.75">Best on a phone. About 10 to 15 minutes. Sound is off until you turn it on.</p>
+</div>
+</body>
+</html>

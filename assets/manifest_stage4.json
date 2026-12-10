@@ -1,0 +1,112 @@
+[
+ {
+  "asset": "Liverwort",
+  "species": "Marchantia (nursery weed, in pot)",
+  "file": "assets/weeds/liverwort.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval",
+  "zone": "nursery",
+  "in_pot": true
+ },
+ {
+  "asset": "Moss",
+  "species": "Moss cushion (nursery weed, in pot)",
+  "file": "assets/weeds/moss.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval",
+  "zone": "nursery",
+  "in_pot": true
+ },
+ {
+  "asset": "Oxalis",
+  "species": "Oxalis (nursery weed, in pot)",
+  "file": "assets/weeds/oxalis.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval",
+  "zone": "nursery",
+  "in_pot": true
+ },
+ {
+  "asset": "Privet",
+  "species": "Ligustrum (ngahere weed)",
+  "file": "assets/weeds/privet.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval",
+  "zone": "ngahere",
+  "in_pot": false
+ },
+ {
+  "asset": "Barberry",
+  "species": "Berberis darwinii (ngahere weed)",
+  "file": "assets/weeds/barberry.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval",
+  "zone": "ngahere",
+  "in_pot": false
+ },
+ {
+  "asset": "Woolly nightshade",
+  "species": "Solanum mauritianum (ngahere weed)",
+  "file": "assets/weeds/woolly_nightshade.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval",
+  "zone": "ngahere",
+  "in_pot": false
+ },
+ {
+  "asset": "Japanese honeysuckle",
+  "species": "Lonicera japonica (ngahere weed)",
+  "file": "assets/weeds/japanese_honeysuckle.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval",
+  "zone": "ngahere",
+  "in_pot": false
+ },
+ {
+  "asset": "Convolvulus",
+  "species": "Calystegia silvatica (ngahere weed)",
+  "file": "assets/weeds/convolvulus.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval",
+  "zone": "ngahere",
+  "in_pot": false
+ },
+ {
+  "asset": "Moth plant",
+  "species": "Araujia sericifera (rare weed)",
+  "file": "assets/weeds/moth_plant.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval",
+  "zone": "ngahere",
+  "in_pot": false
+ },
+ {
+  "asset": "Climbing asparagus",
+  "species": "Asparagus scandens (rare weed)",
+  "file": "assets/weeds/climbing_asparagus.png",
+  "width": 48,
+  "height": 62,
+  "frames": 1,
+  "status": "draft, awaiting approval",
+  "zone": "ngahere",
+  "in_pot": false
+ }
+]

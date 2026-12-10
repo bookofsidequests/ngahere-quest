@@ -1,0 +1,285 @@
+'use strict';
+/* maps.js: builds the nursery and the ngahere (tiles, walls, scenery, key objects). */
+(function (N) {
+  var T = N.T;
+  // tile ids -> sprite keys
+  var TILES = ['tiles/grass_a', 'tiles/grass_b', 'tiles/grass_flowers', 'tiles/dirt_path', 'tiles/gravel', 'tiles/mulch_floor', 'tiles/forest_floor', 'tiles/water_0'];
+  var G_A = 0, G_B = 1, G_F = 2, DIRT = 3, GRAVEL = 4, MULCH = 5, FOREST = 6, WATER = 7;
+  N.TILES = TILES; N.TILE_WATER = WATER;
+
+  function MapObj(id, w, h, fill) {
+    this.id = id; this.w = w; this.h = h;
+    this.tile = new Uint8Array(w * h).fill(fill);
+    this.wall = new Uint8Array(w * h);
+    this.occ = new Uint8Array(w * h);
+    this.ents = [];
+    this.keys = [];      // key cells that must stay reachable
+    this.spawnCells = [];
+  }
+  MapObj.prototype.set = function (x, y, t) { if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.tile[y * this.w + x] = t; };
+  MapObj.prototype.rect = function (t, x, y, w, h) { for (var j = y; j < y + h; j++) for (var i = x; i < x + w; i++) this.set(i, j, t); };
+  MapObj.prototype.inb = function (x, y) { return x >= 0 && y >= 0 && x < this.w && y < this.h; };
+  MapObj.prototype.t = function (x, y) { return this.tile[y * this.w + x]; };
+  // static + dynamic walkability
+  MapObj.prototype.walk = function (x, y) {
+    if (!this.inb(x, y)) return false;
+    var i = y * this.w + x;
+    return !this.wall[i] && this.tile[i] !== WATER && !this.occ[i];
+  };
+  MapObj.prototype.rebuildOcc = function () {
+    this.occ.fill(0);
+    for (var k = 0; k < this.ents.length; k++) {
+      var e = this.ents[k];
+      if (e.dead || !e.solid || !e.cells || (e.hidden && e.hidden())) continue;
+      for (var c = 0; c < e.cells.length; c++) {
+        var cx = e.cells[c][0], cy = e.cells[c][1];
+        if (this.inb(cx, cy)) this.occ[cy * this.w + cx] = 1;
+      }
+    }
+  };
+  MapObj.prototype.add = function (e) { this.ents.push(e); return e; };
+  MapObj.prototype.byId = function (id) { for (var i = 0; i < this.ents.length; i++) if (this.ents[i].id === id && !this.ents[i].dead) return this.ents[i]; return null; };
+
+  // entity factory: feet point is bottom-centre of tile (tx,ty)
+  function E(type, img, tx, ty, o) {
+    var e = { type: type, img: img, tx: tx, ty: ty, x: tx * T + T / 2, y: ty * T + 30, solid: false, cells: null, id: null };
+    if (o) for (var k in o) e[k] = o[k];
+    if (e.solid && !e.cells) e.cells = [[tx, ty]];
+    return e;
+  }
+  N.E = E;
+
+  // ================= NURSERY =================
+  N.buildNursery = function () {
+    var W = 20, H = 16, m = new MapObj('nursery', W, H, G_A);
+    var rnd = N.rng(77);
+    for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) { var r = rnd(); m.set(x, y, r < 0.12 ? G_F : (r < 0.55 ? G_B : G_A)); }
+    m.rect(MULCH, 1, 2, 18, 13);
+    m.rect(GRAVEL, 9, 0, 2, 15);
+    m.rect(GRAVEL, 9, 9, 2, 1);
+    // walls: top fence row, bottom fence row, side hedges, row 0 outside the gate
+    for (x = 0; x < W; x++) { m.wall[1 * W + x] = 1; m.wall[15 * W + x] = 1; m.wall[0 * W + x] = 1; }
+    m.wall[0 * W + 9] = m.wall[0 * W + 10] = 0; m.wall[1 * W + 9] = m.wall[1 * W + 10] = 0;
+    for (y = 0; y < H; y++) { m.wall[y * W + 0] = 1; m.wall[y * W + 19] = 1; }
+    // fences (56px wide panels), with the gate gap
+    for (var k = 0; k < 11; k++) {
+      var cx = k * 56 + 28;
+      if (cx > 262 && cx < 346) continue;
+      m.add(E('deco', 'objects/fence', 0, 1, { x: cx, y: 1 * T + 30 }));
+      m.add(E('deco', 'objects/fence', 0, 15, { x: cx, y: 15 * T + 30 }));
+    }
+    for (y = 2; y < 15; y++) {
+      m.add(E('deco', 'objects/hedge', 0, y));
+      m.add(E('deco', 'objects/hedge', 19, y));
+    }
+    // outside trees
+    [[2, 0, 'objects/tree_small'], [5, 0, 'objects/tree_fern'], [14, 0, 'objects/tree_small'], [17, 0, 'objects/tree'], [0, 0, 'objects/tree_small'], [19, 0, 'objects/tree_small']]
+      .forEach(function (t) { m.add(E('deco', t[2], t[0], t[1])); });
+    // nursery furniture
+    m.add(E('shed', 'objects/shed', 16, 6, { id: 'shed', solid: true, cells: [[15, 5], [16, 5], [17, 5], [15, 6], [16, 6], [17, 6]] }));
+    m.add(E('chest', 'objects/chest_closed', 13, 7, { id: 'chestA', solid: true, tool: 'spray_bottle' }));
+    m.add(E('chest', 'objects/chest_closed', 3, 3, { id: 'chestB', solid: true, tool: 'baking_soda' }));
+    m.add(E('deco', 'objects/trough', 6, 3, { solid: true, cells: [[5, 3], [6, 3]] }));
+    m.add(E('bench', 'objects/bench', 3, 14, { id: 'bench', solid: true, cells: [[2, 14], [3, 14]] }));
+    m.add(E('deco', 'objects/tussock', 6, 14)); m.add(E('deco', 'objects/fern', 18, 14)); m.add(E('deco', 'objects/carex', 18, 2));
+    m.add(E('deco', 'objects/rock', 13, 14, { solid: true }));
+    // tutorial weed: a mossy pot by the path
+    m.add(E('weed', 'weeds/moss', 7, 5, { id: 'tutWeed', enemy: 'moss', solid: true }));
+    // 12 pot slots (3 columns x 2 rows on each side of the path)
+    var cols = [3, 5, 7, 12, 14, 16], rows = [9, 12], slot = 0;
+    for (var s = 0; s < 6; s += 3) { // left block then right block
+      for (var rr = 0; rr < 2; rr++) for (var cc = 0; cc < 3; cc++) {
+        m.add(E('pot', 'seedlings/pot_empty', cols[s + cc], rows[rr], { id: 'pot' + slot, slot: slot, solid: true }));
+        slot++;
+      }
+    }
+    // 4 trap spots
+    [[8, 3], [11, 3], [2, 10], [17, 10]].forEach(function (t, i) { m.add(E('trap', 'gen/trap_spot', t[0], t[1], { id: 'trap' + i, slot: i })); });
+    // exit gate
+    m.add(E('exit', null, 9, 0, { id: 'exit_n', cells: [[9, 0], [10, 0]], to: 'ngahere', spawn: [19, 29], dir: 'up' }));
+    m.start = [9, 12];
+    return m;
+  };
+
+  // ================= NGAHERE =================
+  N.buildNgahere = function () {
+    var W = 40, H = 32, m = new MapObj('ngahere', W, H, FOREST);
+    var rnd = N.rng(20261211), x, y, i;
+    function widx(x, y) { return y * W + x; }
+    var keep = new Uint8Array(W * H); // cells that must stay free of scatter
+
+    // --- terrain ---
+    for (y = 23; y < 31; y++) for (x = 8; x < 32; x++) { var r = rnd(); m.set(x, y, r < 0.1 ? G_F : (r < 0.55 ? G_B : G_A)); }
+    m.rect(WATER, 1, 14, 38, 3);
+    function path(x0, y0, w, h) { m.rect(DIRT, x0, y0, w, h); for (var j = y0; j < y0 + h; j++) for (var i2 = x0; i2 < x0 + w; i2++) keep[widx(i2, j)] = 1; }
+    path(19, 17, 2, 14); path(19, 2, 2, 12);       // central spine
+    path(6, 21, 28, 2);                            // mid cross path
+    path(6, 17, 2, 4); path(6, 3, 2, 10);          // west spine
+    path(32, 17, 2, 5); path(32, 3, 2, 10);        // east spine
+    [[6, 2], [19, 2], [32, 2]].forEach(function (f) { m.rect(GRAVEL, f[0], 14, f[0] === 19 ? 2 : 2, 3); for (var j = 14; j < 17; j++) for (var i2 = f[0]; i2 < f[0] + 2; i2++) keep[widx(i2, j)] = 1; });
+    m.rect(GRAVEL, 6, 14, 2, 3); m.rect(GRAVEL, 19, 14, 2, 3); m.rect(GRAVEL, 32, 14, 2, 3);
+    // --- walls ---
+    for (x = 0; x < W; x++) { m.wall[widx(x, 0)] = 1; m.wall[widx(x, H - 1)] = 1; }
+    for (y = 0; y < H; y++) { m.wall[widx(0, y)] = 1; m.wall[widx(W - 1, y)] = 1; }
+    m.wall[widx(19, H - 1)] = 0; m.wall[widx(20, H - 1)] = 0;
+    for (y = 1; y <= 13; y++) { m.wall[widx(13, y)] = 1; m.wall[widx(27, y)] = 1; }
+    for (x = 1; x <= 12; x++) if (x !== 6 && x !== 7) m.wall[widx(x, 12)] = 1;
+    for (x = 28; x <= 38; x++) if (x !== 32 && x !== 33) m.wall[widx(x, 12)] = 1;
+    // draw wall trees
+    var wallSprites = ['objects/tree_small', 'objects/hedge', 'objects/tree_fern', 'objects/tree_small'];
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+      if (!m.wall[widx(x, y)]) continue;
+      var ws = wallSprites[(x * 7 + y * 3) % wallSprites.length];
+      m.add(E('deco', ws, x, y));
+    }
+    // stream bank carex
+    for (x = 1; x < 39; x += 3) {
+      if ((x >= 5 && x <= 8) || (x >= 18 && x <= 21) || (x >= 31 && x <= 34)) continue;
+      m.add(E('deco', 'objects/carex_edge', x, 13, { y: 13 * T + 34, x: x * T + 16 }));
+      m.add(E('deco', 'objects/carex_edge', x + 1, 17, { y: 17 * T + 30, x: (x + 1) * T + 16 }));
+    }
+
+    // --- key objects ---
+    function key(tx, ty) { m.keys.push([tx, ty]); for (var j = -1; j <= 1; j++) for (var i2 = -1; i2 <= 1; i2++) { var a = tx + i2, b = ty + j; if (m.inb(a, b)) keep[widx(a, b)] = 1; } }
+    function seedPickup(id, sid, tx, ty) { key(tx, ty); m.add(E('pickup', 'objects/seed_pickup', tx, ty, { id: id, kind: 'seed', seed: sid })); }
+    function chest(id, tool, tx, ty) { key(tx, ty); m.add(E('chest', 'objects/chest_closed', tx, ty, { id: id, solid: true, tool: tool })); }
+    function tree(sp, tx, ty) { key(tx, ty); m.add(E('tree', 'objects/tree_' + sp, tx, ty, { id: 'tree_' + sp, seed: sp, solid: true, frame: 0 })); }
+    function critter(cid, tx, ty, o) { key(tx, ty); m.add(E('critter', 'critters/' + cid, tx, ty, Object.assign({ id: 'cr_' + cid, critter: cid }, o || {}))); }
+    function weed(id, enemy, tx, ty) { key(tx, ty); m.add(E('weed', 'weeds/' + enemy, tx, ty, { id: id, enemy: enemy, solid: true, gate: true })); }
+
+    key(19, 30); key(20, 30);
+    m.add(E('exit', null, 19, 31, { id: 'exit_s', cells: [[19, 31], [20, 31]], to: 'nursery', spawn: [9, 2], dir: 'down' }));
+    m.start = [19, 29];
+    // south clearing: tutorial seed, silky saw, kowhai, fantail, tui
+    seedPickup('tutSeed', 'mahoe', 15, 27);
+    chest('c_saw', 'silky_saw', 26, 27);
+    tree('kowhai', 24, 25);
+    critter('piwakawaka', 14, 25);
+    critter('tui', 22, 26);
+    // open forest
+    chest('c_loppers', 'loppers', 15, 19);
+    tree('titoki', 10, 19);
+    critter('kereru', 12, 18);
+    seedPickup('seed_manuka', 'manuka', 4, 19);
+    critter('moko', 4, 22);
+    m.add(E('deco', 'objects/rock', 4, 22, { solid: false, y: 22 * T + 40 }));
+    seedPickup('seed_kanuka', 'kanuka', 36, 19);
+    chest('c_eater', 'weed_eater', 29, 19);
+    seedPickup('seed_harakeke', 'harakeke', 10, 17);
+    critter('pepeketua', 28, 18);
+    critter('duck', 12, 16);
+    critter('tuna', 26, 16);
+    // west glade (gate: privet + barberry, saw)
+    weed('gate_w1', 'privet', 6, 12); weed('gate_w2', 'barberry', 7, 12);
+    seedPickup('seed_hukihuki', 'hukihuki', 4, 10);
+    tree('kauri', 3, 3);
+    critter('ruru', 9, 5);
+    chest('c_gel', 'gel', 10, 8);
+    weed('rare_asparagus', 'climbing_asparagus', 4, 6);
+    // east glade (gate: woolly nightshade x2, loppers)
+    weed('gate_e1', 'woolly_nightshade', 32, 12); weed('gate_e2', 'woolly_nightshade', 33, 12);
+    seedPickup('seed_mangeao', 'mangeao', 36, 10);
+    tree('miro', 30, 5);
+    tree('tanekaha', 37, 3);
+    critter('karearea', 35, 5);
+    weed('rare_moth', 'moth_plant', 35, 8);
+    // centre glade
+    tree('pukatea', 16, 10);
+    critter('pekapeka', 23, 6);
+    critter('kahu', 24, 10);
+    m.add(E('den', 'objects/log', 20, 3, { id: 'den', solid: true, cells: [[19, 3], [20, 3]], hidden: function () { return !(N.S && N.S.denOpen); } }));
+    key(19, 3); key(20, 4);
+
+    // --- scenery scatter ---
+    var scenerySolid = ['objects/tree', 'objects/tree_small', 'objects/tree_fern', 'objects/tree_small', 'objects/tree_small', 'objects/tree_fern', 'objects/tree_small'];
+    var decor = ['objects/fern', 'objects/carex', 'objects/tussock', 'objects/fern', 'objects/toetoe'];
+    var shrubs = ['seedlings/mahoe_ground', 'seedlings/manuka_ground', 'seedlings/kanuka_ground', 'seedlings/harakeke_ground', 'seedlings/hukihuki_ground', 'seedlings/mangeao_ground', 'seedlings/pot_sprout_ground', 'seedlings/pot_young_ground'];
+    for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) {
+      var ii = widx(x, y);
+      if (m.wall[ii] || m.tile[ii] === WATER || keep[ii]) continue;
+      if (y >= 27 && x >= 14 && x <= 25) continue; // keep the entrance airy
+      var rr2 = rnd();
+      if (rr2 < 0.036) m.add(E('deco', scenerySolid[Math.floor(rnd() * scenerySolid.length)], x, y, { solid: true, scatter: true }));
+      else if (rr2 < 0.048) m.add(E('deco', 'objects/rock', x, y, { solid: true, scatter: true }));
+      else if (rr2 < 0.125) m.add(E('deco', decor[Math.floor(rnd() * decor.length)], x, y));
+      else if (rr2 < 0.14) m.add(E('deco', shrubs[Math.floor(rnd() * shrubs.length)], x, y));
+    }
+    // a few logs
+    [[10, 24], [30, 25], [8, 8], [22, 8], [37, 14]].forEach(function (l) { /* logs placed on free cells only */
+      var a = l[0], b = l[1];
+      if (m.wall[widx(a, b)] || m.tile[widx(a, b)] === WATER || keep[widx(a, b)] || m.wall[widx(a - 1, b)]) return;
+      m.add(E('deco', 'objects/log', a, b, { solid: true, cells: [[a, b], [a - 1, b]], scatter: true }));
+    });
+
+    // --- extra ngahere weeds on free cells (solid, scattered) ---
+    var weedPlan = [['privet', 3], ['woolly_nightshade', 3], ['japanese_honeysuckle', 4], ['barberry', 3], ['convolvulus', 4]];
+    var cand = [];
+    for (y = 2; y < H - 2; y++) for (x = 2; x < W - 2; x++) {
+      var j2 = widx(x, y);
+      if (m.wall[j2] || m.tile[j2] === WATER || keep[j2] || m.tile[j2] === DIRT || m.tile[j2] === GRAVEL) continue;
+      if (Math.abs(x - 19.5) < 7 && y > 23) continue;
+      cand.push([x, y]);
+    }
+    // occupancy now so we don't drop a weed on a solid scatter
+    m.rebuildOcc();
+    function freeCell(c) { return !m.occ[widx(c[0], c[1])]; }
+    weedPlan.forEach(function (wp) {
+      for (var n = 0; n < wp[1]; n++) {
+        for (var tries = 0; tries < 60; tries++) {
+          var c = cand[Math.floor(rnd() * cand.length)];
+          if (!freeCell(c)) continue;
+          key(c[0], c[1]);
+          m.add(E('weed', 'weeds/' + wp[0], c[0], c[1], { id: 'w_' + wp[0] + n, enemy: wp[0], solid: true }));
+          m.rebuildOcc();
+          break;
+        }
+      }
+    });
+
+    // --- make sure every key cell is reachable from the entrance; clear scatter on the way if not ---
+    var idxOf = function (x, y) { return y * W + x; };
+    var dist = new Float32Array(W * H).fill(1e9), prev = new Int32Array(W * H).fill(-1), done = new Uint8Array(W * H);
+    var sx = m.start[0], sy = m.start[1];
+    dist[idxOf(sx, sy)] = 0;
+    var scatterAt = {};
+    m.ents.forEach(function (e) { if (e.scatter && e.cells) e.cells.forEach(function (c) { scatterAt[idxOf(c[0], c[1])] = e; }); });
+    for (;;) {
+      var best = -1, bd = 1e9;
+      for (i = 0; i < W * H; i++) if (!done[i] && dist[i] < bd) { bd = dist[i]; best = i; }
+      if (best < 0) break;
+      done[best] = 1;
+      var bx = best % W, by = (best / W) | 0;
+      for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+        if (!dx && !dy) continue;
+        var nx = bx + dx, ny = by + dy;
+        if (!m.inb(nx, ny)) continue;
+        var ni = idxOf(nx, ny);
+        if (m.wall[ni] || m.tile[ni] === WATER) continue;
+        var cost = scatterAt[ni] ? 14 : 1;
+        if (dx && dy && (m.wall[idxOf(bx + dx, by)] || m.wall[idxOf(bx, by + dy)])) continue;
+        if (dist[best] + cost < dist[ni]) { dist[ni] = dist[best] + cost; prev[ni] = best; }
+      }
+    }
+    var removed = 0;
+    m.keys.forEach(function (k) {
+      var cur = idxOf(k[0], k[1]), guard = 0;
+      while (cur >= 0 && guard++ < 500) {
+        var se = scatterAt[cur];
+        if (se && !se.dead) { se.dead = true; removed++; }
+        cur = prev[cur];
+      }
+    });
+    m.ents = m.ents.filter(function (e) { return !e.dead; });
+    m.rebuildOcc();
+
+    // cells wanderers may start from (open forest away from the entrance)
+    for (y = 2; y < H - 2; y++) for (x = 2; x < W - 2; x++) {
+      var q = widx(x, y);
+      if (m.wall[q] || m.tile[q] === WATER || m.occ[q] || keep[q]) continue;
+      if (Math.hypot(x - 19.5, y - 31) < 9) continue;
+      m.spawnCells.push([x, y]);
+    }
+    m.removedScatter = removed;
+    return m;
+  };
+})(window.NQ);

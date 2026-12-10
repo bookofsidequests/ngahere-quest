@@ -1,0 +1,783 @@
+'use strict';
+/* game.js: state, renderer, tap-to-move, interactions, the day cycle, and boot. */
+(function (N) {
+  var T = N.T, $ = function (id) { return document.getElementById(id); }, ui = N.ui;
+  var cv = $('game'), g = cv.getContext('2d');
+  var G = N.G = { map: null, maps: {}, t: 0, cam: { x: 0, y: 0 }, player: null, follower: null, mode: 'title', Z: 1, LW: 0, LH: 0,
+    busy: false, pending: null, marker: null, noEnc: 0, tNow: 0, hudT: 0 };
+  var S = null; // game state (also N.S)
+
+  // ================= STATE =================
+  function newState(name) {
+    var pots = []; for (var i = 0; i < 12; i++) pots.push({ seed: null, prog: 0, germ: false, water: 0, over: false, fert: false, prob: null });
+    return { name: name, day: 1, map: 'nursery', tools: {}, seeds: [], got: {}, fert: 0, speed: 0, pots: pots, traps: [false, false, false, false],
+      buffs: {}, spotted: {}, seen: {}, learned: {}, stage: 0, potsOut: false, denOpen: false, won: false, energy: 8, maxEnergy: 8,
+      stats: { weeds: 0, pests: 0, trapped: 0, shakes: 0 }, hints: {}, shedGift: false };
+  }
+  N.seedsFound = function () { return Object.keys(S.got).length; };
+  function germCount() { return S.pots.filter(function (p) { return p.germ; }).length; }
+  function buff(id) { return S && S.buffs[id] > 0; }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  // ================= CANVAS / SCALE =================
+  function resize() {
+    var dpr = window.devicePixelRatio || 1, cw = window.innerWidth, ch = window.innerHeight;
+    cv.width = Math.max(1, Math.round(cw * dpr)); cv.height = Math.max(1, Math.round(ch * dpr));
+    // integer device pixels per art pixel, so pixel art stays crisp at any screen size
+    var short = Math.min(cw, ch), tiles = short < 520 ? 9.5 : (short < 800 ? 12 : 16); // tiles along the short side
+    G.Z = Math.max(1, Math.round((short / (tiles * T)) * dpr));
+    G.LW = Math.ceil(cv.width / G.Z); G.LH = Math.ceil(cv.height / G.Z);
+  }
+  window.addEventListener('resize', resize);
+
+  // ================= MAP / PLAYER =================
+  function mapNow() { return G.map; }
+  function refreshOcc() { for (var k in G.maps) G.maps[k].rebuildOcc(); }
+  function potVisible(slot) { return S.potsOut || (slot === 0 && S.stage >= 4); }
+  function initWorld() {
+    G.maps.nursery = N.buildNursery(); G.maps.ngahere = N.buildNgahere();
+    G.maps.nursery.ents.forEach(function (e) {
+      if (e.type === 'pot') e.hidden = function () { return !potVisible(e.slot); };
+      if (e.type === 'trap') e.hidden = function () { return S.stage < 8; };
+    });
+    refreshOcc();
+    G.map = G.maps.nursery;
+    G.player = { x: G.map.start[0] * T + 16, y: G.map.start[1] * T + 28, dir: 'down', path: [], anim: 0, moving: false };
+    G.follower = { x: G.player.x - 20, y: G.player.y, flip: false };
+    spawnDaily(true);
+  }
+  function isHidden(e) { return e.dead || (e.hidden && e.hidden()); }
+  function pcell() { return [Math.floor(G.player.x / T), Math.floor(G.player.y / T)]; }
+
+  // ---- pathfinding: BFS over walkable cells, 8 directions, no corner cutting ----
+  var DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0], [1, -1], [1, 1], [-1, 1], [-1, -1]];
+  function bfs(m, sx, sy, goalFn) {
+    var W = m.w, prev = new Int32Array(W * m.h).fill(-2), q = [sy * W + sx]; prev[q[0]] = -1;
+    for (var qi = 0; qi < q.length; qi++) {
+      var cur = q[qi], cx = cur % W, cy = (cur / W) | 0;
+      if (goalFn(cx, cy) && qi > 0) { var path = []; while (cur >= 0 && prev[cur] !== -1) { path.push([cur % W, (cur / W) | 0]); cur = prev[cur]; } return path.reverse(); }
+      if (qi === 0 && goalFn(cx, cy)) return [];
+      for (var d = 0; d < 8; d++) {
+        var nx = cx + DIRS[d][0], ny = cy + DIRS[d][1];
+        if (!m.walk(nx, ny) || prev[ny * W + nx] !== -2) continue;
+        if (d >= 4 && (!m.walk(cx + DIRS[d][0], cy) || !m.walk(cx, cy + DIRS[d][1]))) continue;
+        prev[ny * W + nx] = cur; q.push(ny * W + nx);
+      }
+    }
+    return null;
+  }
+  function walkToCell(cx, cy) {
+    var m = G.map; if (!m.inb(cx, cy)) return false;
+    var pc = pcell();
+    var path = bfs(m, pc[0], pc[1], function (x, y) { return x === cx && y === cy; });
+    if (!path) { // nearest reachable cell to the tap
+      var best = null, bd = 1e9;
+      var reach = bfsAll(m, pc[0], pc[1]);
+      reach.forEach(function (c) { var d = Math.hypot(c[0] - cx, c[1] - cy); if (d < bd) { bd = d; best = c; } });
+      if (!best || bd > 4) return false;
+      path = bfs(m, pc[0], pc[1], function (x, y) { return x === best[0] && y === best[1]; });
+    }
+    G.player.path = path || []; G.pending = null; return true;
+  }
+  function bfsAll(m, sx, sy) {
+    var W = m.w, seen = new Uint8Array(W * m.h), q = [[sx, sy]]; seen[sy * W + sx] = 1;
+    for (var qi = 0; qi < q.length; qi++) {
+      var c = q[qi];
+      for (var d = 0; d < 4; d++) { var nx = c[0] + DIRS[d][0], ny = c[1] + DIRS[d][1]; if (m.walk(nx, ny) && !seen[ny * W + nx]) { seen[ny * W + nx] = 1; q.push([nx, ny]); } }
+    }
+    return q;
+  }
+
+  // ================= ENTITY HELPERS =================
+  function sprKey(e) {
+    switch (e.type) {
+      case 'chest': return e.open ? 'objects/chest_open' : 'objects/chest_closed';
+      case 'tree': return 'objects/tree_' + e.seed + '_' + treeFrame(e);
+      case 'trap': return S.traps[e.slot] ? 'gen/trap_set' : 'gen/trap_spot';
+      case 'pot': return potKey(S.pots[e.slot]);
+      case 'pickup': return e.kind === 'seed' ? 'objects/seed_pickup' : (e.kind === 'fert' ? 'gen/fert' : 'gen/speed');
+      default: return e.img;
+    }
+  }
+  function treeFrame(e) {
+    if (!e.shakeT) return 0;
+    var t = e.shakeT, f = [1, 2, 1, 2, 1, 2][Math.min(5, Math.floor(t / 0.11))];
+    return t > 0.66 ? 0 : f;
+  }
+  function potKey(p) {
+    if (p.prob && N.ENEMIES[p.prob] && N.ENEMIES[p.prob].kind === 'weed') return N.ENEMIES[p.prob].sprite;
+    if (!p.seed) return 'seedlings/pot_empty';
+    var sd = N.seed[p.seed];
+    if (p.germ) return sd.sprite;
+    if (p.prog <= 0) return 'seedlings/pot_empty';
+    if (N.TIER[sd.tier].germ === 3 && p.prog >= 2) return 'seedlings/pot_young';
+    return 'seedlings/pot_sprout';
+  }
+  function entRect(e) {
+    var im = N.IMG[sprKey(e)]; if (!im) return null;
+    return { x: e.x - im.width / 2, y: e.y - im.height + 2, w: im.width, h: im.height, key: sprKey(e) };
+  }
+  function treeAvailable(e) { return e.type === 'tree' && !S.got[e.seed] && !e.shaken; }
+
+  // ================= DRAWING =================
+  function drawImg(key, x, y, flip, alpha) {
+    var im = N.IMG[key]; if (!im) return;
+    var dx = Math.round(x - im.width / 2 - G.cam.x), dy = Math.round(y - im.height + 2 - G.cam.y);
+    if (alpha != null) g.globalAlpha = alpha;
+    if (flip) { g.save(); g.translate(dx + im.width, dy); g.scale(-1, 1); g.drawImage(im, 0, 0); g.restore(); }
+    else g.drawImage(im, dx, dy);
+    if (alpha != null) g.globalAlpha = 1;
+  }
+  var PEST_FACES_RIGHT = { rabbit: true };
+  function drawEnt(e) {
+    var t = G.t / 1000;
+    switch (e.type) {
+      case 'pot': drawPot(e); return;
+      case 'critter': drawImg(sprKey(e), e.x, e.y + Math.round(Math.sin(t * 2 + e.tx) * 1.5), false); return;
+      case 'wander': {
+        var fly = e.enemy === 'wasp' || e.enemy === 'magpie';
+        drawImg(sprKey(e), e.x, e.y + (fly ? Math.round(Math.sin(t * 6 + e.tx) * 3) - 8 : 0), !!e.flip !== !!PEST_FACES_RIGHT[e.enemy]);
+        return;
+      }
+      case 'pickup': drawImg(sprKey(e), e.x, e.y + Math.round(Math.sin(t * 3 + e.tx) * 2), false); return;
+      case 'den': drawImg('objects/log', e.x, e.y, false); return;
+      case 'exit': return;
+      default: drawImg(sprKey(e), e.x, e.y, false);
+    }
+  }
+  function drawPot(e) {
+    var p = S.pots[e.slot], key = potKey(p);
+    drawImg(key, e.x, e.y, false);
+    // overlay pests that live on pots
+    if (p.prob && N.ENEMIES[p.prob].kind === 'pest') drawImg(N.ENEMIES[p.prob].sprite, e.x, e.y - 4, false);
+    if (p.water > 0 && !p.germ) drawImg('gen/drop', e.x + 16, e.y - 36, false);
+  }
+  function drawPlayer() {
+    var p = G.player, frames = { up: 'up', down: 'down', left: 'left', right: 'right' };
+    var f = p.moving ? Math.floor(p.anim) % 4 : 0;
+    drawImg('characters/ranger/' + frames[p.dir] + '_walk_' + f, p.x, p.y, false);
+  }
+  function drawFollower() {
+    var f = G.follower, t = G.t / 1000;
+    drawImg('critters/piwakawaka', f.x, f.y - 14 + Math.round(Math.sin(t * 9) * 3), f.flip);
+  }
+
+  function drawWorld() {
+    var m = G.map, Z = G.Z, LW = G.LW, LH = G.LH, t = G.t;
+    g.setTransform(Z, 0, 0, Z, 0, 0); g.imageSmoothingEnabled = false;
+    g.fillStyle = '#101a13'; g.fillRect(0, 0, LW, LH);
+    // camera
+    var mw = m.w * T, mh = m.h * T, p = G.player, tx = p.x - LW / 2, ty = p.y - 24 - LH / 2;
+    tx = mw <= LW ? (mw - LW) / 2 : Math.max(0, Math.min(mw - LW, tx));
+    ty = mh <= LH ? (mh - LH) / 2 : Math.max(0, Math.min(mh - LH, ty));
+    G.cam.x = Math.round(tx); G.cam.y = Math.round(ty);
+    var cx = G.cam.x, cy = G.cam.y;
+    // tiles
+    var x0 = Math.max(0, Math.floor(cx / T)), y0 = Math.max(0, Math.floor(cy / T)), x1 = Math.min(m.w - 1, Math.floor((cx + LW) / T)), y1 = Math.min(m.h - 1, Math.floor((cy + LH) / T));
+    var wf = Math.floor(t / 500) % 2;
+    for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
+      var id = m.tile[y * m.w + x], key = id === N.TILE_WATER ? (wf ? 'tiles/water_1' : 'tiles/water_0') : N.TILES[id];
+      g.drawImage(N.IMG[key], x * T - cx, y * T - cy);
+    }
+    // glows under pots (frog buff)
+    if (buff('pepeketua') && m.id === 'nursery') drawPotGlows(m);
+    // entities, y-sorted
+    var list = [];
+    m.ents.forEach(function (e) {
+      if (isHidden(e) || e.type === 'exit') return;
+      if (e.x < cx - 140 || e.x > cx + LW + 140 || e.y < cy - 40 || e.y > cy + LH + 190) return;
+      list.push({ y: e.y, e: e });
+    });
+    list.push({ y: p.y, player: true });
+    if (buff('piwakawaka')) list.push({ y: G.follower.y + 1, follower: true });
+    list.sort(function (a, b) { return a.y - b.y; });
+    list.forEach(function (it) { if (it.player) drawPlayer(); else if (it.follower) drawFollower(); else drawEnt(it.e); });
+    drawOverlays(m);
+    // tap marker
+    if (G.marker) {
+      var mk = G.marker, age = (t - mk.t) / 1000;
+      if (age > 0.6) G.marker = null; else drawImg2('ui/tap_marker_' + (Math.floor(age * 8) % 2), mk.x - 22, mk.y - 22);
+    }
+  }
+  function drawImg2(key, x, y) { var im = N.IMG[key]; if (im) g.drawImage(im, Math.round(x - G.cam.x), Math.round(y - G.cam.y)); }
+  function drawPotGlows(m) {
+    var a = 0.25 + 0.15 * Math.sin(G.t / 220);
+    m.ents.forEach(function (e) {
+      if (e.type !== 'pot' || isHidden(e)) return;
+      var p = S.pots[e.slot], col = null;
+      if (p.prob === 'powdery_mildew') col = '120,220,90'; else if (p.seed && !p.germ && p.water === 0) col = '90,170,255';
+      if (!col) return;
+      g.fillStyle = 'rgba(' + col + ',' + a + ')';
+      g.beginPath(); g.ellipse(e.x - G.cam.x, e.y - 4 - G.cam.y, 30, 12, 0, 0, 7); g.fill();
+    });
+  }
+  function drawOverlays(m) {
+    var t = G.t / 1000, cx = G.cam.x, cy = G.cam.y, p = G.player;
+    var tui = buff('tui');
+    m.ents.forEach(function (e) {
+      if (isHidden(e)) return;
+      var im, bob = Math.round(Math.sin(t * 5) * 3);
+      if (e.type === 'tree' && treeAvailable(e)) {
+        // faint sparkle on shakeable trees
+        for (var k = 0; k < 3; k++) {
+          var ph = t * 1.6 + k * 2.1 + e.tx, a = Math.max(0, Math.sin(ph));
+          if (a > 0.05) { g.globalAlpha = 0.85 * a; g.drawImage(N.IMG['gen/lantern'], Math.round(e.x - 30 + k * 28 + Math.sin(k * 7 + e.ty) * 8 - cx), Math.round(e.y - 90 - k * 12 - cy)); g.globalAlpha = 1; }
+        }
+        if (tui && Math.hypot(e.x - p.x, e.y - p.y) < 320) drawImg2('ui/arrow_down', e.x - 16, e.y - 150 + bob);
+      }
+      if (e.type === 'pickup' && e.kind === 'seed') {
+        if (tui && Math.hypot(e.x - p.x, e.y - p.y) < 320) drawImg2('ui/arrow_down', e.x - 16, e.y - 66 + bob);
+        g.globalAlpha = 0.6 + 0.4 * Math.sin(t * 4 + e.tx); g.drawImage(N.IMG['gen/lantern'], Math.round(e.x + 10 - cx), Math.round(e.y - 46 - cy)); g.globalAlpha = 1;
+      }
+      if (e.type === 'critter' && !S.spotted[e.critter]) {
+        g.globalAlpha = 0.5 + 0.5 * Math.sin(t * 5 + e.tx); g.drawImage(N.IMG['gen/lantern'], Math.round(e.x + 14 - cx), Math.round(e.y - 44 - cy)); g.globalAlpha = 1;
+      }
+      if (e.type === 'den') drawImg2('ui/bubble_alert', e.x - 17, e.y - 80 + bob);
+      if (e.type === 'pot' && S.pots[e.slot].prob) { var im2 = N.IMG[sprKey(e)]; drawImg2('ui/bubble_alert', e.x - 17, e.y - im2.height - 30 + bob); }
+    });
+    // objective arrow
+    var tg = objTarget();
+    if (tg && tg.map === m.id) {
+      var bobA = Math.round(Math.sin(t * 5) * 4), ax, ay;
+      if (tg.ent) { var r = entRect(tg.ent); ax = tg.ent.x - 16; ay = (r ? r.y : tg.ent.y - 40) - 38 + bobA; if (tg.ent.type === 'exit') { ax = tg.ent.cells[0][0] * T + T - 16; ay = tg.ent.cells[0][1] * T - 20 + bobA; } }
+      if (ax != null) drawImg2('ui/arrow_down', ax, ay);
+    }
+  }
+
+  // ================= OBJECTIVES =================
+  function ent(mapId, id) { return G.maps[mapId].byId(id); }
+  function objTarget() {
+    if (!S || S.won) return null;
+    var st = S.stage, here = S.map;
+    function go(mapId, id) { // target on a map; if we are elsewhere, point at the exit
+      if (here === mapId) return { map: mapId, ent: ent(mapId, id) };
+      return { map: here, ent: ent(here, here === 'nursery' ? 'exit_n' : 'exit_s') };
+    }
+    if (S.denOpen) return go('ngahere', 'den');
+    if (st === 0) return go('nursery', 'chestA');
+    if (st === 1) return go('nursery', 'tutWeed');
+    if (st === 2 || st === 3) { return S.got.mahoe ? go('nursery', 'pot0') : go('ngahere', 'tutSeed'); }
+    if (st === 4 || st === 5 || st === 6) return go('nursery', 'pot0');
+    if (st === 7) return go('nursery', 'bench');
+    return null;
+  }
+  N.objectiveText = function () {
+    if (!S) return '';
+    var st = S.stage;
+    if (S.won) return 'Ngahere restored! Keep exploring if you like.';
+    if (S.denOpen) return 'All 12 seedlings are up! Find the Rat King\'s den at the top of the ngahere.';
+    if (st === 0) return 'Walk to the chest by the shed and tap it.';
+    if (st === 1) return 'Tap the mossy pot and deal with it. Use the spray bottle.';
+    if (st === 2) return 'Go through the gate at the top and find a seed in the ngahere.';
+    if (st === 3) return 'Find the glowing seed in the clearing.';
+    if (st === 4) return 'Take the seed back to the nursery and tap the empty pot to plant it.';
+    if (st === 5) return 'Tap the empty pot by the path to plant your seed.';
+    if (st === 6) return 'Tap the pot to water it.';
+    if (st === 7) return 'Seeds grow overnight. Tap Knock off work (or the bench) to end the day.';
+    var n = N.seedsFound(), gc = germCount();
+    if (n < 12) return 'Find the other seeds (' + n + '/12). Shake trees, check the ground, spot critters.';
+    var inPouch = S.seeds.length;
+    if (inPouch) return 'Plant your seeds in empty pots, water them, set traps, then knock off work. (' + gc + '/12 up)';
+    return 'Keep pots watered and traps set. ' + gc + '/12 seedlings are up.';
+  };
+  function setStage(n) { if (n > S.stage) { S.stage = n; if (n >= 6) S.potsOut = true; refreshOcc(); ui.hud(); } }
+  function hintOnce(key, lines, opt) { if (S.hints[key]) return Promise.resolve(); S.hints[key] = true; return ui.say(lines, opt); }
+
+  // ================= INPUT =================
+  function toWorld(clientX, clientY) {
+    var r = cv.getBoundingClientRect();
+    var lx = (clientX - r.left) * (cv.width / r.width) / G.Z, ly = (clientY - r.top) * (cv.height / r.height) / G.Z;
+    return { x: lx + G.cam.x, y: ly + G.cam.y };
+  }
+  cv.addEventListener('pointerdown', function (ev) {
+    if (G.mode !== 'play' || ui.blocking || N.battleActive() || G.busy) return;
+    ev.preventDefault();
+    onTap(toWorld(ev.clientX, ev.clientY));
+  });
+  function hitEnt(w) {
+    var m = G.map, best = null, bestY = -1e9;
+    m.ents.forEach(function (e) {
+      if (isHidden(e) || e.type === 'deco' || e.type === 'exit') return;
+      var r = entRect(e); if (!r) return;
+      var pad = (r.w < 64 && r.h < 80) ? 8 : 0;
+      if (w.x < r.x - pad || w.x > r.x + r.w + pad || w.y < r.y - pad || w.y > r.y + r.h + pad) return;
+      if (r.w >= 64 || r.h >= 64) { if (!N.opaqueAt(r.key, w.x - r.x, w.y - r.y)) { if (!(pad && 0)) return; } }
+      if (e.y > bestY) { bestY = e.y; best = e; }
+    });
+    return best;
+  }
+  function onTap(w) {
+    G.marker = { x: w.x, y: w.y, t: G.t };
+    N.audio.play('tap');
+    var e = hitEnt(w);
+    if (e) { approach(e); return; }
+    if (!walkToCell(Math.floor(w.x / T), Math.floor(w.y / T))) ui.toast('You cannot get there.');
+  }
+
+  function nearEnt(e) {
+    var pc = pcell(), cells = e.cells || [[e.tx, e.ty]];
+    if (e.solid || e.adj) return cells.some(function (c) { return Math.max(Math.abs(c[0] - pc[0]), Math.abs(c[1] - pc[1])) <= 1; });
+    return Math.hypot(e.x - G.player.x, e.y - G.player.y) < 30;
+  }
+  function approach(e) {
+    var m = G.map;
+    if (e.type === 'critter' || e.type === 'wander') e.adj = !m.walk(e.cx != null ? e.cx : e.tx, e.cy != null ? e.cy : e.ty);
+    if (nearEnt(e)) { faceTo(e); G.player.path = []; interact(e); return; }
+    var cells = e.cells || [[e.tx, e.ty]], pc = pcell(), path;
+    if (e.solid || e.adj) {
+      path = bfs(m, pc[0], pc[1], function (x, y) { return cells.some(function (c) { return Math.max(Math.abs(c[0] - x), Math.abs(c[1] - y)) <= 1; }); });
+    } else {
+      var gx = e.cx != null ? e.cx : e.tx, gy = e.cy != null ? e.cy : e.ty;
+      path = bfs(m, pc[0], pc[1], function (x, y) { return x === gx && y === gy; });
+    }
+    if (!path) { ui.toast('You cannot reach that. Something is in the way.'); return; }
+    G.player.path = path; G.pending = e;
+  }
+  function faceTo(e) {
+    var dx = e.x - G.player.x, dy = e.y - G.player.y;
+    G.player.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+  }
+
+  // ================= UPDATE =================
+  function update(dt) {
+    var m = G.map, p = G.player;
+    G.noEnc = Math.max(0, G.noEnc - dt);
+    S.energy = Math.min(S.maxEnergy, S.energy + dt / 14);
+    G.hudT += dt; if (G.hudT > 0.5) { G.hudT = 0; ui.hud(); }
+    // movement along path
+    if (p.path.length && !G.busy && !ui.blocking) {
+      var n = p.path[0], tx = n[0] * T + 16, ty = n[1] * T + 28, dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
+      var spd = 118 * (buff('piwakawaka') ? 1.15 : 1), st = spd * dt;
+      p.moving = true; p.anim += dt * 9;
+      if (d <= st) {
+        p.x = tx; p.y = ty; p.path.shift(); onCellEnter();
+        if (!p.path.length) { p.moving = false; onArrive(); }
+      } else { p.x += dx / d * st; p.y += dy / d * st; }
+      if (d > 0.5) p.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+    } else { p.moving = false; }
+    // follower
+    var f = G.follower, fx = p.x + (p.dir === 'left' ? 22 : -22), fy = p.y + 4;
+    if (G.map.id !== (G.followerMap || G.map.id)) { f.x = fx; f.y = fy; }
+    f.x += (fx - f.x) * Math.min(1, dt * 4); f.y += (fy - f.y) * Math.min(1, dt * 4); f.flip = fx < f.x - 1 ? false : (fx > f.x + 1 ? true : f.flip);
+    G.followerMap = G.map.id;
+    // entities
+    m.ents.forEach(function (e) {
+      if (isHidden(e)) return;
+      if (e.type === 'wander') updateWander(e, dt, m);
+      if (e.type === 'tree' && e.shakeT) {
+        e.shakeT += dt;
+        if (e.pendingSeed && e.shakeT > 0.7) { var sid = e.pendingSeed; e.pendingSeed = null; giveSeed(sid, true); }
+        if (e.shakeT > 0.9) e.shakeT = 0;
+      }
+    });
+    // auto pickups and encounters
+    if (!G.busy) {
+      m.ents.forEach(function (e) {
+        if (G.busy || isHidden(e)) return;
+        if (e.type === 'pickup' && Math.hypot(e.x - p.x, e.y - p.y) < 22) interact(e);
+        else if (e.type === 'wander' && G.noEnc <= 0 && Math.hypot(e.x - p.x, e.y - p.y) < 26 && S.stage >= 3) { G.player.path = []; interact(e); }
+      });
+    }
+  }
+  function updateWander(e, dt, m) {
+    if (e.tgt) {
+      var tx = e.tgt[0] * T + 16, ty = e.tgt[1] * T + 30, dx = tx - e.x, dy = ty - e.y, d = Math.hypot(dx, dy), st = e.spd * dt;
+      if (d <= st) { e.x = tx; e.y = ty; e.cx = e.tgt[0]; e.cy = e.tgt[1]; e.tx = e.cx; e.ty = e.cy; e.tgt = null; e.wait = 0.5 + Math.random() * 2; }
+      else { e.x += dx / d * st; e.y += dy / d * st; if (Math.abs(dx) > 0.5) e.flip = dx > 0; }
+    } else {
+      e.wait -= dt;
+      if (e.wait <= 0) {
+        var dd = DIRS[Math.floor(Math.random() * 4)], nx = e.cx + dd[0], ny = e.cy + dd[1];
+        if (m.walk(nx, ny) && Math.hypot(nx - e.home[0], ny - e.home[1]) <= 3.5) e.tgt = [nx, ny]; else e.wait = 0.3;
+      }
+    }
+  }
+  function onCellEnter() {
+    var pc = pcell(), m = G.map;
+    for (var i = 0; i < m.ents.length; i++) {
+      var e = m.ents[i];
+      if (e.type === 'exit' && e.cells.some(function (c) { return c[0] === pc[0] && c[1] === pc[1]; })) { changeMap(e); return; }
+    }
+  }
+  function onArrive() {
+    var e = G.pending; G.pending = null;
+    if (!e || isHidden(e)) return;
+    if (nearEnt(e)) { faceTo(e); interact(e); }
+    else if (e.type === 'wander') approach(e); // it wandered off: chase it
+  }
+  async function changeMap(ex) {
+    if (G.busy) return; G.busy = true; G.player.path = []; G.pending = null;
+    var f = $('fade'); f.classList.add('quick'); f.firstChild.textContent = ''; f.classList.add('on');
+    await N.sleep(260);
+    G.map = G.maps[ex.to]; S.map = ex.to; var p = G.player;
+    p.x = ex.spawn[0] * T + 16; p.y = ex.spawn[1] * T + 28; p.dir = ex.dir; G.noEnc = 3;
+    G.follower.x = p.x; G.follower.y = p.y;
+    ui.hud();
+    await N.sleep(120); f.classList.remove('on'); await N.sleep(300); f.classList.remove('quick');
+    G.busy = false;
+    if (ex.to === 'ngahere') { setStage(3 > S.stage && S.stage === 2 ? 3 : S.stage); await hintOnce('ngahere', ['This is the ngahere, the forest. Seeds, critters and trouble all live here.', 'Glowing seeds lie on the ground. Some trees drop seeds when tapped. Pests wander about: tap them to fight, or keep away.']); }
+    else if (S.stage === 4 || (S.stage >= 2 && S.got.mahoe && S.stage < 6 && S.stage !== 5)) { setStage(5); }
+  }
+
+  // ================= INTERACTIONS =================
+  var TOOL_LINES = {
+    spray_bottle: 'Spray bottle. Good for moss, honeysuckle, bindweed, wasps and anything fungal.',
+    baking_soda: 'Baking soda. A liverwort killer. Water less afterwards.',
+    silky_saw: 'Silky saw. For woody weeds like privet and barberry.',
+    loppers: 'Loppers. For woolly nightshade and vines like moth plant.',
+    weed_eater: 'Weed eater. Loud. Careful: on some weeds it only makes things worse.',
+    gel: 'Cut and paste gel. Precise and tidy. Great for climbing asparagus.'
+  };
+  async function interact(e) {
+    if (G.busy || ui.blocking) return;
+    G.busy = true;
+    try {
+      switch (e.type) {
+        case 'chest': await openChest(e); break;
+        case 'pickup': await takePickup(e); break;
+        case 'tree': await shakeTree(e); break;
+        case 'critter': await spotCritter(e); break;
+        case 'weed': await fightWeed(e); break;
+        case 'wander': await fightWander(e); break;
+        case 'pot': await tapPot(e); break;
+        case 'trap': toggleTrap(e); break;
+        case 'shed': await tapShed(); break;
+        case 'bench': G.busy = false; await knockOffRequest(); break;
+        case 'den': await tapDen(); break;
+      }
+    } finally { G.busy = false; ui.hud(); }
+  }
+
+  async function openChest(e) {
+    if (e.open) { ui.toast('Empty. Nice chest though.'); return; }
+    e.open = true; S.tools[e.tool] = true; N.audio.play('good');
+    await ui.say(['You found the ' + N.ACTIONS[e.tool].label + '!', TOOL_LINES[e.tool]], { pic: N.ACTIONS[e.tool].icon, picScale: 2 });
+    if (e.id === 'chestA') {
+      setStage(1);
+      await ui.say(['Weeds and pests have battle screens. Pick the right tool and you win. The wrong tool can make some weeds spread, so check the field guide.', 'See that mossy pot? Give it a go.']);
+    }
+  }
+  async function takePickup(e) {
+    e.dead = true; refreshOcc();
+    if (e.kind === 'seed') {
+      giveSeed(e.seed, false);
+      if (e.id === 'tutSeed') {
+        setStage(4);
+        await ui.say(['Your first seed: ' + N.seed.mahoe.maori + ' (' + N.seed.mahoe.common + ').', 'Back to the nursery with it. Find an empty pot, plant it and water it.']);
+      } else { await ui.say(['You found a ' + N.seed[e.seed].maori + ' seed!', N.TIER[N.seed[e.seed].tier].label + ' seed. Take it to the nursery and plant it.'], { pic: N.seed[e.seed].sprite }); }
+    } else if (e.kind === 'fert') { S.fert++; N.audio.play('good'); ui.toast('Fertiliser +1'); await hintOnce('fert', ['Fertiliser! Tap a watered pot in the nursery to use it. That pot will grow even if you forget to water tomorrow.']); }
+    else { S.speed++; N.audio.play('good'); ui.toast('Speed grow +1'); await hintOnce('speed', ['Speed grow! Tap a planted pot in the nursery to take a whole night off its germination.']); }
+  }
+  function giveSeed(id, announce) {
+    S.seeds.push(id); S.got[id] = true; N.audio.play('seed'); ui.hud();
+    if (announce) ui.toast('A ' + N.seed[id].maori + ' seed drops out!', 2600);
+  }
+  async function shakeTree(e) {
+    var sd = N.seed[e.seed];
+    if (S.got[e.seed]) { ui.toast('You already have a ' + sd.maori + ' seed. Let the tree rest.'); return; }
+    if (e.shaken) { ui.toast('This tree has nothing more today. Try again after you knock off work.'); return; }
+    e.shaken = true; e.shakeT = 0.001; S.stats.shakes++; N.audio.play('hit');
+    var chance = sd.tier === 'common' ? 1 : (sd.tier === 'rare' ? (buff('kereru') ? 1 : 0.6) : (buff('kereru') ? 0.7 : 0.35));
+    if (Math.random() < chance) e.pendingSeed = e.seed;
+    else { await N.sleep(900); ui.toast('A few leaves fall. No seed this time. Try again tomorrow.'); }
+    if (e.pendingSeed) await N.sleep(1000);
+  }
+  async function spotCritter(e) {
+    var c = N.critter[e.critter], first = !S.spotted[c.id], days = N.TIER[c.tier].buff;
+    S.spotted[c.id] = true; S.buffs[c.id] = Math.max(S.buffs[c.id] || 0, days); N.audio.play('spot');
+    applyBuffEffects();
+    await ui.say([(first ? 'New in your field guide: ' : 'Spotted again: ') + c.maori + ' (' + c.common + ')', c.text, 'Buff: ' + c.buff + '\nLasts ' + days + ' day' + (days > 1 ? 's' : '') + '.'], { pic: c.sprite });
+    if (Object.keys(S.spotted).length === 11 && !S.hints.allCritters) { S.hints.allCritters = true; await ui.say('Field guide critter page: complete! Every critter spotted.'); }
+  }
+  function applyBuffEffects() {
+    var ng = G.maps.ngahere, nu = G.maps.nursery;
+    function clear(m, kinds) { m.ents.forEach(function (e) { if (e.type === 'wander' && kinds.indexOf(e.enemy) >= 0) e.dead = true; }); }
+    if (buff('karearea')) clear(ng, ['rat', 'magpie']);
+    if (buff('kahu')) { clear(ng, ['possum']); clear(nu, ['rabbit']); }
+    if (buff('piwakawaka')) clear(ng, ['wasp']);
+    if (buff('duck')) S.pots.forEach(function (p) { if (p.prob === 'snail') p.prob = null; });
+    refreshOcc();
+  }
+
+  // ---- battles ----
+  function bgFor() { return G.map.id === 'nursery' ? 'tiles/mulch_floor' : 'tiles/forest_floor'; }
+  async function fightWeed(e) {
+    var res = await N.startBattle(e.enemy, { bg: bgFor() });
+    if (res.result === 'flee') { G.noEnc = 3; return; }
+    e.dead = true; S.stats.weeds++; refreshOcc(); N.audio.play('good');
+    if (e.id === 'tutWeed') { setStage(2); await ui.say(['Nice work! Now head through the gate at the top of the nursery.', 'Somewhere in the ngahere a seed is waiting. Find it and bring it back.']); }
+    if (res.spread) spreadWeed(e, res.spread);
+  }
+  async function fightWander(e) {
+    var res = await N.startBattle(e.enemy, { bg: bgFor() });
+    if (res.result === 'flee') { G.noEnc = 6; return; }
+    e.dead = true; S.stats.pests++; refreshOcc(); N.audio.play('good');
+    if (res.spread) ui.toast('Careful, it spread!');
+  }
+  function spreadWeed(e, n) {
+    var m = G.map, placed = 0;
+    for (var tries = 0; tries < 40 && placed < n; tries++) {
+      var cx = e.tx + Math.round((Math.random() - 0.5) * 6), cy = e.ty + Math.round((Math.random() - 0.5) * 6);
+      if (!m.walk(cx, cy) || m.t(cx, cy) === N.TILE_WATER || m.t(cx, cy) === 3 || m.t(cx, cy) === 4) continue;
+      var pc = pcell(); if (Math.abs(pc[0] - cx) + Math.abs(pc[1] - cy) < 2) continue;
+      m.add(N.E('weed', 'weeds/' + e.enemy, cx, cy, { id: 'sp' + Math.random(), enemy: e.enemy, solid: true })); m.rebuildOcc(); placed++;
+    }
+    if (placed) ui.toast(cap(N.ENEMIES[e.enemy].name.toLowerCase()) + ' has spread nearby.', 2600);
+  }
+  function potNeighbours(slot) {
+    var me = G.maps.nursery.byId('pot' + slot), out = [];
+    G.maps.nursery.ents.forEach(function (e) { if (e.type === 'pot' && e.slot !== slot && !isHidden(e) && Math.abs(e.tx - me.tx) <= 2 && Math.abs(e.ty - me.ty) <= 3) out.push(e.slot); });
+    return out;
+  }
+  function spreadPots(slot, enemy, n) {
+    var nb = potNeighbours(slot).filter(function (s) { return !S.pots[s].prob; }), placed = 0;
+    while (nb.length && placed < n) { var s = nb.splice(Math.floor(Math.random() * nb.length), 1)[0]; S.pots[s].prob = enemy; placed++; }
+    if (placed) ui.toast('It has spread to a neighbouring pot.', 2600);
+  }
+
+  // ---- pots, traps, shed ----
+  async function tapPot(e) {
+    var p = S.pots[e.slot];
+    if (p.prob) {
+      var en = N.ENEMIES[p.prob], res = await N.startBattle(p.prob, { bg: bgFor() });
+      if (res.result === 'flee') return;
+      var was = p.prob; p.prob = null; if (en.kind === 'weed') S.stats.weeds++; else S.stats.pests++;
+      N.audio.play('good');
+      if (res.spread) spreadPots(e.slot, was, res.spread);
+      return;
+    }
+    if (!p.seed) {
+      if (!S.seeds.length) { ui.toast('An empty pot. Find a seed in the ngahere first.'); return; }
+      var pick = await ui.choose('Plant which seed?', 'Rarer seeds take more nights to germinate.', S.seeds.map(function (id) {
+        var s = N.seed[id]; return { value: id, label: s.maori + ' (' + s.common + ')', sub: N.TIER[s.tier].label + ', ' + N.TIER[s.tier].germ + ' night' + (N.TIER[s.tier].germ > 1 ? 's' : ''), icon: s.sprite };
+      }));
+      if (!pick) return;
+      S.seeds.splice(S.seeds.indexOf(pick), 1); p.seed = pick; p.prog = 0; N.audio.play('seed'); ui.hud();
+      if (S.stage < 6) { setStage(6); await ui.say(N.seed[pick].maori + ' is planted. Now tap the pot to water it. The rest of your pots are out too.'); }
+      else ui.toast(N.seed[pick].maori + ' planted. Water it!');
+      return;
+    }
+    if (p.germ) { ui.toast(N.seed[p.seed].maori + ' is up and thriving. Nice one!'); return; }
+    var sd = N.seed[p.seed], left = N.TIER[sd.tier].germ - p.prog;
+    if (p.water === 0 && !(S.fert + S.speed)) { waterPot(p); return; }
+    var items = [
+      { value: 'water', label: p.water === 0 ? 'Water it' : 'Water again', sub: p.water === 0 ? 'Needed every day until it germinates.' : 'Already watered. Overwatering grows liverwort and moss.', icon: 'gen/drop' },
+      { value: 'speed', label: 'Speed grow (x' + S.speed + ')', sub: 'Takes a night off right now.', icon: 'gen/speed', disabled: S.speed < 1 },
+      { value: 'fert', label: 'Fertiliser (x' + S.fert + ')', sub: p.fert ? 'Already fertilised.' : 'Grows tonight even if it is dry.', icon: 'gen/fert', disabled: S.fert < 1 || p.fert }
+    ];
+    var ch = await ui.choose(sd.maori + ': ' + left + ' night' + (left > 1 ? 's' : '') + ' to go', null, items);
+    if (ch === 'water') waterPot(p, true);
+    else if (ch === 'speed') {
+      S.speed--; p.prog++; N.audio.play('seed');
+      if (p.prog >= N.TIER[sd.tier].germ) { p.germ = true; await ui.say(sd.maori + ' bursts into life!'); await checkAllGerminated(); } else ui.toast('Speed grow! One night closer.');
+    } else if (ch === 'fert') { S.fert--; p.fert = true; N.audio.play('good'); ui.toast('Fertiliser worked in.'); }
+  }
+  function waterPot(p, again) {
+    if (again && p.water > 0) { p.over = true; ui.toast('Soggy! Overwatering can grow weeds.'); N.audio.play('bad'); }
+    else ui.toast('Watered.');
+    N.audio.play('water'); p.water = buff('tuna') ? 2 : 1;
+    if (S.stage === 6) { setStage(7); }
+  }
+  function toggleTrap(e) {
+    S.traps[e.slot] = !S.traps[e.slot]; N.audio.play(S.traps[e.slot] ? 'good' : 'tap');
+    ui.toast(S.traps[e.slot] ? 'Trap set. It will catch one rat overnight.' : 'Trap packed away.');
+  }
+  async function tapShed() {
+    if (!S.shedGift) {
+      S.shedGift = true; S.fert++; S.speed++; N.audio.play('good');
+      await ui.say(['The tool shed. Traps, fence panels, a thermos and half a sandwich.', 'There is a bag of fertiliser and a bottle of speed grow in here too. Take them!'], { pic: 'gen/fert', picScale: 2 });
+      await ui.say('Tap a planted pot to use them. You can find more lying around the ngahere.');
+    } else ui.toast('Everything you need is on your belt. Good shed.');
+  }
+
+  // ---- the Rat King ----
+  async function tapDen() {
+    if (!S.denOpen) return;
+    await ui.say(['The log rustles. Something small and very smug steps out.', 'It is the Rat King. Gold crown, red cape, bandaged tail stub. He lost most of his tail to a trap long ago and has never forgiven the nursery.', '"Another ranger? My rats have eaten better seedlings than yours, ' + S.name + '."'], { pic: 'bosses/rat_king', name: 'Rat King' });
+    var res = await N.startBattle('rat_king', { bg: 'tiles/forest_floor' });
+    if (res.result !== 'win') return;
+    S.won = true; N.audio.play('win'); ui.hud();
+    await ui.fade('The ngahere is quiet.\nThen the tūī starts up.', function () { return N.sleep(600); });
+    ui.ending();
+  }
+
+  // ================= DAY CYCLE =================
+  async function knockOffRequest() {
+    if (G.busy || ui.blocking || G.mode !== 'play') return;
+    if (S.map !== 'nursery') { ui.toast('Head back to the nursery to knock off work.'); return; }
+    var dry = S.pots.filter(function (p) { return p.seed && !p.germ && p.water === 0 && !p.fert && !p.prob; }).length;
+    var growing = S.pots.filter(function (p) { return p.seed && !p.germ; }).length;
+    var trapsSet = S.traps.filter(Boolean).length, lines = [];
+    if (S.stage < 7) lines.push('You have not finished the tutorial jobs yet. You can still knock off if you like.');
+    if (dry) lines.push(dry + ' pot' + (dry > 1 ? 's are' : ' is') + ' dry. Dry pots will not grow tonight.');
+    if (S.stage >= 8 && growing && !trapsSet && !buff('ruru') && !buff('karearea')) lines.push('No traps set. Rats may raid your seeds overnight.');
+    else if (S.stage >= 8) lines.push('Traps set: ' + trapsSet + ' of 4.');
+    lines.push('Ready to knock off for the day?');
+    var yes = await ui.confirm('Knock off work?', lines.join('\n\n'), 'Knock off', 'Not yet');
+    if (yes) await night();
+  }
+  function problemCount() { return S.pots.filter(function (p) { return p.prob; }).length; }
+  function processNight() {
+    var rep = [], nu = G.maps.nursery, ng = G.maps.ngahere, i;
+    var growers = S.pots.map(function (p, i) { return { p: p, i: i }; }).filter(function (o) { return o.p.seed && !o.p.germ; });
+    var newly = [], dryList = [], blocked = [];
+    // growth
+    growers.forEach(function (o) {
+      var p = o.p;
+      if (p.prob) { blocked.push(o.i); return; }
+      if (p.water > 0 || p.fert) {
+        var gain = 1 + ((buff('pekapeka') && Math.random() < 0.5) ? 1 : 0);
+        p.prog += gain;
+        if (p.prog >= N.TIER[N.seed[p.seed].tier].germ) { p.germ = true; newly.push(o.i); }
+      } else dryList.push(o.i);
+    });
+    newly.forEach(function (i) { rep.push('Pot ' + (i + 1) + ': ' + N.seed[S.pots[i].seed].maori + ' has germinated!'); });
+    if (blocked.length) rep.push(blocked.length + ' pot' + (blocked.length > 1 ? 's' : '') + ' did not grow because something is wrong with ' + (blocked.length > 1 ? 'them' : 'it') + '.');
+    if (dryList.length) rep.push(dryList.length + ' dry pot' + (dryList.length > 1 ? 's' : '') + ' did not grow. Water them each day!');
+    // rats
+    var targets = S.pots.map(function (p, i) { return i; }).filter(function (i) { var p = S.pots[i]; return p.seed && !p.germ; });
+    var set = S.traps.filter(Boolean).length;
+    if (S.day >= 2 && S.stage >= 8) {
+      if (buff('ruru')) rep.push('The ruru kept watch all night. Rats stayed out.');
+      else if (buff('karearea')) rep.push('The kārearea circled overhead. Rats stayed away.');
+      else {
+        var alive = ng.ents.filter(function (e) { return e.type === 'wander' && e.enemy === 'rat' && !e.dead; }).length;
+        var R = Math.min(4, 1 + Math.floor(alive / 3));
+        var caught = Math.min(set, R); S.stats.trapped += caught;
+        if (caught) rep.push(caught + ' rat' + (caught > 1 ? 's were' : ' was') + ' caught in your traps.');
+        var loose = R - caught;
+        if (targets.length === 0) loose = 0;
+        var pool = targets.slice();
+        for (i = 0; i < loose && pool.length; i++) {
+          var pi = pool.splice(Math.floor(Math.random() * pool.length), 1)[0], pp = S.pots[pi];
+          pp.prog = 0; rep.push('A rat got into pot ' + (pi + 1) + ' (' + N.seed[pp.seed].maori + '). Growth reset. Set more traps!');
+        }
+        if (!caught && !loose) rep.push('A quiet night. No rats got in.');
+      }
+    } else if (S.day === 1) rep.push('The first night is quiet.');
+    S.traps = [false, false, false, false];
+    // rabbit nibble
+    var rab = nu.ents.filter(function (e) { return e.type === 'wander' && e.enemy === 'rabbit' && !e.dead; });
+    if (rab.length && targets.length) { var rp = S.pots[targets[Math.floor(Math.random() * targets.length)]]; if (!rp.germ && rp.prog > 0) { rp.prog--; rep.push('A rabbit nibbled one of your pots and set it back a night.'); } }
+    // watering and overwatering
+    S.pots.forEach(function (p, i) {
+      p.water = Math.max(0, p.water - 1); p.fert = false;
+      if (p.over) { p.over = false; if (!p.prob) { p.prob = Math.random() < 0.5 ? 'liverwort' : 'moss'; rep.push('Overwatering grew ' + p.prob + ' in pot ' + (i + 1) + '.'); } }
+    });
+    // random trouble in the nursery
+    if (S.day >= 2 && S.stage >= 8) {
+      var vis = S.pots.map(function (p, i) { return i; }).filter(function (i) { return potVisible(i); });
+      vis.forEach(function (i) {
+        var p = S.pots[i]; if (p.prob || problemCount() >= 4) return;
+        var nb = potNeighbours(i), r = Math.random();
+        var nearMildew = nb.some(function (s) { return S.pots[s].prob === 'powdery_mildew'; });
+        var nearRust = nb.some(function (s) { return S.pots[s].prob === 'myrtle_rust'; });
+        var planted = p.seed && !p.germ;
+        if (planted && nearMildew && r < 0.4) p.prob = 'powdery_mildew';
+        else if (planted && nearRust && r < 0.35) p.prob = 'myrtle_rust';
+        else if (r < 0.07) p.prob = N.pick(N.NURSERY_WEEDS);
+        else if (planted && r < 0.11) p.prob = 'powdery_mildew';
+        else if (planted && r < 0.14) p.prob = 'myrtle_rust';
+        else if (planted && !buff('duck') && r < 0.18) p.prob = 'snail';
+      });
+      var added = S.pots.filter(function (p) { return p.prob; }).length;
+      if (added) rep.push('Trouble in the nursery: ' + added + ' pot' + (added > 1 ? 's need' : ' needs') + ' attention.');
+    }
+    // buffs tick down
+    var gone = [];
+    Object.keys(S.buffs).forEach(function (id) { S.buffs[id]--; if (S.buffs[id] <= 0) { delete S.buffs[id]; gone.push(N.critter[id].maori); } });
+    if (gone.length) rep.push('Buffs worn off: ' + gone.join(', ') + '. Spot them again to refresh.');
+    return rep;
+  }
+  async function night() {
+    G.busy = true; var rep = [];
+    await ui.fade('Knocking off for the night...', function () { rep = processNight(); S.day++; newDay(); ui.hud(); });
+    var pages = ['Day ' + S.day + ' begins.'], cur = [];
+    rep.forEach(function (l) { cur.push(l); if (cur.length === 2) { pages.push(cur.join('\n')); cur = []; } });
+    if (cur.length) pages.push(cur.join('\n'));
+    await ui.say(pages);
+    if (S.stage === 7) {
+      setStage(8);
+      await ui.say(['Your first seedling is up! Nice work, ' + S.name + '.', 'Heads up: rats raid unprotected seeds overnight. The four trap spots are now out in the nursery. Tap one to set a trap before you knock off.', 'Now find the other 11 seeds. Shake trees, check the ground, and spot critters for buffs. Weeds and pests will get in your way.']);
+    }
+    G.busy = false;
+    await checkAllGerminated();
+  }
+  async function checkAllGerminated() {
+    if (germCount() >= 12 && !S.denOpen && !S.won) {
+      S.denOpen = true; refreshOcc(); ui.hud();
+      var was = G.busy; G.busy = true;
+      await ui.say(['All twelve seedlings are up!', 'But the ngahere goes quiet. Something has been watching your nursery all this time.', 'Head to the top of the ngahere. There is a log with a very bad aura.']);
+      G.busy = was;
+    }
+  }
+  function newDay() {
+    // trees can be shaken again
+    G.maps.ngahere.ents.forEach(function (e) { if (e.type === 'tree') e.shaken = false; });
+    spawnDaily(false); applyBuffEffects();
+  }
+
+  // ---- daily spawns (ngahere wanderers, pickups, nursery rabbit) ----
+  function spawnWander(m, enemy, n, spd, region) {
+    var cells = (region || m.spawnCells).slice(), made = 0;
+    for (var tries = 0; tries < 200 && made < n && cells.length; tries++) {
+      var c = cells[Math.floor(Math.random() * cells.length)];
+      if (!m.walk(c[0], c[1])) continue;
+      var occupied = m.ents.some(function (e) { return e.type === 'wander' && !e.dead && e.cx === c[0] && e.cy === c[1]; });
+      if (occupied) continue;
+      m.add(N.E('wander', 'pests/' + enemy, c[0], c[1], { enemy: enemy, home: [c[0], c[1]], cx: c[0], cy: c[1], spd: spd, wait: Math.random() * 2, id: 'w' + Math.random() })); made++;
+    }
+  }
+  function spawnDaily(first) {
+    var ng = G.maps.ngahere, nu = G.maps.nursery;
+    ng.ents = ng.ents.filter(function (e) { return e.type !== 'wander'; });
+    if (!buff('karearea')) { spawnWander(ng, 'rat', 8, 30); spawnWander(ng, 'magpie', 2, 40); }
+    if (!buff('kahu')) spawnWander(ng, 'possum', 3, 24);
+    if (!buff('piwakawaka')) spawnWander(ng, 'wasp', 3, 46);
+    // pickups
+    var have = ng.ents.filter(function (e) { return e.type === 'pickup' && e.kind !== 'seed' && !e.dead; }).length;
+    var n = Math.min(8 - have, 2 + (buff('moko') ? 2 : 0) + (first ? 1 : 0));
+    for (var i = 0; i < n; i++) {
+      var c = ng.spawnCells[Math.floor(Math.random() * ng.spawnCells.length)];
+      if (!ng.walk(c[0], c[1])) continue;
+      ng.add(N.E('pickup', null, c[0], c[1], { kind: Math.random() < 0.5 ? 'fert' : 'speed', id: 'pk' + Math.random() }));
+    }
+    // rabbit in the nursery from day 3
+    if (S && S.day >= 3 && !buff('kahu') && Math.random() < 0.5 && !nu.ents.some(function (e) { return e.type === 'wander' && !e.dead; })) {
+      spawnWander(nu, 'rabbit', 1, 30, [[5, 6], [14, 9], [9, 6], [11, 11], [4, 11]]);
+    }
+  }
+
+  // ================= LOOP / BOOT =================
+  G.approach = approach; G.walkToCell = walkToCell; // used by the automated playthrough tests
+  var last = 0;
+  function frame(ts) {
+    requestAnimationFrame(frame);
+    var dt = Math.min(0.05, (ts - last) / 1000); last = ts; G.t = ts;
+    if (G.mode !== 'play') return;
+    if (N.battleActive()) { g.setTransform(G.Z, 0, 0, G.Z, 0, 0); g.imageSmoothingEnabled = false; N.drawBattle(g, G.LW, G.LH, G.Z, dt, ts); return; }
+    update(dt); drawWorld();
+  }
+  N.start = async function (name) {
+    name = String(name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14) || 'Ranger';
+    S = N.S = newState(name);
+    initWorld();
+    $('title').hidden = true; $('hud').hidden = false; G.mode = 'play'; resize(); ui.hud();
+    await ui.say(['Kia ora, ' + S.name + '! ' + N.TUTORIAL_TEXT.opening[0], N.TUTORIAL_TEXT.opening[1]]);
+  };
+  function boot() {
+    resize(); requestAnimationFrame(frame);
+    $('b-guide').onclick = function () { if (!ui.blocking && !G.busy) ui.guide(); };
+    $('b-pouch').onclick = function () { if (!ui.blocking && !G.busy) ui.pouch(); };
+    $('b-knock').onclick = function () { knockOffRequest(); };
+    function snd() { N.audio.toggle(); ui.hud(); if (S) ui.hud(); else { $('title-sound').textContent = N.audio.on ? 'Sound on' : 'Sound off'; } }
+    $('b-sound').onclick = snd; $('title-sound').onclick = snd;
+    var btn = $('start-btn'); btn.disabled = true;
+    N.loadAssets(function (p) { $('loadbar').firstChild.style.width = Math.round(p * 100) + '%'; }).then(function () {
+      N.makeGenSprites(); $('loadbar').classList.add('done'); btn.disabled = false;
+    });
+    btn.onclick = function () { if (btn.disabled) return; btn.disabled = true; N.start($('name-input').value); };
+    $('name-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') btn.onclick(); });
+  }
+  boot();
+})(window.NQ);

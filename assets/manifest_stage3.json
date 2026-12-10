@@ -1,0 +1,112 @@
+[
+ {
+  "asset": "Moko",
+  "common_name": "Copper skink (Oligosoma)",
+  "file": "assets/critters/moko.png",
+  "width": 64,
+  "height": 32,
+  "frames": 1,
+  "rarity_buff_days": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Pepeketua",
+  "common_name": "Native frog (Leiopelma)",
+  "file": "assets/critters/pepeketua.png",
+  "width": 44,
+  "height": 38,
+  "frames": 1,
+  "rarity_buff_days": 2,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Tūī",
+  "common_name": "Tūī (Prosthemadera novaeseelandiae)",
+  "file": "assets/critters/tui.png",
+  "width": 52,
+  "height": 46,
+  "frames": 1,
+  "rarity_buff_days": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Kererū",
+  "common_name": "NZ wood pigeon (Hemiphaga novaeseelandiae)",
+  "file": "assets/critters/kereru.png",
+  "width": 54,
+  "height": 44,
+  "frames": 1,
+  "rarity_buff_days": 2,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Pekapeka",
+  "common_name": "Hamilton long-tailed bat (Chalinolobus tuberculatus)",
+  "file": "assets/critters/pekapeka.png",
+  "width": 74,
+  "height": 42,
+  "frames": 1,
+  "rarity_buff_days": 2,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Kārearea",
+  "common_name": "NZ falcon (Falco novaeseelandiae), ultra rare",
+  "file": "assets/critters/karearea.png",
+  "width": 48,
+  "height": 52,
+  "frames": 1,
+  "rarity_buff_days": 3,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Kāhu",
+  "common_name": "Swamp harrier (Circus approximans)",
+  "file": "assets/critters/kahu.png",
+  "width": 54,
+  "height": 58,
+  "frames": 1,
+  "rarity_buff_days": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Duck",
+  "common_name": "Mallard on water",
+  "file": "assets/critters/duck.png",
+  "width": 56,
+  "height": 42,
+  "frames": 1,
+  "rarity_buff_days": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Tuna",
+  "common_name": "NZ longfin eel (Anguilla dieffenbachii)",
+  "file": "assets/critters/tuna.png",
+  "width": 64,
+  "height": 36,
+  "frames": 1,
+  "rarity_buff_days": 2,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Pīwakawaka",
+  "common_name": "NZ fantail (Rhipidura fuliginosa)",
+  "file": "assets/critters/piwakawaka.png",
+  "width": 52,
+  "height": 44,
+  "frames": 1,
+  "rarity_buff_days": 1,
+  "status": "draft, awaiting approval"
+ },
+ {
+  "asset": "Ruru",
+  "common_name": "Morepork (Ninox novaeseelandiae)",
+  "file": "assets/critters/ruru.png",
+  "width": 46,
+  "height": 50,
+  "frames": 1,
+  "rarity_buff_days": 2,
+  "status": "draft, awaiting approval"
+ }
+]

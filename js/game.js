@@ -62,9 +62,9 @@
   }
   // Critters are shy: not all are out each day, you only see one when nearly on top of it,
   // and it slips away after a few seconds if you do not tap it.
-  var REVEAL = { common: 2.6, rare: 1.9, ultra: 1.3 };   // tiles
-  var WINDOW = { common: 4.5, rare: 3.2, ultra: 2.2 };   // seconds before it flits off
-  var PRESENT = { common: 0.45, rare: 0.3, ultra: 0.2 }; // chance it is out on a given day
+  var REVEAL = { common: 3.4, rare: 2.5, ultra: 1.7 };   // tiles
+  var WINDOW = { common: 6.5, rare: 5, ultra: 3.5 };   // seconds before it flits off
+  var PRESENT = { common: 0.65, rare: 0.45, ultra: 0.3 }; // chance it is out on a given day
   function moveCritter(e, avoidCurrent) {
     var opts = e.spots.filter(function (c) { return !(avoidCurrent && c[0] === e.tx && c[1] === e.ty); });
     var c = opts[Math.floor(Math.random() * opts.length)];
@@ -76,7 +76,7 @@
       if (e.type !== 'critter' || !e.spots) return;
       moveCritter(e, false);
       var miss = S.critMiss[e.critter] || 0;
-      e.present = Math.random() < PRESENT[N.critter[e.critter].tier] || miss >= 3;
+      e.present = Math.random() < PRESENT[N.critter[e.critter].tier] || miss >= 2;
       S.critMiss[e.critter] = e.present ? 0 : miss + 1;
       e.coolT = 0; e.revealT = 0;
     });
@@ -89,7 +89,7 @@
       if (isHidden(e)) { e.revealT = 0; return; }
       e.revealT = (e.revealT || 0) + dt;
       if (e.revealT > WINDOW[N.critter[e.critter].tier] * (S.spotted[e.critter] ? 1.6 : 1)) {
-        e.revealT = 0; e.coolT = 25; moveCritter(e, true);
+        e.revealT = 0; e.coolT = 15; moveCritter(e, true);
         if (!S.spotted[e.critter]) ui.toast('Something slipped away into the bush...', 1800);
       }
     });
@@ -293,6 +293,14 @@
       if (e.type === 'den') drawImg2('ui/bubble_alert', e.x - 17, e.y - 80 + bob);
       if (e.type === 'fence' && e.broken) drawImg2('ui/bubble_alert', e.x - 17, e.y - 78 + bob);
       if (e.type === 'pot' && S.pots[e.slot].prob) { var im2 = N.IMG[sprKey(e)]; drawImg2('ui/bubble_alert', e.x - 17, e.y - im2.height - 30 + bob); }
+    });
+    // a faint twinkle where a critter is hiding, once you are within a few tiles
+    m.ents.forEach(function (e) {
+      if (e.type !== 'critter' || !e.present || e.coolT > 0 || !isHidden(e)) return;
+      var d = Math.hypot(e.x - p.x, e.y - p.y), near = (N.critter[e.critter].tier === 'ultra' ? 4 : 6.5) * T;
+      if (d > near) return;
+      var a = (0.25 + 0.3 * Math.sin(t * 4 + e.tx)) * (1 - d / near * 0.6);
+      g.globalAlpha = Math.max(0, a); g.drawImage(N.IMG['gen/lantern'], Math.round(e.x - 4 - cx), Math.round(e.y - 22 - cy)); g.globalAlpha = 1;
     });
     // objective arrow
     var tg = objTarget();

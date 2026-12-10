@@ -137,6 +137,8 @@
           var b = h('button', 'btn' + (cur === t[0] ? ' on' : ''), t[1]); b.onclick = function () { cur = t[0]; render(); }; tabs.appendChild(b);
         });
         body.appendChild(tabs);
+        var kp = N.kingProgress();
+        body.appendChild(h('p', 'note', 'Restoring the ngahere: seedlings ' + kp.germ + '/12, critters ' + kp.crit + '/11, pests and weeds beaten ' + kp.foes + '/' + kp.foesTotal + '. Finish all three to draw out whatever is lurking.'));
         var grid = h('div', 'grid');
         if (cur === 'critters') {
           N.CRITTERS.forEach(function (c) {

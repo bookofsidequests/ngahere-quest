@@ -371,7 +371,8 @@
     if (n < 12) return 'Find the other seeds (' + n + '/12). Shake trees, check the ground, spot critters.';
     var inPouch = S.seeds.length;
     if (inPouch) return 'Plant your seeds in empty pots, water them, set traps, then knock off work. (' + gc + '/12 up)';
-    return 'Keep pots watered and traps set. ' + gc + '/12 seedlings are up.';
+    var k = N.kingProgress();
+    return 'Restore the ngahere: seedlings ' + gc + '/12, critters ' + k.crit + '/11, pests and weeds beaten ' + k.foes + '/' + k.foesTotal + '.';
   };
   function setStage(n) { if (n > S.stage) { S.stage = n; if (n >= 6) S.potsOut = true; refreshOcc(); ui.hud(); } }
   function hintOnce(key, lines, opt) { if (S.hints[key]) return Promise.resolve(); S.hints[key] = true; return ui.say(lines, opt); }
@@ -459,6 +460,8 @@
     if (G.map.id !== (G.followerMap || G.map.id)) { f.x = fx; f.y = fy; }
     f.x += (fx - f.x) * Math.min(1, dt * 4); f.y += (fy - f.y) * Math.min(1, dt * 4); f.flip = fx < f.x - 1 ? false : (fx > f.x + 1 ? true : f.flip);
     G.followerMap = G.map.id;
+    G.kingT = (G.kingT || 0) + dt;
+    if (G.kingT > 1) { G.kingT = 0; if (!S.denOpen && !S.won && !G.busy && !ui.blocking && !N.battleActive() && S.stage >= 8) checkAllGerminated(); }
     updateCritters(dt);
     // entities
     m.ents.forEach(function (e) {
@@ -899,6 +902,12 @@
         else if (planted && r < 0.14) p.prob = 'myrtle_rust';
         else if (planted && !buff('duck') && r < 0.18) p.prob = 'snail';
       });
+      var missing = ['liverwort', 'moss', 'oxalis', 'powdery_mildew', 'myrtle_rust', 'snail'].filter(function (id) { return !S.learned[id] && !(id === 'snail' && buff('duck')); });
+      if (S.day >= 3 && missing.length && problemCount() < 4 && Math.random() < 0.5) {
+        var want = missing[Math.floor(Math.random() * missing.length)], isWeed = N.ENEMIES[want].kind === 'weed';
+        var cands = S.pots.map(function (p, i) { return i; }).filter(function (i) { var p = S.pots[i]; return potVisible(i) && !p.prob && (isWeed || (p.seed && !p.germ)); });
+        if (cands.length) S.pots[cands[Math.floor(Math.random() * cands.length)]].prob = want;
+      }
       var added = S.pots.filter(function (p) { return p.prob; }).length;
       if (added) rep.push('Trouble in the nursery: ' + added + ' pot' + (added > 1 ? 's need' : ' needs') + ' attention.');
     }
@@ -922,11 +931,26 @@
     G.busy = false; N.save(); ui.toast('Game saved');
     await checkAllGerminated(); N.save();
   }
+  // The Rat King only comes out once everything else is done: 12 seedlings up, every critter spotted,
+  // and every kind of pest and weed beaten at least once.
+  function foeIds() { return Object.keys(N.ENEMIES).filter(function (k) { return N.ENEMIES[k].kind !== 'boss'; }); }
+  N.kingProgress = function () {
+    var foes = foeIds();
+    return { germ: germCount(), crit: Object.keys(S.spotted).length, foes: foes.filter(function (k) { return S.learned[k]; }).length, foesTotal: foes.length,
+      missing: foes.filter(function (k) { return !S.learned[k]; }) };
+  };
+  function kingReady() { var k = N.kingProgress(); return k.germ >= 12 && k.crit >= 11 && k.foes >= k.foesTotal; }
   async function checkAllGerminated() {
-    if (germCount() >= 12 && !S.denOpen && !S.won) {
+    if (S.denOpen || S.won) return;
+    var k = N.kingProgress(), was;
+    if (kingReady()) {
       S.denOpen = true; refreshOcc(); ui.hud();
-      var was = G.busy; G.busy = true;
-      await ui.say(['All twelve seedlings are up!', 'But the ngahere goes quiet. Something has been watching your nursery all this time.', 'Head to the top of the ngahere. There is a log with a very bad aura.']);
+      was = G.busy; G.busy = true;
+      await ui.say(['Twelve seedlings up, every critter in your field guide, every pest and weed beaten.', 'But the ngahere goes quiet. Something has been watching your nursery all this time.', 'Head to the top of the ngahere. There is a log with a very bad aura.']);
+      G.busy = was;
+    } else if (k.germ >= 12 && !S.hints.allUp) {
+      S.hints.allUp = true; was = G.busy; G.busy = true;
+      await ui.say(['All twelve seedlings are up! Lovely work.', 'But the ngahere still feels unfinished. Spot every critter and beat every kind of pest and weed. The Guide shows how you are going.']);
       G.busy = was;
     }
   }
@@ -970,7 +994,7 @@
       if (ng.walk(sc[0], sc[1])) { ng.add(N.E('pickup', null, sc[0], sc[1], { kind: 'snack', id: 'pk' + Math.random() })); snackHave++; }
     }
     // rabbit in the nursery from day 3
-    if (S && S.day >= 3 && !buff('kahu') && Math.random() < 0.5 && !nu.ents.some(function (e) { return e.type === 'wander' && !e.dead; })) {
+    if (S && S.day >= 3 && !buff('kahu') && Math.random() < (S.learned.rabbit ? 0.5 : 0.85) && !nu.ents.some(function (e) { return e.type === 'wander' && !e.dead; })) {
       spawnWander(nu, 'rabbit', 1, 30, [[5, 6], [14, 9], [9, 6], [11, 11], [4, 11]]);
     }
   }

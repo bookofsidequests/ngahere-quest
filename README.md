@@ -11,7 +11,7 @@ A printable QR card is in [`share.html`](share.html).
 - Start in the nursery (a short tutorial), then head into the ngahere for your first seed.
 - The work day runs 7:30am to 4:00pm in about 15 real minutes. The clock pauses while you read, use menus or sit in a battle screen, but each battle action costs a few game minutes. At 4pm you are sent home and the night happens whether you are ready or not.
 - Pot a seed, water it, then **Knock off work**. Watered seeds germinate overnight. Rarer seeds take longer (common 1 night, rare 2, ultra rare 3).
-- Find all 12 Waikato native seeds: shake the trees, search the ground, and spot critters for buffs.
+- Find all 12 native seeds: shake the trees, search the ground, and spot critters for buffs.
 - Weeds and pests have battle screens. Each enemy has its own set of options: a best tool, slower and riskier "in a pinch" options that cost more energy, and decoys. The wrong tool can make some weeds spread.
 - Energy drains as you walk, fight, plant, water and shake trees. At zero you pass out, even mid-battle, and wake at the shed minus your buffs and some loot. Knock off work refills it. You can eat a snack in a battle or from the Pouch (+2 energy, you restock to 3 each morning, and apples turn up on the ngahere floor), and lunch at the shed (once a day) or a lost lunchbox in the ngahere gives a small boost.
 - Critters are shy: only 2 or 3 are out each day (and the ones you keep missing get a boost), a faint twinkle hints where one hides, each sits somewhere different, you only see one when you are nearly on top of it, and it slips away if you do not tap it quickly. Many pests ambush you from ferns, tussock and carex that rustle as you approach.

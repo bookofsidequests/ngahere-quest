@@ -12,7 +12,7 @@ window.NQ = window.NQ || {};
     ultra: { label: 'Ultra rare', germ: 3, buff: 3 }
   };
 
-  // The 12 Waikato native seeds. src says how the player finds each one.
+  // The 12 native seeds. src says how the player finds each one.
   N.SEEDS = [
     { id: 'mahoe', maori: 'Māhoe', common: 'Whiteywood', tier: 'common', latin: 'Melicytus ramiflorus', src: 'ground', where: 'Lying on the forest floor near the entrance.' },
     { id: 'manuka', maori: 'Mānuka', common: 'Tea tree', tier: 'common', latin: 'Leptospermum scoparium', src: 'ground', where: 'Look in the open forest west of the main path.' },

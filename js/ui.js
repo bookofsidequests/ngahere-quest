@@ -231,7 +231,7 @@
     c.appendChild(h('h1', null, 'Ngahere restored!'));
     c.appendChild(h('p', null, 'This certifies that'));
     c.appendChild(h('div', 'big-name', S.name));
-    c.appendChild(h('p', null, 'grew twelve Waikato native seedlings, saw off the weeds and pests, and sent the Rat King packing. The forest says kia ora.'));
+    c.appendChild(h('p', null, 'grew twelve Aotearoa native seedlings, saw off the weeds and pests, and sent the Rat King packing. The forest says kia ora.'));
     var row = h('div', 'seedrow'); N.SEEDS.forEach(function (s) { row.appendChild(imgEl(s.sprite, 1)); }); c.appendChild(row);
     var st = h('div', 'stats');
     [['Days worked', S.day], ['Critters spotted', Object.keys(S.spotted).length + '/11'], ['Weeds removed', S.stats.weeds], ['Pests and rats beaten', S.stats.pests], ['Rats trapped overnight', S.stats.trapped], ['Trees shaken', S.stats.shakes]]
@@ -255,7 +255,7 @@
     g.fillStyle = '#2a1c10'; g.font = 'bold 18px monospace'; g.fillText('This certifies that', W / 2, 130);
     g.fillStyle = '#c25a14'; g.font = 'bold 40px monospace'; g.fillText(S.name, W / 2, 180);
     g.fillStyle = '#2a1c10'; g.font = 'bold 16px monospace';
-    g.fillText('grew twelve Waikato native seedlings and sent the Rat King packing.', W / 2, 220);
+    g.fillText('grew twelve Aotearoa native seedlings and sent the Rat King packing.', W / 2, 220);
     var x0 = (W - N.SEEDS.length * 48) / 2;
     N.SEEDS.forEach(function (s, i) { var im = N.IMG[s.sprite]; g.drawImage(im, x0 + i * 48, 240, 48, 62); });
     g.font = 'bold 15px monospace';

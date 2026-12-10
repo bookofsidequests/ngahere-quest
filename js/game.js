@@ -169,7 +169,9 @@
     // camera
     var mw = m.w * T, mh = m.h * T, p = G.player, tx = p.x - LW / 2, ty = p.y - 24 - LH / 2;
     tx = mw <= LW ? (mw - LW) / 2 : Math.max(0, Math.min(mw - LW, tx));
-    ty = mh <= LH ? (mh - LH) / 2 : Math.max(0, Math.min(mh - LH, ty));
+    // let the camera scroll a little past the bottom edge so the button bar never covers map edge tiles
+    var padB = Math.ceil(72 * (window.devicePixelRatio || 1) / Z);
+    ty = mh + padB <= LH ? (mh - LH) / 2 : Math.max(0, Math.min(mh + padB - LH, ty));
     G.cam.x = Math.round(tx); G.cam.y = Math.round(ty);
     var cx = G.cam.x, cy = G.cam.y;
     // tiles

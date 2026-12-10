@@ -96,7 +96,7 @@
     // 4 trap spots
     [[8, 3], [11, 3], [2, 10], [17, 10]].forEach(function (t, i) { m.add(E('trap', 'gen/trap_spot', t[0], t[1], { id: 'trap' + i, slot: i })); });
     // exit gate
-    m.add(E('exit', null, 9, 0, { id: 'exit_n', cells: [[9, 0], [10, 0]], to: 'ngahere', spawn: [19, 29], dir: 'up' }));
+    m.add(E('exit', null, 9, 0, { id: 'exit_n', cells: [[9, 0], [10, 0], [9, 1], [10, 1]], to: 'ngahere', spawn: [19, 29], dir: 'up' }));
     m.start = [9, 12];
     return m;
   };
@@ -148,7 +148,7 @@
     function weed(id, enemy, tx, ty) { key(tx, ty); m.add(E('weed', 'weeds/' + enemy, tx, ty, { id: id, enemy: enemy, solid: true, gate: true })); }
 
     key(19, 30); key(20, 30);
-    m.add(E('exit', null, 19, 31, { id: 'exit_s', cells: [[19, 31], [20, 31]], to: 'nursery', spawn: [9, 2], dir: 'down' }));
+    m.add(E('exit', null, 19, 31, { id: 'exit_s', cells: [[19, 30], [20, 30], [19, 31], [20, 31]], to: 'nursery', spawn: [9, 2], dir: 'down' }));
     m.start = [19, 29];
     // south clearing: tutorial seed, silky saw, kowhai, fantail, tui
     seedPickup('tutSeed', 'mahoe', 15, 27);

@@ -592,7 +592,7 @@
     var c = N.critter[e.critter], first = !S.spotted[c.id], days = N.TIER[c.tier].buff;
     S.spotted[c.id] = true; S.buffs[c.id] = Math.max(S.buffs[c.id] || 0, days); N.audio.play('spot'); N.spend(0.5);
     applyBuffEffects();
-    var lines = [(first ? 'New in your field guide: ' : 'Spotted again: ') + c.maori + ' (' + c.common + ')', c.text];
+    var lines = [(first ? 'New in your field guide: ' : 'Spotted again: ') + N.critterName(c), c.text];
     if (c.dayJoke) { var jk = S.jokeN['c_' + c.id] || 0; if (jk < c.dayJoke.length) { lines.push(c.dayJoke[jk]); S.jokeN['c_' + c.id] = jk + 1; } }
     lines.push('Buff: ' + c.buff + '\nLasts ' + days + ' day' + (days > 1 ? 's' : '') + '.');
     await ui.say(lines, { pic: c.sprite });

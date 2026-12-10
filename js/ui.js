@@ -143,7 +143,7 @@
             var got = N.S.spotted[c.id], card = h('div', 'card' + (got ? '' : ' locked'));
             var art = h('div', 'art'); art.appendChild(imgEl(c.sprite, 1)); card.appendChild(art);
             card.appendChild(h('b', null, got ? c.maori : '???'));
-            if (got) card.appendChild(h('small', null, c.common));
+            if (got && c.common && c.common !== c.maori) card.appendChild(h('small', null, c.common));
             card.appendChild(h('span', 'tag ' + c.tier, N.TIER[c.tier].label + ' (' + N.TIER[c.tier].buff + 'd buff)'));
             card.appendChild(h('small', null, got ? c.buff : 'Spot it in the ngahere to find out.'));
             grid.appendChild(card);

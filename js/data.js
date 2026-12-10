@@ -42,10 +42,12 @@ window.NQ = window.NQ || {};
     { id: 'pepeketua', maori: 'Pepeketua', common: 'Native frog', tier: 'rare', buff: 'Pots that need water or have mildew glow.', text: 'The frog blinks once. That is as excited as it gets.' },
     { id: 'ruru', maori: 'Ruru', common: 'Morepork', tier: 'rare', buff: 'Rats cannot raid at night.', text: 'Two huge eyes. The ruru has seen everything and says so.',
       dayJoke: ['Hang on. It is the middle of the day. Moreporks are nocturnal. The ruru gives you a look that says: do not ask.', 'A ruru, wide awake in daylight, again. Nobody mentions it. The ruru is grateful.'] },
-    { id: 'pekapeka', maori: 'Pekapeka', common: 'Long-tailed bat', tier: 'rare', buff: 'Seedlings germinate overnight a bit faster.', text: 'A Hamilton long-tailed bat flutters by. Tiny, fast, rare.',
-      dayJoke: ['A bat. In the daytime. Someone has definitely set their alarm wrong.', 'The pekapeka squints at the sun and flutters off to find a nice dark corner.'] },
+    { id: 'pekapeka', maori: 'Pekapeka-tou-roa', common: '', tier: 'rare', buff: 'Seedlings germinate overnight a bit faster.', text: 'A pekapeka-tou-roa flutters by. Tiny, fast, rare.',
+      dayJoke: ['A bat. In the daytime. Someone has definitely set their alarm wrong.', 'The pekapeka-tou-roa squints at the sun and flutters off to find a nice dark corner.'] },
     { id: 'karearea', maori: 'Kārearea', common: 'NZ falcon', tier: 'ultra', buff: 'Rats and magpies stay away.', text: 'The kārearea fixes you with a look. Everything else goes quiet.' }
   ];
+  // display name: Māori name, plus the common name in brackets when there is a different one
+  N.critterName = function (c) { return c.common && c.common !== c.maori ? c.maori + ' (' + c.common + ')' : c.maori; };
   N.critter = {};
   N.CRITTERS.forEach(function (c) { c.sprite = 'critters/' + c.id; N.critter[c.id] = c; });
 

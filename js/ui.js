@@ -199,6 +199,12 @@
         ui.toast('Nom. +2 energy'); ui.hud(); N.save();
       };
       sn.appendChild(eat); inv.appendChild(sn);
+      Object.keys(N.BOOSTS).forEach(function (k) {
+        var bo = N.BOOSTS[k], r = h('div', 'row'); r.style.cursor = 'default'; var ri = h('div', 'ico'); ri.appendChild(imgEl(bo.icon, 2)); r.appendChild(ri);
+        var rt = h('div', 'txt', bo.label + ' x' + (S.boosts[k] || 0)); rt.appendChild(h('small', null, 'Battle boost. ' + bo.sub + ' Use it from the battle menu.')); r.appendChild(rt);
+        if (!(S.boosts[k] > 0)) r.style.opacity = '.6';
+        inv.appendChild(r);
+      });
       body.appendChild(inv);
       body.appendChild(h('p', 'note', ' '));
       body.appendChild(h('p', 'note', 'Tools you have found. Chests hide the rest.'));

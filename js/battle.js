@@ -29,7 +29,8 @@
       p.querySelector('.b-sub').textContent = 'Cuppas left: ' + b.cuppas;
     } else {
       p.querySelector('.b-bar i').style.width = Math.max(0, S.energy / S.maxEnergy * 100) + '%';
-      p.querySelector('.b-sub').textContent = S.energy <= 0.01 ? 'Energy: exhausted!' : 'Energy: ' + (Math.round(S.energy * 10) / 10) + '/' + S.maxEnergy;
+      var act = Object.keys(b.boosts).map(function (k) { return N.BOOSTS[k].label.toLowerCase(); });
+      p.querySelector('.b-sub').textContent = (S.energy <= 0.01 ? 'Energy: exhausted!' : 'Energy: ' + (Math.round(S.energy * 10) / 10) + '/' + S.maxEnergy) + (act.length ? '\nActive: ' + act.join(', ') : '');
     }
   }
 
@@ -71,6 +72,11 @@
         var sn = N.h('button', 'row'); sn.appendChild(N.h('div', 'ico')); var st = N.h('div', 'txt', 'Eat a snack'); st.appendChild(N.h('small', null, S.snacks > 0 ? 'x' + S.snacks + ' left, +2 energy' : 'None left today')); sn.appendChild(st);
         if (S.snacks <= 0) sn.style.opacity = '.55';
         sn.onclick = function () { resolve('snack'); }; menu.appendChild(sn);
+        var nb = (S.boosts.whetstone || 0) + (S.boosts.gloves || 0) + (S.boosts.sweet || 0);
+        if (nb > 0) {
+          var bt = N.h('button', 'row'); bt.appendChild(N.h('div', 'ico')); var btt = N.h('div', 'txt', 'Use a boost'); btt.appendChild(N.h('small', null, nb + ' in your pouch')); bt.appendChild(btt);
+          bt.onclick = function () { resolve('boost'); }; menu.appendChild(bt);
+        }
         var run = N.h('button', 'row'); run.appendChild(N.h('div', 'ico')); run.appendChild(N.h('div', 'txt', 'Run away'));
         run.firstChild.nextSibling.appendChild(N.h('small', null, 'Energy 0.5'));
         run.onclick = function () { resolve('flee'); }; menu.appendChild(run);
@@ -85,14 +91,16 @@
   async function resolveSimple(a) {
     var S = N.S, d = b.def, entry = entryFor(a), cost = costOf(a);
     var exhausted = S.energy <= 0.01;
+    if (b.boosts.sweet) { cost = 0; delete b.boosts.sweet; }        // barley sugar: this one is free
+    var steady = !!b.boosts.gloves; delete b.boosts.gloves;           // grippy gloves: no fumbles this action
     N.spend(cost); N.passTime(4); setBars();
     var label = (d.labels && d.labels[a]) || N.ACTIONS[a].label;
-    if (exhausted && entry && Math.random() < 0.5) {
+    if (exhausted && !steady && entry && Math.random() < 0.5) {
       b.wrong = 0; N.audio.play('bad');
       await msg('You are too tired and fumble it. Knock off work soon!');
       return;
     }
-    if (entry && entry.fail && Math.random() < entry.fail) {
+    if (entry && entry.fail && !steady && Math.random() < entry.fail) {
       b.wrong = 0; N.audio.play('bad'); floatText('Missed', 'enemy', '#ffd23a');
       await msg(entry.failMsg || 'You fumble it and miss.');
       return;
@@ -104,7 +112,8 @@
     } else if (entry && entry.dmg) {
       var u = b.uses[a] || 0; b.uses[a] = u + 1; b.wrong = 0;
       var text = Array.isArray(entry.msg) ? entry.msg[Math.min(u, entry.msg.length - 1)] : entry.msg;
-      b.hp = Math.max(0, b.hp - entry.dmg); hit(); setBars(); floatText('-' + entry.dmg, 'enemy');
+      var dmg = entry.dmg + (b.boosts.whetstone ? 1 : 0); if (b.boosts.whetstone) { delete b.boosts.whetstone; text += ' The whetstone edge bites deeper!'; }
+      b.hp = Math.max(0, b.hp - dmg); hit(); setBars(); floatText('-' + dmg, 'enemy');
       await msg(text);
     } else {
       b.wrong++; N.audio.play('bad');
@@ -114,6 +123,33 @@
     }
   }
 
+  async function useBoost() {
+    var S = N.S, items = Object.keys(N.BOOSTS).filter(function (k) { return (S.boosts[k] || 0) > 0; }).map(function (k) {
+      return { value: k, label: N.BOOSTS[k].label + ' x' + S.boosts[k], sub: b.boosts[k] ? 'Already active' : N.BOOSTS[k].sub, icon: N.BOOSTS[k].icon, iconScale: 2, disabled: !!b.boosts[k] };
+    });
+    var pick = await N.ui.choose('Battle boosts', 'Use one before your next action.', items);
+    if (!pick) return;
+    S.boosts[pick]--; b.boosts[pick] = true; N.audio.play('good'); setBars();
+    await msg(N.BOOSTS[pick].used);
+  }
+  // loot: most won fights drop something. Weeds lean towards fertiliser and speed grow, pests towards snacks.
+  function rollLoot(d) {
+    var S = N.S, first = (S.stats.weeds + S.stats.pests) === 0 && !S.hints.firstLoot;
+    var chance = 0.55 + (d.hp >= 3 ? 0.15 : 0) + (d.kind === 'weed' && d.zone === 'ngahere' ? 0.05 : 0);
+    if (!first && Math.random() > chance) return null;
+    var table = d.kind === 'weed' ? [['fert', 28], ['speed', 17], ['snack', 20], ['whetstone', 12], ['gloves', 12], ['sweet', 11]]
+                                  : [['snack', 32], ['whetstone', 15], ['gloves', 15], ['sweet', 14], ['fert', 12], ['speed', 12]];
+    var kind;
+    if (first) { kind = 'whetstone'; S.hints.firstLoot = true; }
+    else { var tot = table.reduce(function (a, t) { return a + t[1]; }, 0), r = Math.random() * tot; kind = table[table.length - 1][0]; for (var i = 0; i < table.length; i++) { r -= table[i][1]; if (r <= 0) { kind = table[i][0]; break; } } }
+    var weed = d.kind === 'weed', text;
+    if (kind === 'snack') { S.snacks = Math.min(9, S.snacks + 1); text = weed ? 'You find a snack someone dropped under it. (+1 snack)' : 'It was sitting on a squashed muesli bar. Still wrapped. (+1 snack)'; }
+    else if (kind === 'fert') { S.fert = Math.min(9, S.fert + 1); text = 'A bag of fertiliser was buried in the roots. (+1 fertiliser)'; }
+    else if (kind === 'speed') { S.speed = Math.min(9, S.speed + 1); text = 'A bottle of speed grow rolls out of the mess. (+1 speed grow)'; }
+    else { S.boosts[kind] = Math.min(5, (S.boosts[kind] || 0) + 1); text = { whetstone: 'You find a handy pocket whetstone.', gloves: 'You find a pair of grippy gloves.', sweet: 'You find a forgotten barley sugar in your pocket.' }[kind] + ' (Boost: ' + N.BOOSTS[kind].sub.toLowerCase().replace(/\.$/, '') + ')'; }
+    N.audio.play('seed'); N.ui.hud();
+    return (first ? 'Battles can drop loot! Boosts are used from the battle menu. ' : 'Loot! ') + text;
+  }
   var SNACKS = ['You crunch into an apple. Good fuel.', 'You unwrap a muesli bar and wolf it down. Crumbs everywhere.', 'You peel a mandarin. The smell alone helps.', 'You eat a handful of scroggin, picking out the good bits.', 'You take a big bite of a cheese scone. Where did that come from?'];
   async function eatSnack() {
     var S = N.S;
@@ -197,7 +233,7 @@
   N.startBattle = async function (id, ctx) {
     var S = N.S, d = N.ENEMIES[id];
     b = { id: id, def: d, hp: d.hp, max: d.hp, uses: {}, spread: 0, wrong: 0, bg: (ctx && ctx.bg) || 'tiles/forest_floor',
-      traps: 0, rats: 0, fenced: false, turn: 0, intent: 'summon', anim: null, php: 20, pmax: 20, cuppas: 2, t: 0,
+      boosts: {}, traps: 0, rats: 0, fenced: false, turn: 0, intent: 'summon', anim: null, php: 20, pmax: 20, cuppas: 2, t: 0,
       fx: { shake: 0, flash: 0, wobble: 0, playerHit: 0, dead: 0 }, floats: [] };
     S.seen[id] = true; N.audio.scene(d.kind === 'boss' ? 'boss' : 'battle');
     $('battle').hidden = false; $('hud').hidden = true; setBars();
@@ -209,6 +245,7 @@
       var a = await chooseAction();
       if (a === 'flee') { N.spend(0.5); N.passTime(2); await msg('You back away from the ' + d.name.toLowerCase() + '.'); out.result = 'flee'; break; }
       if (a === 'snack') { await eatSnack(); continue; }
+      if (a === 'boost') { await useBoost(); continue; }
       var spent = true;
       if (d.kind === 'boss') spent = await resolveBoss(a); else await resolveSimple(a);
       if (b.hp <= 0) {
@@ -218,6 +255,7 @@
           await msg('"Fine. The ngahere is yours." He limps off, bandaged tail stub held high.');
         } else if (d.kind === 'weed') await msg('You removed the ' + d.name.toLowerCase() + '!');
         else await msg('The ' + d.name.toLowerCase() + ' is dealt with.');
+        if (d.kind !== 'boss') { var loot = rollLoot(d); if (loot) await msg(loot); }
         if (!S.learned[id] && d.kind !== 'boss') { S.learned[id] = true; await msg('Field guide updated. Right tool: ' + d.tip); }
         out.spread = b.spread; break;
       }

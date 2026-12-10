@@ -11,7 +11,7 @@
   function newState(name) {
     var pots = []; for (var i = 0; i < 12; i++) pots.push({ seed: null, prog: 0, germ: false, water: 0, over: false, fert: false, prob: null, hp: 3 });
     return { name: name, day: 1, map: 'nursery', tools: {}, seeds: [], got: {}, fert: 0, speed: 0, pots: pots, traps: [false, false, false, false],
-      buffs: {}, spotted: {}, seen: {}, learned: {}, stage: 0, potsOut: false, denOpen: false, won: false, energy: 12, maxEnergy: 12, lunchDay: 0, cuppaDay: 0, tiredDay: 0, critMiss: {}, snacks: 3, clock: 450, jokeN: {},
+      buffs: {}, spotted: {}, seen: {}, learned: {}, stage: 0, potsOut: false, denOpen: false, won: false, energy: 12, maxEnergy: 12, lunchDay: 0, cuppaDay: 0, tiredDay: 0, critMiss: {}, snacks: 3, clock: 450, jokeN: {}, boosts: { whetstone: 0, gloves: 0, sweet: 0 },
       stats: { weeds: 0, pests: 0, trapped: 0, shakes: 0 }, hints: {}, shedGift: false };
   }
   N.seedsFound = function () { return Object.keys(S.got).length; };
@@ -1015,7 +1015,7 @@
       if (!v) return;
       if (v === 'tools' || v === 'king') {
         ['spray_bottle', 'baking_soda', 'silky_saw', 'loppers', 'weed_eater', 'gel'].forEach(function (t) { S.tools[t] = true; });
-        S.fert = Math.max(S.fert, 5); S.speed = Math.max(S.speed, 5); S.snacks = 3;
+        S.fert = Math.max(S.fert, 5); S.speed = Math.max(S.speed, 5); S.snacks = 3; S.boosts = { whetstone: 3, gloves: 3, sweet: 3 };
       }
       if (v === 'seeds') { N.SEEDS.forEach(function (sd) { if (!S.got[sd.id]) { S.got[sd.id] = true; S.seeds.push(sd.id); } }); }
       if (v === 'grow') { S.pots.forEach(function (p) { if (p.seed) { p.germ = true; p.prob = null; } }); checkAllGerminated(); }
@@ -1091,7 +1091,7 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) N.save(); });
 
   N.start = async function (name, saved) {
-    if (saved) { S = N.S = saved.S; if (S.maxEnergy < 12) { S.maxEnergy = 12; S.energy = 12; } S.lunchDay = S.lunchDay || 0; if (S.snacks == null) S.snacks = 3; S.pots.forEach(function (p) { if (p.hp == null) p.hp = 3; }); if (S.clock == null) S.clock = DAY_START; S.jokeN = S.jokeN || {}; } else {
+    if (saved) { S = N.S = saved.S; if (S.maxEnergy < 12) { S.maxEnergy = 12; S.energy = 12; } S.lunchDay = S.lunchDay || 0; if (S.snacks == null) S.snacks = 3; S.pots.forEach(function (p) { if (p.hp == null) p.hp = 3; }); if (S.clock == null) S.clock = DAY_START; S.jokeN = S.jokeN || {}; S.boosts = S.boosts || { whetstone: 0, gloves: 0, sweet: 0 }; } else {
       name = String(name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14) || 'Friend';
       S = N.S = newState(name); N.clearSave();
     }

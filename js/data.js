@@ -68,6 +68,12 @@ window.NQ = window.NQ || {};
     barrage: { label: 'Trap Barrage' },
     boot: { label: 'Boot a rat back' }
   };
+  // Battle boosts: dropped by enemies, used from the battle menu
+  N.BOOSTS = {
+    whetstone: { label: 'Pocket whetstone', icon: 'gen/whetstone', sub: 'Your next hit does +1 damage.', used: 'You run the whetstone down your blade. Your next hit will bite harder.' },
+    gloves: { label: 'Grippy gloves', icon: 'gen/gloves', sub: 'Your next action cannot fumble.', used: 'You pull on the grippy gloves. Nothing is slipping out of your hands now.' },
+    sweet: { label: 'Barley sugar', icon: 'gen/sweet', sub: 'Your next action costs no energy.', used: 'You pop a barley sugar in your mouth. Instant second wind.' }
+  };
   N.TOOL_FOUND = {
     spray_bottle: 'Found in the chest by the nursery shed.',
     baking_soda: 'Found in a chest in the nursery.',

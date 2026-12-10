@@ -90,7 +90,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; o
 .b-card { background: var(--panel); border: 3px solid var(--edge); border-radius: 6px; padding: 5px 8px; width: min(60%, 260px); box-shadow: 0 3px 0 rgba(0,0,0,.3); }
 #b-player { align-self: flex-end; }
 .b-name { font-weight: 900; font-size: 14px; }
-.b-sub { font-size: 11px; opacity: .75; }
+.b-sub { font-size: 11px; opacity: .8; white-space: pre-line; }
 .b-bar { height: 10px; background: #7a6a48; border: 2px solid var(--edge); border-radius: 3px; overflow: hidden; margin: 3px 0; }
 .b-bar i { display: block; height: 100%; width: 100%; background: #e24a3a; transition: width .35s; }
 .b-bar.green i { background: #4fb04a; }

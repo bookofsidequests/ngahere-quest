@@ -60,7 +60,9 @@ window.NQ = window.NQ || {};
     fence: { label: 'Fence It' },
     scare: { label: 'Scare off' },
     slug_bait: { label: 'Slug bait' },
-    cuppa: { label: 'Cuppa break' }
+    cuppa: { label: 'Cuppa break' },
+    barrage: { label: 'Trap Barrage' },
+    boot: { label: 'Boot a rat back' }
   };
   N.TOOL_FOUND = {
     spray_bottle: 'Found in the chest by the nursery shed.',
@@ -244,8 +246,9 @@ window.NQ = window.NQ || {};
         hand: SP('Wiping it just puffs spores onto the next pot. It spreads!') } },
 
     // ---- the boss ----
-    rat_king: { kind: 'boss', name: 'Rat King', sprite: 'bosses/rat_king', hp: 30, menu: ['trap', 'fence', 'spray_bottle', 'cuppa'], labels: { spray_bottle: 'Biosecurity Spray Down', trap: 'Set Trap' },
-      intro: 'The Rat King squares up, bandaged tail stub twitching!', tip: 'Set three traps, then watch the barrage.' }
+    rat_king: { kind: 'boss', name: 'Rat King', sprite: 'bosses/rat_king', hp: 30,
+      menu: ['trap', 'barrage', 'fence', 'spray_bottle', 'boot', 'cuppa'], labels: { spray_bottle: 'Biosecurity Spray Down' },
+      intro: 'The Rat King squares up, bandaged tail stub twitching!', tip: 'Read his next move, then answer it.' }
   };
   // Seed ids for weeds that grow in pots in the nursery
   N.NURSERY_WEEDS = ['liverwort', 'moss', 'oxalis'];

@@ -19,7 +19,9 @@
     var e = $('b-enemy'), S = N.S;
     e.querySelector('.b-name').textContent = b.def.name;
     e.querySelector('.b-bar i').style.width = Math.max(0, b.hp / b.max * 100) + '%';
-    e.querySelector('.b-sub').textContent = b.def.kind === 'boss' ? 'Final fight. Traps set: ' + b.traps + '/3' : (b.def.kind === 'weed' ? 'Weed' : 'Pest');
+    e.querySelector('.b-sub').textContent = b.def.kind === 'boss'
+      ? 'Swarm ' + b.rats + '   Traps ' + b.traps + '/3' + (b.fenced ? '   Fence up' : '') + '\nNext: ' + INTENT_SHORT[b.intent]
+      : (b.def.kind === 'weed' ? 'Weed' : 'Pest');
     var p = $('b-player'); p.hidden = false;
     p.querySelector('.b-name').textContent = S.name;
     if (b.def.kind === 'boss') {
@@ -44,14 +46,21 @@
   function chooseAction() {
     return new Promise(function (resolve) {
       var S = N.S, menu = $('b-menu'); menu.textContent = '';
-      $('b-msg').textContent = b.def.kind === 'boss' ? 'What will you do?' : (S.energy <= 0.01 ? 'You are exhausted. Your actions may fumble. What will you do?' : 'What will you use?');
+      $('b-msg').textContent = b.def.kind === 'boss' ? INTENT_TXT[b.intent] + '\nWhat will you do?' : (S.energy <= 0.01 ? 'You are exhausted. Your actions may fumble. What will you do?' : 'What will you use?');
       b.def.menu.forEach(function (id) {
         var a = N.ACTIONS[id], owned = a.tool ? S.tools[id] : true;
         var label = (b.def.labels && b.def.labels[id]) || a.label;
         var btn = N.h('button', 'row'); var ico = N.h('div', 'ico');
         if (a.icon) ico.appendChild(N.ui.imgEl(a.icon, 1));
         btn.appendChild(ico);
-        var t = N.h('div', 'txt', label);
+        var t = N.h('div', 'txt', label), off = false;
+        if (b.def.kind === 'boss') {
+          var hint = { trap: 'Set one (' + b.traps + '/3 down)', barrage: b.traps >= 2 ? 'Fire ' + b.traps + ' traps at him' : 'Needs 2 traps set', fence: b.fenced ? 'Already up' : 'Blocks his next attack',
+            spray_bottle: 'Scatters 3 rats, chips him', boot: b.rats > 0 ? 'Kick a rat back at him' : 'No rats close', cuppa: b.cuppas + ' left, heals 8' }[id];
+          if (hint) t.appendChild(N.h('small', null, hint));
+          off = (id === 'barrage' && b.traps < 2) || (id === 'boot' && b.rats < 1) || (id === 'fence' && b.fenced) || (id === 'cuppa' && b.cuppas < 1);
+          if (off) btn.style.opacity = '.55';
+        }
         if (!owned) { t.appendChild(N.h('small', null, 'Not found yet')); btn.style.opacity = '.55'; }
         else if (b.def.kind !== 'boss') t.appendChild(N.h('small', null, 'Energy ' + (Math.round(costOf(id) * 100) / 100)));
         btn.appendChild(t);
@@ -113,46 +122,82 @@
     N.audio.play('good'); setBars(); N.ui.hud();
     await msg(N.pick(SNACKS) + ' (+2 energy)');
   }
-  var WIND = ['The Rat King puffs out his chest and squeaks an order...', 'The Rat King waves his bandaged tail stub. The rat swarm gathers...', 'The Rat King pulls a wedge of cheese from his cape and winds up...'];
-  var ATK = ['A rat swarm charges! You take a nasty nibble.', 'CHEESE CANNON! It bounces off your hat and your pride.', 'The Rat King dive-bombs you in his cape. Ow.'];
-  var BLOCK = ['The fence holds! The swarm bounces off it.', 'Your fence panel catches the cheese cannon. Smug moment.'];
+  // ---------- the Rat King: he telegraphs, you answer ----------
+  var INTENT_TXT = { summon: 'The Rat King is squeaking for reinforcements...', charge: 'The swarm is gathering to charge you!', cannon: 'The Rat King is loading the cheese cannon!' };
+  var INTENT_SHORT = { summon: 'Summon rats', charge: 'Swarm charge', cannon: 'Cheese cannon (4)' };
+  function intentFor(turn) { var seq = b.hp <= 15 ? ['summon', 'charge', 'charge', 'cannon'] : ['summon', 'charge', 'cannon', 'charge']; return seq[turn % seq.length]; }
 
+  // returns true if the action used up your turn
   async function resolveBoss(a) {
-    var S = N.S;
     if (a === 'trap') {
-      b.traps++;
-      if (b.traps >= 3) {
-        b.traps = 0; b.hp = Math.max(0, b.hp - 10); hit(500); floatText('-10', 'enemy', '#ffd23a'); setBars();
-        await msg('TRAP BARRAGE! Three traps snap shut at once and the Rat King goes flying!');
-      } else { setBars(); await msg('You set trap number ' + b.traps + ' of 3. ' + (b.traps === 2 ? 'One more for a barrage!' : 'Keep going.')); }
+      if (b.traps >= 3) { await msg('Three traps are already down. Time to use them!'); return false; }
+      b.traps++; N.audio.play('good'); setBars();
+      await msg('You set trap number ' + b.traps + ' of 3. ' + (b.traps >= 2 ? 'A barrage is ready, but rats will spring them on a charge.' : 'One more and you can fire a barrage.'));
+    } else if (a === 'barrage') {
+      if (b.traps < 2) { await msg('A barrage needs at least two traps set.'); return false; }
+      var n = b.traps, dmg = n >= 3 ? 13 : 10;
+      b.anim = { type: 'barrage', t: 0, dur: 0.8, n: n }; await N.sleep(820);
+      b.traps = 0; b.hp = Math.max(0, b.hp - dmg); hit(500); floatText('-' + dmg, 'enemy', '#ffd23a'); setBars();
+      await msg('TRAP BARRAGE! ' + (n >= 3 ? 'All three traps' : 'Both traps') + ' fly across the clearing and the Rat King goes flying!');
     } else if (a === 'fence') {
-      b.fenced = true; await msg('You haul up a fence panel. It will block his next attack.');
+      if (b.fenced) { await msg('The fence panel is already up.'); return false; }
+      b.fenced = true; setBars(); await msg('You drag a fence panel across the front. It will stop his next attack.');
     } else if (a === 'spray_bottle') {
-      b.hp = Math.max(0, b.hp - 2); hit(); floatText('-2', 'enemy'); setBars();
-      await msg('Biosecurity Spray Down! The rat swarm scatters and the Rat King loses some swagger.');
+      var gone = Math.min(3, b.rats); b.rats -= gone; b.hp = Math.max(0, b.hp - 1); hit(); floatText('-1', 'enemy'); setBars();
+      await msg('Biosecurity Spray Down! ' + (gone ? gone + ' rat' + (gone > 1 ? 's' : '') + ' scatter into the ferns and the Rat King loses a little swagger.' : 'There are no rats to scatter, but the Rat King gets a faceful.'));
+    } else if (a === 'boot') {
+      if (b.rats < 1) { await msg('There are no rats close enough to boot.'); return false; }
+      if (Math.random() < 0.35) { N.audio.play('bad'); await msg('You swing, miss, and the rat scampers off to rejoin the swarm. Wow.'); }
+      else { b.rats--; b.hp = Math.max(0, b.hp - 2); hit(); floatText('-2', 'enemy'); setBars(); await msg('You boot a rat straight back at the Rat King. Bonk! He looks betrayed.'); }
     } else if (a === 'cuppa') {
-      if (b.cuppas > 0) { b.cuppas--; b.php = Math.min(b.pmax, b.php + 8); setBars(); N.audio.play('good'); await msg('You take a quick cuppa. Tea fixes most things. (+8 health)'); }
-      else await msg('The thermos is empty. Tragic.');
+      if (b.cuppas < 1) { await msg('The thermos is empty. Tragic.'); return false; }
+      b.cuppas--; b.php = Math.min(b.pmax, b.php + 8); setBars(); N.audio.play('good'); await msg('You take a quick cuppa. Tea fixes most things. (+8 health)');
     }
+    return true;
   }
-  async function bossTurn() {
+  async function kingAct() {
     if (b.hp <= 0) return;
-    if (!b.windup) { b.windup = true; await msg(WIND[b.turn++ % WIND.length]); return; }
-    b.windup = false;
-    if (b.fenced) { b.fenced = false; await msg(BLOCK[b.turn % BLOCK.length]); return; }
-    b.php = Math.max(0, b.php - 3); b.fx.playerHit = 400; N.audio.play('bad'); setBars();
-    await msg(ATK[b.turn++ % ATK.length]);
-    if (b.php <= 0) {
-      await msg('You wobble. Time to regroup. You sip tea in the shed, then march back out.');
-      b.php = b.pmax; b.traps = 0; b.fenced = false; b.windup = false; b.cuppas = Math.max(b.cuppas, 1); setBars();
+    var it = b.intent;
+    if (it === 'summon') {
+      var n = Math.min(6 - b.rats, b.hp <= 15 ? 4 : 3);
+      b.fx.wobble = 400; N.audio.play('bad');
+      if (n <= 0) await msg('The clearing is already packed with rats. He squeaks at them anyway.');
+      else { b.rats += n; setBars(); await N.sleep(350); await msg('The Rat King squeaks and ' + n + ' more rats pour out of the ferns!'); }
+    } else if (it === 'charge') {
+      if (b.rats === 0) await msg('The Rat King squeaks the charge order at an empty clearing. Awkward.');
+      else if (b.fenced) {
+        b.anim = { type: 'charge', t: 0, dur: 1.1, n: b.rats, caught: 0, blocked: true }; await N.sleep(1150);
+        b.fenced = false; setBars(); N.audio.play('good'); await msg('The swarm slams into your fence and bounces off! The fence is spent.');
+      } else {
+        var caught = Math.min(b.traps, b.rats);
+        b.anim = { type: 'charge', t: 0, dur: 1.1, n: b.rats, caught: caught, blocked: false }; await N.sleep(1150);
+        b.rats -= caught; b.traps -= caught; var dmg = b.rats; b.php = Math.max(0, b.php - dmg);
+        if (dmg) { b.fx.playerHit = 450; N.audio.play('bad'); floatText('-' + dmg, 'player', '#ff6a5a'); } else N.audio.play('good');
+        setBars();
+        var lines = [];
+        if (caught) lines.push('Your traps snap shut on ' + caught + ' rat' + (caught > 1 ? 's' : '') + '!');
+        lines.push(dmg ? dmg + ' rat' + (dmg > 1 ? 's get' : ' gets') + ' through and nibble you. (-' + dmg + ')' : 'Nothing gets through!');
+        await msg(lines.join(' '));
+      }
+    } else if (it === 'cannon') {
+      var blocked = b.fenced;
+      b.anim = { type: 'cannon', t: 0, dur: 0.7, blocked: blocked }; await N.sleep(750);
+      if (blocked) { b.fenced = false; setBars(); N.audio.play('good'); await msg('The cheese bounces off your fence panel. Smug moment. The fence is spent.'); }
+      else { b.php = Math.max(0, b.php - 4); b.fx.playerHit = 450; N.audio.play('bad'); floatText('-4', 'player', '#ff6a5a'); setBars(); await msg('CHEESE CANNON! It bounces off your hat and your pride. (-4)'); }
     }
+    b.turn++; b.intent = intentFor(b.turn);
+    if (b.php <= 0) {
+      await msg('You wobble. Time to regroup. You sip tea in the shed, then march back out. The swarm scatters.');
+      b.php = b.pmax; b.traps = 0; b.fenced = false; b.rats = 0; b.cuppas = Math.max(b.cuppas, 1);
+    }
+    setBars();
   }
 
   // Run a whole battle. ctx = { bg: tile sprite key }. Resolves { result: 'win'|'flee', spread: n }
   N.startBattle = async function (id, ctx) {
     var S = N.S, d = N.ENEMIES[id];
     b = { id: id, def: d, hp: d.hp, max: d.hp, uses: {}, spread: 0, wrong: 0, bg: (ctx && ctx.bg) || 'tiles/forest_floor',
-      traps: 0, fenced: false, windup: false, turn: 0, php: 20, pmax: 20, cuppas: 2, t: 0,
+      traps: 0, rats: 0, fenced: false, turn: 0, intent: 'summon', anim: null, php: 20, pmax: 20, cuppas: 2, t: 0,
       fx: { shake: 0, flash: 0, wobble: 0, playerHit: 0, dead: 0 }, floats: [] };
     S.seen[id] = true;
     $('battle').hidden = false; $('hud').hidden = true; setBars();
@@ -163,7 +208,8 @@
       var a = await chooseAction();
       if (a === 'flee') { N.spend(0.5); await msg('You back away from the ' + d.name.toLowerCase() + '.'); out.result = 'flee'; break; }
       if (a === 'snack') { await eatSnack(); continue; }
-      if (d.kind === 'boss') await resolveBoss(a); else await resolveSimple(a);
+      var spent = true;
+      if (d.kind === 'boss') spent = await resolveBoss(a); else await resolveSimple(a);
       if (b.hp <= 0) {
         b.fx.dead = 1; N.audio.play('win');
         if (d.kind === 'boss') {
@@ -174,7 +220,7 @@
         if (!S.learned[id] && d.kind !== 'boss') { S.learned[id] = true; await msg('Field guide updated. Right tool: ' + d.tip); }
         out.spread = b.spread; break;
       }
-      if (d.kind === 'boss') await bossTurn();
+      if (d.kind === 'boss' && spent) await kingAct();
     }
     $('battle').hidden = true; $('hud').hidden = false; $('b-menu').textContent = '';
     N.ui.blocking--; b = null; tapResolve = null;
@@ -225,11 +271,46 @@
     // player (back view)
     var pox = 0; if (f.playerHit > 0) { f.playerHit -= dt * 1000; pox = Math.round(Math.sin(b.t * 80) * 4); }
     g.drawImage(pl, px - pl.width * ps / 2 + pox, py - pl.height * ps + 2 * ps, pl.width * ps, pl.height * ps);
-    // trap markers for the boss
+    // boss field: visible swarm, traps, fence, projectiles
     if (b.def.kind === 'boss') {
-      var tr = N.IMG['gen/trap_set'];
-      for (var i = 0; i < b.traps; i++) g.drawImage(tr, ex - 90 + i * 40, ey + 14, tr.width, tr.height);
-      if (b.windup) { g.fillStyle = '#ffd23a'; g.font = 'bold 22px monospace'; g.textAlign = 'center'; g.fillText('!', ex, ey - im.height * es - 4 + Math.sin(time / 90) * 3); }
+      var rat = N.IMG['pests/rat'], tr = N.IMG['gen/trap_set'], fnc = N.IMG['objects/fence'], an = b.anim, pr = 0;
+      if (an) { an.t += dt; pr = Math.min(1, an.t / an.dur); if (an.t >= an.dur + 0.1) { b.anim = null; an = null; } }
+      var my = Math.round((ey + py) / 2);
+      function ratBase(i) { return { x: Math.max(rat.width / 2 + 4, ex - 36 - (i % 3) * 34 + (i >= 3 ? 17 : 0)), y: my + (i >= 3 ? 24 : 0) + (i % 3 === 1 ? 7 : 0) }; }
+      var fenceX = px + 84;
+      // swarm (during a charge they run at you)
+      var showN = (an && an.type === 'charge') ? an.n : b.rats;
+      for (var ri = 0; ri < showN; ri++) {
+        var rb = ratBase(ri), rxp = rb.x, ryp = rb.y;
+        if (an && an.type === 'charge') {
+          if (!an.blocked && ri < an.caught && pr > 0.55) continue; // caught by a trap
+          var tx = an.blocked ? fenceX + 8 : px + 40, ty = py - 6 + (ri % 3) * 5, q = an.blocked ? (pr < 0.65 ? pr / 0.65 : 1 - (pr - 0.65) * 0.9) : Math.min(1, pr * 1.15);
+          rxp = rb.x + (tx - rb.x) * q; ryp = rb.y + (ty - rb.y) * q;
+        }
+        var hop = Math.round(Math.abs(Math.sin(time / 140 + ri * 1.7)) * 3);
+        g.drawImage(rat, Math.round(rxp - rat.width / 2), Math.round(ryp - rat.height + 2 - hop));
+      }
+      // traps waiting in front of you (fly off to the king in a barrage)
+      for (var ti = 0; ti < (an && an.type === 'barrage' ? an.n : b.traps); ti++) {
+        var tx0 = px + 40 + ti * 38, ty0 = py + 2 - tr.height, tx1 = ex - 10 + ti * 8, ty1 = ey - 30;
+        var tq = (an && an.type === 'barrage') ? pr : 0, tyy = ty0 + (ty1 - ty0) * tq - Math.sin(tq * Math.PI) * 50;
+        g.drawImage(tr, Math.round(tx0 + (tx1 - tx0) * tq), Math.round(tyy));
+      }
+      // fence panels
+      if (b.fenced || (an && an.type === 'charge' && an.blocked) || (an && an.type === 'cannon' && an.blocked)) {
+        g.drawImage(fnc, Math.round(fenceX - fnc.width / 2), Math.round(py - fnc.height + 6));
+        g.drawImage(fnc, Math.round(fenceX - fnc.width / 2), Math.round(py - 26 - fnc.height + 6));
+      }
+      // cheese cannon
+      if (an && an.type === 'cannon') {
+        var cx0 = ex - 30, cy0 = ey - im.height * es * 0.55, cx1 = an.blocked ? fenceX : px, cy1 = py - 70, cq = an.blocked ? Math.min(1, pr * 1.1) : pr;
+        var cx = cx0 + (cx1 - cx0) * cq, cy = cy0 + (cy1 - cy0) * cq - Math.sin(cq * Math.PI) * 30;
+        g.fillStyle = '#2a1c24'; g.beginPath(); g.moveTo(cx - 13, cy + 9); g.lineTo(cx + 13, cy + 9); g.lineTo(cx + 9, cy - 8); g.closePath(); g.fill();
+        g.fillStyle = '#ffd23a'; g.beginPath(); g.moveTo(cx - 10, cy + 7); g.lineTo(cx + 10, cy + 7); g.lineTo(cx + 7, cy - 5); g.closePath(); g.fill();
+        g.fillStyle = '#c28a10'; g.fillRect(Math.round(cx - 3), Math.round(cy), 3, 3); g.fillRect(Math.round(cx + 3), Math.round(cy + 3), 3, 3);
+      }
+      // intent marker above the king
+      if (!an && b.hp > 0) { var bub = N.IMG['ui/bubble_alert']; if (b.intent !== 'summon') g.drawImage(bub, Math.round(ex + im.width * es * 0.3), Math.round(ey - im.height * es - 20 + Math.sin(time / 120) * 3)); }
     }
     // floating text
     g.textAlign = 'center'; g.font = 'bold 22px monospace';

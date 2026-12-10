@@ -15,7 +15,7 @@ A printable QR card is in [`share.html`](share.html).
 - Energy drains as you walk, fight, plant, water and shake trees. At zero you slow down and fumble actions. Knock off work refills it. You can eat a snack in a battle or from the Pouch (+2 energy, you restock to 3 each morning, and apples turn up on the ngahere floor), and lunch at the shed (once a day) or a lost lunchbox in the ngahere gives a small boost.
 - Critters are shy: only some are out each day, each sits somewhere different, you only see one when you are nearly on top of it, and it slips away if you do not tap it quickly. Many pests ambush you from ferns, tussock and carex that rustle as you approach.
 - Rats are the constant enemy. They raid unprotected seeds overnight, so set traps before you knock off.
-- Get all 12 seedlings up and the Rat King comes out of his den for the final fight.
+- Get all 12 seedlings up and the Rat King comes out of his den for the final fight. He telegraphs each move (summon rats, swarm charge, cheese cannon). Traps catch charging rats, a fence blocks one attack, the spray bottle scatters the swarm, you can boot a rat back at him, and two or more traps fire a barrage.
 - Sound is off by default (toggle on the title screen or HUD). The game autosaves to this device's browser storage (when you knock off work, change area or finish an action). Use Continue on the title screen to resume. Clearing site data or switching browser starts fresh.
 
 ## Run it locally

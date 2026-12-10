@@ -226,8 +226,8 @@
     var mw = m.w * T, mh = m.h * T, p = G.player, tx = p.x - LW / 2, ty = p.y - 24 - LH / 2;
     tx = mw <= LW ? (mw - LW) / 2 : Math.max(0, Math.min(mw - LW, tx));
     // let the camera scroll a little past the bottom edge so the button bar never covers map edge tiles
-    var padB = Math.ceil(72 * (window.devicePixelRatio || 1) / Z);
-    ty = mh + padB <= LH ? (mh - LH) / 2 : Math.max(0, Math.min(mh + padB - LH, ty));
+    var padB = Math.ceil(72 * (window.devicePixelRatio || 1) / Z), padT = Math.ceil(112 * (window.devicePixelRatio || 1) / Z); // clear the button bar and the top HUD
+    ty = mh + padB + padT <= LH ? (mh - LH) / 2 : Math.max(-padT, Math.min(mh + padB - LH, ty));
     G.cam.x = Math.round(tx); G.cam.y = Math.round(ty);
     var cx = G.cam.x, cy = G.cam.y;
     // tiles
@@ -291,7 +291,7 @@
         g.globalAlpha = 0.5 + 0.5 * Math.sin(t * 5 + e.tx); g.drawImage(N.IMG['gen/lantern'], Math.round(e.x + 14 - cx), Math.round(e.y - 44 - cy)); g.globalAlpha = 1;
       }
       if (e.type === 'den') drawImg2('ui/bubble_alert', e.x - 17, e.y - 80 + bob);
-      if (e.type === 'fence' && e.broken) drawImg2('ui/bubble_alert', e.x - 17, e.y - 78 + bob);
+      if (e.type === 'fence' && e.broken) drawImg2('ui/bubble_alert', e.x - 17, (e.ty <= 2 ? e.y + 6 : e.y - 78) + bob);
       if (e.type === 'pot' && S.pots[e.slot].prob) { var im2 = N.IMG[sprKey(e)]; drawImg2('ui/bubble_alert', e.x - 17, e.y - im2.height - 30 + bob); }
     });
     // a faint twinkle where a critter is hiding, once you are within a few tiles
@@ -330,6 +330,11 @@
   }
   N.objectiveText = function () {
     if (!S) return '';
+    var holes = S.stage >= 8 && G.maps.nursery ? G.maps.nursery.ents.filter(function (f) { return f.type === 'fence' && f.broken; }).length : 0;
+    var base = objectiveBase();
+    return holes ? 'Fence broken (' + holes + ' hole' + (holes > 1 ? 's' : '') + '): tap the red ! panels to mend. ' + base : base;
+  };
+  function objectiveBase() {
     var st = S.stage;
     if (S.won) return 'Ngahere restored! Keep exploring if you like.';
     if (S.denOpen) return 'All 12 seedlings are up! Find the Rat King\'s den at the top of the ngahere.';
@@ -374,7 +379,7 @@
     return best;
   }
   function onTap(w) {
-    G.marker = { x: w.x, y: w.y, t: G.t };
+    G.marker = { x: w.x, y: w.y, t: G.t }; G.lastTap = w;
     N.audio.play('tap');
     var e = hitEnt(w);
     if (e) { approach(e); return; }
@@ -955,7 +960,7 @@
       ui.hud();
     });
   }
-  G.placeCritters = placeCritters; G.approach = approach; G.walkToCell = walkToCell; // used by the automated playthrough tests
+  G.placeCritters = placeCritters; G.hitEnt = hitEnt; G.approach = approach; G.walkToCell = walkToCell; // used by the automated playthrough tests
   var last = 0;
   function frame(ts) {
     requestAnimationFrame(frame);

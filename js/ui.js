@@ -180,6 +180,25 @@
   ui.pouch = function () {
     return ui.modal('Pouch', function (body) {
       var S = N.S;
+      body.appendChild(h('p', 'note', 'Snacks and boosters:'));
+      var inv = h('div', 'list');
+      var f = h('div', 'row'); f.style.cursor = 'default'; var fi = h('div', 'ico'); fi.appendChild(imgEl('gen/fert', 2)); f.appendChild(fi);
+      var ft = h('div', 'txt', 'Fertiliser x' + S.fert); ft.appendChild(h('small', null, 'Tap a watered pot. It grows even if you forget to water tomorrow.')); f.appendChild(ft); inv.appendChild(f);
+      var g = h('div', 'row'); g.style.cursor = 'default'; var gi = h('div', 'ico'); gi.appendChild(imgEl('gen/speed', 2)); g.appendChild(gi);
+      var gt = h('div', 'txt', 'Speed grow x' + S.speed); gt.appendChild(h('small', null, 'Tap a planted pot. Takes a whole night off its germination.')); g.appendChild(gt); inv.appendChild(g);
+      var sn = h('div', 'row'); sn.style.cursor = 'default'; var sni = h('div', 'ico'); sni.appendChild(imgEl('gen/snack', 2)); sn.appendChild(sni);
+      var snt = h('div', 'txt', 'Snacks x' + S.snacks); var sns = h('small', null, 'Eat one for +2 energy, in a battle or out walking. You restock to 3 each morning.'); snt.appendChild(sns); sn.appendChild(snt);
+      var eat = h('button', 'btn small', 'Eat one'); eat.disabled = S.snacks < 1;
+      eat.onclick = function () {
+        if (S.snacks < 1) return;
+        if (S.energy >= S.maxEnergy - 0.05) { ui.toast('You are not hungry. Save it for later.'); return; }
+        S.snacks--; S.energy = Math.min(S.maxEnergy, S.energy + 2); if (S.energy > 0.06) S.faint = false;
+        N.audio.play('good'); snt.firstChild.textContent = 'Snacks x' + S.snacks; eat.disabled = S.snacks < 1;
+        ui.toast('Nom. +2 energy'); ui.hud(); N.save();
+      };
+      sn.appendChild(eat); inv.appendChild(sn);
+      body.appendChild(inv);
+      body.appendChild(h('p', 'note', ' '));
       body.appendChild(h('p', 'note', 'Tools you have found. Chests hide the rest.'));
       var grid = h('div', 'grid');
       Object.keys(N.ACTIONS).filter(function (k) { return N.ACTIONS[k].tool; }).forEach(function (k) {
@@ -191,14 +210,6 @@
       });
       body.appendChild(grid);
       body.appendChild(h('p', 'note', ' '));
-      var inv = h('div', 'list');
-      var f = h('div', 'row'); f.style.cursor = 'default'; var fi = h('div', 'ico'); fi.appendChild(imgEl('gen/fert', 2)); f.appendChild(fi);
-      var ft = h('div', 'txt', 'Fertiliser x' + S.fert); ft.appendChild(h('small', null, 'Tap a watered pot. It grows even if you forget to water tomorrow.')); f.appendChild(ft); inv.appendChild(f);
-      var g = h('div', 'row'); g.style.cursor = 'default'; var gi = h('div', 'ico'); gi.appendChild(imgEl('gen/speed', 2)); g.appendChild(gi);
-      var gt = h('div', 'txt', 'Speed grow x' + S.speed); gt.appendChild(h('small', null, 'Tap a planted pot. Takes a whole night off its germination.')); g.appendChild(gt); inv.appendChild(g);
-      var sn = h('div', 'row'); sn.style.cursor = 'default'; sn.appendChild(h('div', 'ico'));
-      var snt = h('div', 'txt', 'Snacks x' + S.snacks); snt.appendChild(h('small', null, 'Eat one in a battle for +2 energy. You restock every morning.')); sn.appendChild(snt); inv.appendChild(sn);
-      body.appendChild(inv);
       body.appendChild(h('p', 'note', ' '));
       body.appendChild(h('p', 'note', S.seeds.length ? 'Seeds in your pouch (plant them in an empty pot at the nursery):' : 'No loose seeds right now.'));
       var sg = h('div', 'grid');

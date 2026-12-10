@@ -143,7 +143,7 @@
       case 'tree': return 'objects/tree_' + e.seed + '_' + treeFrame(e);
       case 'trap': return S.traps[e.slot] ? 'gen/trap_set' : 'gen/trap_spot';
       case 'pot': return potKey(S.pots[e.slot]);
-      case 'pickup': return e.kind === 'seed' ? 'objects/seed_pickup' : (e.kind === 'fert' ? 'gen/fert' : (e.kind === 'lunch' ? 'gen/lunch' : 'gen/speed'));
+      case 'pickup': return e.kind === 'seed' ? 'objects/seed_pickup' : (e.kind === 'fert' ? 'gen/fert' : (e.kind === 'lunch' ? 'gen/lunch' : (e.kind === 'snack' ? 'gen/snack' : 'gen/speed')));
       default: return e.img;
     }
   }
@@ -521,6 +521,7 @@
         await ui.say(['Your first seed: ' + N.seed.mahoe.maori + ' (' + N.seed.mahoe.common + ').', 'Back to the nursery with it. Find an empty pot, plant it and water it.']);
       } else { await ui.say(['You found a ' + N.seed[e.seed].maori + ' seed!', N.TIER[N.seed[e.seed].tier].label + ' seed. Take it to the nursery and plant it.'], { pic: N.seed[e.seed].sprite }); }
     } else if (e.kind === 'fert') { S.fert++; N.audio.play('good'); ui.toast('Fertiliser +1'); await hintOnce('fert', ['Fertiliser! Tap a watered pot in the nursery to use it. That pot will grow even if you forget to water tomorrow.']); }
+    else if (e.kind === 'snack') { S.snacks = Math.min(9, S.snacks + 1); N.audio.play('good'); ui.toast('Found a snack! (' + S.snacks + ' in your pouch)'); await hintOnce('snack', ['A snack! Open your Pouch and tap Eat one to get +2 energy any time, or eat one mid-battle.']); }
     else if (e.kind === 'lunch') { S.energy = Math.min(S.maxEnergy, S.energy + 3); N.audio.play('good'); ui.toast('A lost lunchbox! +3 energy'); }
     else { S.speed++; N.audio.play('good'); ui.toast('Speed grow +1'); await hintOnce('speed', ['Speed grow! Tap a planted pot in the nursery to take a whole night off its germination.']); }
   }
@@ -860,6 +861,12 @@
       ng.add(N.E('pickup', null, c[0], c[1], { kind: Math.random() < 0.5 ? 'fert' : 'speed', id: 'pk' + Math.random() }));
     }
     if (!first && Math.random() < 0.45) { var lc = ng.spawnCells[Math.floor(Math.random() * ng.spawnCells.length)]; if (ng.walk(lc[0], lc[1])) ng.add(N.E('pickup', null, lc[0], lc[1], { kind: 'lunch', id: 'pk' + Math.random() })); }
+    var snackHave = ng.ents.filter(function (e) { return e.type === 'pickup' && e.kind === 'snack' && !e.dead; }).length;
+    for (var sn = 0; sn < (first ? 1 : 2) && snackHave < 4; sn++) {
+      if (!first && Math.random() > 0.65) continue;
+      var sc = ng.spawnCells[Math.floor(Math.random() * ng.spawnCells.length)];
+      if (ng.walk(sc[0], sc[1])) { ng.add(N.E('pickup', null, sc[0], sc[1], { kind: 'snack', id: 'pk' + Math.random() })); snackHave++; }
+    }
     // rabbit in the nursery from day 3
     if (S && S.day >= 3 && !buff('kahu') && Math.random() < 0.5 && !nu.ents.some(function (e) { return e.type === 'wander' && !e.dead; })) {
       spawnWander(nu, 'rabbit', 1, 30, [[5, 6], [14, 9], [9, 6], [11, 11], [4, 11]]);

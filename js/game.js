@@ -494,7 +494,7 @@
     if (G.busy) return; G.busy = true; G.player.path = []; G.pending = null;
     var f = $('fade'); f.classList.add('quick'); f.firstChild.textContent = ''; f.classList.add('on');
     await N.sleep(260);
-    G.map = G.maps[ex.to]; S.map = ex.to; var p = G.player;
+    G.map = G.maps[ex.to]; S.map = ex.to; var p = G.player; N.audio.scene(ex.to);
     p.x = ex.spawn[0] * T + 16; p.y = ex.spawn[1] * T + 28; p.dir = ex.dir; G.noEnc = 3;
     G.follower.x = p.x; G.follower.y = p.y;
     ui.hud();
@@ -748,7 +748,7 @@
     if (f) lost.push(f + ' fertiliser'); if (sp) lost.push(sp + ' speed grow');
     var nb = Object.keys(S.buffs).length; S.buffs = {};
     await ui.fade('Everything goes dark...', function () {
-      G.map = G.maps.nursery; S.map = 'nursery';
+      G.map = G.maps.nursery; S.map = 'nursery'; N.audio.scene('nursery');
       G.player.x = 16 * T + 16; G.player.y = 8 * T + 28; G.player.dir = 'down';
       G.follower.x = G.player.x; G.follower.y = G.player.y; S.energy = 6; refreshOcc(); ui.hud();
     });
@@ -1033,7 +1033,7 @@
     }
     initWorld();
     if (saved) applySave(saved);
-    $('title').hidden = true; $('hud').hidden = false; G.mode = 'play'; resize(); ui.hud();
+    $('title').hidden = true; $('hud').hidden = false; G.mode = 'play'; resize(); ui.hud(); N.audio.scene(S.map);
     if (saved) { await ui.say('Welcome back, ' + S.name + '! Day ' + S.day + ' awaits.'); }
     else { await ui.say(['Kia ora, ' + S.name + '! ' + N.TUTORIAL_TEXT.opening[0], N.TUTORIAL_TEXT.opening[1]]); N.save(); }
   };

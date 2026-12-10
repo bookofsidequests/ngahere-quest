@@ -224,7 +224,7 @@
 
   // ---- ending / certificate ----
   ui.ending = function () {
-    var S = N.S, sc = $('ending'); sc.textContent = ''; sc.hidden = false;
+    var S = N.S, sc = $('ending'); sc.textContent = ''; sc.hidden = false; N.audio.scene('ending');
     var c = h('div', 'cert');
     c.appendChild(h('h1', null, 'Ngahere restored!'));
     c.appendChild(h('p', null, 'This certifies that'));
@@ -239,7 +239,7 @@
     var bt = h('div', 'btns');
     var save = h('button', 'btn accent', 'Save certificate'); save.onclick = function () { N.saveCertificate(); }; bt.appendChild(save);
     var again = h('button', 'btn', 'Play again'); again.onclick = function () { N.clearSave(); location.reload(); }; bt.appendChild(again);
-    var back = h('button', 'btn', 'Keep exploring'); back.onclick = function () { sc.hidden = true; }; bt.appendChild(back);
+    var back = h('button', 'btn', 'Keep exploring'); back.onclick = function () { sc.hidden = true; N.audio.scene(S.map); }; bt.appendChild(back);
     c.appendChild(bt); sc.appendChild(c);
   };
 

@@ -45,6 +45,7 @@ GitHub Pages, deployed from the root of `main`. Push to `main` and it is live.
 | `js/util.js` | RNG, asset loader, tiny generated sprites, sound |
 | `js/maps.js` | Nursery and ngahere layouts |
 | `js/ui.js` | Dialogs, menus, field guide, pouch, ending certificate |
+| `js/music.js` | Synthesised music (nursery, ngahere, battle, Rat King, ending) and ambient birds, stream and wind |
 | `js/battle.js` | The one reusable battle screen (weeds, pests, Rat King) |
 | `js/game.js` | State, tap-to-move, interactions, day cycle |
 | `assets/` | The pixel sprite pack (see `assets/README.md`) |
@@ -69,3 +70,7 @@ Everything balance-related is in `js/data.js` (germination nights, buff days, en
 ## Testing shortcuts
 
 Add `?debug` to the link (for example `.../ngahere-quest/?debug`) and a yellow Debug button appears in game. It can jump straight to the Rat King, hand out every tool and seed, germinate everything, refill energy, or spot every critter. Debug games never write to the save.
+
+## Sound
+
+All sound is generated in code with the Web Audio API (no audio files). It is off until the player taps Sound. Music volume is `bus.gain` and ambience is `ambBus.gain` near the top of `setup()` in `js/music.js`; the tunes are the `TRACKS` tables in the same file.

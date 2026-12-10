@@ -199,7 +199,7 @@
     b = { id: id, def: d, hp: d.hp, max: d.hp, uses: {}, spread: 0, wrong: 0, bg: (ctx && ctx.bg) || 'tiles/forest_floor',
       traps: 0, rats: 0, fenced: false, turn: 0, intent: 'summon', anim: null, php: 20, pmax: 20, cuppas: 2, t: 0,
       fx: { shake: 0, flash: 0, wobble: 0, playerHit: 0, dead: 0 }, floats: [] };
-    S.seen[id] = true;
+    S.seen[id] = true; N.audio.scene(d.kind === 'boss' ? 'boss' : 'battle');
     $('battle').hidden = false; $('hud').hidden = true; setBars();
     N.ui.blocking++;
     var out = { result: 'win', spread: 0 };
@@ -227,7 +227,7 @@
       }
       if (d.kind === 'boss' && spent) await kingAct();
     }
-    $('battle').hidden = true; $('hud').hidden = false; $('b-menu').textContent = '';
+    $('battle').hidden = true; $('hud').hidden = false; $('b-menu').textContent = ''; if (out.result !== 'win' || d.kind !== 'boss') N.audio.scene(N.S.map);
     N.ui.blocking--; b = null; tapResolve = null;
     return out;
   };

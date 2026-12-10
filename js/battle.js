@@ -16,38 +16,51 @@
   async function msg(text) { $('b-menu').textContent = ''; $('b-msg').textContent = text; await waitTap(); }
 
   function setBars() {
-    var e = $('b-enemy');
+    var e = $('b-enemy'), S = N.S;
     e.querySelector('.b-name').textContent = b.def.name;
     e.querySelector('.b-bar i').style.width = Math.max(0, b.hp / b.max * 100) + '%';
     e.querySelector('.b-sub').textContent = b.def.kind === 'boss' ? 'Final fight. Traps set: ' + b.traps + '/3' : (b.def.kind === 'weed' ? 'Weed' : 'Pest');
+    var p = $('b-player'); p.hidden = false;
+    p.querySelector('.b-name').textContent = S.name;
     if (b.def.kind === 'boss') {
-      var p = $('b-player'); p.hidden = false;
-      p.querySelector('.b-name').textContent = N.S.name;
       p.querySelector('.b-bar i').style.width = Math.max(0, b.php / b.pmax * 100) + '%';
       p.querySelector('.b-sub').textContent = 'Cuppas left: ' + b.cuppas;
+    } else {
+      p.querySelector('.b-bar i').style.width = Math.max(0, S.energy / S.maxEnergy * 100) + '%';
+      p.querySelector('.b-sub').textContent = S.energy <= 0.01 ? 'Energy: exhausted!' : 'Energy: ' + (Math.round(S.energy * 10) / 10) + '/' + S.maxEnergy;
     }
   }
+
+  // The first matching entry for an action (used for cost hints and resolving)
+  function entryFor(a) {
+    var entries = b.def.acts && b.def.acts[a]; if (!entries) return null;
+    if (!Array.isArray(entries)) return entries;
+    for (var i = 0; i < entries.length; i++) { var w = entries[i].when; if (!w || (w === 'full' && b.hp === b.max)) return entries[i]; }
+    return null;
+  }
+  function costOf(a) { var en = entryFor(a); return en && en.cost != null ? en.cost : (en ? 0.5 : 0.25); }
 
   // Show the action menu and wait for a pick
   function chooseAction() {
     return new Promise(function (resolve) {
       var S = N.S, menu = $('b-menu'); menu.textContent = '';
-      $('b-msg').textContent = b.def.kind === 'boss' ? 'What will you do?' : 'What will you use?';
+      $('b-msg').textContent = b.def.kind === 'boss' ? 'What will you do?' : (S.energy <= 0.01 ? 'You are exhausted. Your actions may fumble. What will you do?' : 'What will you use?');
       b.def.menu.forEach(function (id) {
         var a = N.ACTIONS[id], owned = a.tool ? S.tools[id] : true;
         var label = (b.def.labels && b.def.labels[id]) || a.label;
         var btn = N.h('button', 'row'); var ico = N.h('div', 'ico');
         if (a.icon) ico.appendChild(N.ui.imgEl(a.icon, 1));
         btn.appendChild(ico);
-        var t = N.h('div', 'txt', owned ? label : label);
+        var t = N.h('div', 'txt', label);
         if (!owned) { t.appendChild(N.h('small', null, 'Not found yet')); btn.style.opacity = '.55'; }
-        else if (b.def.cost && b.def.cost[id]) t.appendChild(N.h('small', null, 'Costs ' + b.def.cost[id] + ' energy'));
+        else if (b.def.kind !== 'boss') t.appendChild(N.h('small', null, 'Energy ' + (Math.round(costOf(id) * 100) / 100)));
         btn.appendChild(t);
         btn.onclick = function () { if (!owned) { N.ui.toast(N.TOOL_FOUND[id]); N.audio.play('bad'); return; } resolve(id); };
         menu.appendChild(btn);
       });
       if (b.def.kind !== 'boss') {
         var run = N.h('button', 'row'); run.appendChild(N.h('div', 'ico')); run.appendChild(N.h('div', 'txt', 'Run away'));
+        run.firstChild.nextSibling.appendChild(N.h('small', null, 'Energy 0.5'));
         run.onclick = function () { resolve('flee'); }; menu.appendChild(run);
       }
     });
@@ -56,17 +69,22 @@
   function hit(ms) { b.fx.shake = ms || 320; b.fx.flash = 0.6; N.audio.play('hit'); }
   function floatText(text, side, col) { b.floats.push({ text: text, side: side, t: 0, col: col || '#fff' }); }
 
-  // generic weed / pest resolution
+  // generic weed / pest resolution: best answer, in-a-pinch answers (slower, riskier, tiring), decoys
   async function resolveSimple(a) {
-    var S = N.S, d = b.def;
-    if (d.cost && d.cost[a]) {
-      if (S.energy < d.cost[a]) { await msg('You are out of puff. Give it a moment to recover, then try again.'); return; }
-      S.energy -= d.cost[a]; N.ui.hud();
-    }
-    var entries = d.acts && d.acts[a]; if (entries && !Array.isArray(entries)) entries = [entries];
-    var entry = null;
-    if (entries) for (var i = 0; i < entries.length; i++) { var w = entries[i].when; if (!w || (w === 'full' && b.hp === b.max)) { entry = entries[i]; break; } }
+    var S = N.S, d = b.def, entry = entryFor(a), cost = costOf(a);
+    var exhausted = S.energy <= 0.01;
+    N.spend(cost); setBars();
     var label = (d.labels && d.labels[a]) || N.ACTIONS[a].label;
+    if (exhausted && entry && Math.random() < 0.5) {
+      b.wrong = 0; N.audio.play('bad');
+      await msg('You are too tired and fumble it. Knock off work soon!');
+      return;
+    }
+    if (entry && entry.fail && Math.random() < entry.fail) {
+      b.wrong = 0; N.audio.play('bad'); floatText('Missed', 'enemy', '#ffd23a');
+      await msg(entry.failMsg || 'You fumble it and miss.');
+      return;
+    }
     if (entry && entry.spread) {
       b.spread = Math.min(2, b.spread + 1); b.wrong = 0; b.fx.wobble = 500; N.audio.play('bad');
       floatText('It spread!', 'enemy', '#ffd23a');
@@ -76,9 +94,6 @@
       var text = Array.isArray(entry.msg) ? entry.msg[Math.min(u, entry.msg.length - 1)] : entry.msg;
       b.hp = Math.max(0, b.hp - entry.dmg); hit(); setBars(); floatText('-' + entry.dmg, 'enemy');
       await msg(text);
-    } else if (d.spreadActs && d.spreadActs[a]) {
-      b.spread = Math.min(2, b.spread + 1); b.fx.wobble = 500; N.audio.play('bad'); floatText('It spread!', 'enemy', '#ffd23a');
-      await msg(d.spreadActs[a]);
     } else {
       b.wrong++; N.audio.play('bad');
       var wm = d.wrong && d.wrong[a];
@@ -129,13 +144,13 @@
       traps: 0, fenced: false, windup: false, turn: 0, php: 20, pmax: 20, cuppas: 2, t: 0,
       fx: { shake: 0, flash: 0, wobble: 0, playerHit: 0, dead: 0 }, floats: [] };
     S.seen[id] = true;
-    $('battle').hidden = false; $('hud').hidden = true; $('b-player').hidden = true; setBars();
+    $('battle').hidden = false; $('hud').hidden = true; setBars();
     N.ui.blocking++;
     var out = { result: 'win', spread: 0 };
-    await msg(d.intro);
+    await msg((ctx && ctx.intro) || d.intro);
     for (;;) {
       var a = await chooseAction();
-      if (a === 'flee') { await msg('You back away from the ' + d.name.toLowerCase() + '.'); out.result = 'flee'; break; }
+      if (a === 'flee') { N.spend(0.5); await msg('You back away from the ' + d.name.toLowerCase() + '.'); out.result = 'flee'; break; }
       if (d.kind === 'boss') await resolveBoss(a); else await resolveSimple(a);
       if (b.hp <= 0) {
         b.fx.dead = 1; N.audio.play('win');

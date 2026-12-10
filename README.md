@@ -11,7 +11,9 @@ A printable QR card is in [`share.html`](share.html).
 - Start in the nursery (a short tutorial), then head into the ngahere for your first seed.
 - Pot a seed, water it, then **Knock off work**. Watered seeds germinate overnight. Rarer seeds take longer (common 1 night, rare 2, ultra rare 3).
 - Find all 12 Waikato native seeds: shake the trees, search the ground, and spot critters for buffs.
-- Weeds and pests have battle screens. The right tool wins; the wrong tool can make some weeds spread.
+- Weeds and pests have battle screens. Each enemy has its own set of options: a best tool, slower and riskier "in a pinch" options that cost more energy, and decoys. The wrong tool can make some weeds spread.
+- Energy drains as you walk, fight, plant, water and shake trees. At zero you slow down and fumble actions. Knock off work refills it, and lunch at the shed (once a day) or a lost lunchbox in the ngahere gives a small boost.
+- Critters hide until you get close, and sit somewhere different each day. Many pests ambush you from ferns, tussock and carex that rustle as you approach.
 - Rats are the constant enemy. They raid unprotected seeds overnight, so set traps before you knock off.
 - Get all 12 seedlings up and the Rat King comes out of his den for the final fight.
 - Sound is off by default (toggle on the title screen or HUD). The game autosaves to this device's browser storage (when you knock off work, change area or finish an action). Use Continue on the title screen to resume. Clearing site data or switching browser starts fresh.

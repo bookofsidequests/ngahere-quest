@@ -11,12 +11,20 @@
   function newState(name) {
     var pots = []; for (var i = 0; i < 12; i++) pots.push({ seed: null, prog: 0, germ: false, water: 0, over: false, fert: false, prob: null });
     return { name: name, day: 1, map: 'nursery', tools: {}, seeds: [], got: {}, fert: 0, speed: 0, pots: pots, traps: [false, false, false, false],
-      buffs: {}, spotted: {}, seen: {}, learned: {}, stage: 0, potsOut: false, denOpen: false, won: false, energy: 8, maxEnergy: 8,
+      buffs: {}, spotted: {}, seen: {}, learned: {}, stage: 0, potsOut: false, denOpen: false, won: false, energy: 12, maxEnergy: 12, lunchDay: 0, cuppaDay: 0, tiredDay: 0,
       stats: { weeds: 0, pests: 0, trapped: 0, shakes: 0 }, hints: {}, shedGift: false };
   }
   N.seedsFound = function () { return Object.keys(S.got).length; };
   function germCount() { return S.pots.filter(function (p) { return p.germ; }).length; }
   function buff(id) { return S && S.buffs[id] > 0; }
+  // ---- energy: walking, fighting, planting and so on all wear the ranger down ----
+  N.spend = function (n) {
+    if (!S || !n) return;
+    S.energy = Math.max(0, S.energy - n);
+    if (S.energy <= 0.01 && S.tiredDay !== S.day) { S.tiredDay = S.day; ui.toast('You are exhausted! Have lunch at the shed or knock off work.', 3200); }
+    ui.hud();
+  };
+  N.exhausted = function () { return S && S.energy <= 0.01; };
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
   // ================= CANVAS / SCALE =================
@@ -44,7 +52,18 @@
     G.map = G.maps.nursery;
     G.player = { x: G.map.start[0] * T + 16, y: G.map.start[1] * T + 28, dir: 'down', path: [], anim: 0, moving: false };
     G.follower = { x: G.player.x - 20, y: G.player.y, flip: false };
-    spawnDaily(true);
+    placeCritters(); spawnDaily(true);
+    G.maps.ngahere.ents.forEach(function (e) {
+      if (e.type === 'critter') e.hidden = function () { return Math.hypot(e.x - G.player.x, e.y - G.player.y) > (S.spotted[e.critter] ? 6 : REVEAL[N.critter[e.critter].tier]) * T; };
+    });
+  }
+  var REVEAL = { common: 3.5, rare: 2.5, ultra: 1.7 }; // tiles: how close you must be before a critter shows itself
+  function placeCritters() {
+    G.maps.ngahere.ents.forEach(function (e) {
+      if (e.type !== 'critter' || !e.spots) return;
+      var c = e.spots[Math.floor(Math.random() * e.spots.length)];
+      e.tx = c[0]; e.ty = c[1]; e.x = c[0] * T + T / 2; e.y = c[1] * T + 30;
+    });
   }
   function isHidden(e) { return e.dead || (e.hidden && e.hidden()); }
   function pcell() { return [Math.floor(G.player.x / T), Math.floor(G.player.y / T)]; }
@@ -95,7 +114,7 @@
       case 'tree': return 'objects/tree_' + e.seed + '_' + treeFrame(e);
       case 'trap': return S.traps[e.slot] ? 'gen/trap_set' : 'gen/trap_spot';
       case 'pot': return potKey(S.pots[e.slot]);
-      case 'pickup': return e.kind === 'seed' ? 'objects/seed_pickup' : (e.kind === 'fert' ? 'gen/fert' : 'gen/speed');
+      case 'pickup': return e.kind === 'seed' ? 'objects/seed_pickup' : (e.kind === 'fert' ? 'gen/fert' : (e.kind === 'lunch' ? 'gen/lunch' : 'gen/speed'));
       default: return e.img;
     }
   }
@@ -141,6 +160,7 @@
       }
       case 'pickup': drawImg(sprKey(e), e.x, e.y + Math.round(Math.sin(t * 3 + e.tx) * 2), false); return;
       case 'den': drawImg('objects/log', e.x, e.y, false); return;
+      case 'deco': if (e.ambush && Math.hypot(e.x - G.player.x, e.y - G.player.y) < 4.5 * T) { drawImg(sprKey(e), e.x + Math.round(Math.sin(t * 38 + e.tx) * 1.6), e.y, false); return; } drawImg(sprKey(e), e.x, e.y, false); return;
       case 'exit': return;
       default: drawImg(sprKey(e), e.x, e.y, false);
     }
@@ -344,12 +364,11 @@
   function update(dt) {
     var m = G.map, p = G.player;
     G.noEnc = Math.max(0, G.noEnc - dt);
-    S.energy = Math.min(S.maxEnergy, S.energy + dt / 14);
     G.hudT += dt; if (G.hudT > 0.5) { G.hudT = 0; ui.hud(); }
     // movement along path
     if (p.path.length && !G.busy && !ui.blocking) {
       var n = p.path[0], tx = n[0] * T + 16, ty = n[1] * T + 28, dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
-      var spd = 118 * (buff('piwakawaka') ? 1.15 : 1), st = spd * dt;
+      var spd = 118 * (buff('piwakawaka') ? 1.15 : 1) * (S.energy <= 0.01 ? 0.6 : 1), st = spd * dt;
       p.moving = true; p.anim += dt * 9;
       if (d <= st) {
         p.x = tx; p.y = ty; p.path.shift(); onCellEnter();
@@ -376,7 +395,8 @@
     if (!G.busy) {
       m.ents.forEach(function (e) {
         if (G.busy || isHidden(e)) return;
-        if (e.type === 'pickup' && Math.hypot(e.x - p.x, e.y - p.y) < 22) interact(e);
+        if (e.type === 'deco' && e.ambush && G.noEnc <= 0 && S.stage >= 3 && Math.hypot(e.x - p.x, e.y - p.y) < 36) { G.player.path = []; ambushFight(e); }
+        else if (e.type === 'pickup' && Math.hypot(e.x - p.x, e.y - p.y) < 22) interact(e);
         else if (e.type === 'wander' && G.noEnc <= 0 && Math.hypot(e.x - p.x, e.y - p.y) < 26 && S.stage >= 3) { G.player.path = []; interact(e); }
       });
     }
@@ -396,6 +416,8 @@
   }
   function onCellEnter() {
     var pc = pcell(), m = G.map;
+    S.energy = Math.max(0, S.energy - (m.id === 'ngahere' ? 0.045 : 0.025));
+    if (S.energy <= 0.01 && S.tiredDay !== S.day) N.spend(0);
     for (var i = 0; i < m.ents.length; i++) {
       var e = m.ents[i];
       if (e.type === 'exit' && e.cells.some(function (c) { return c[0] === pc[0] && c[1] === pc[1]; })) { changeMap(e); return; }
@@ -468,6 +490,7 @@
         await ui.say(['Your first seed: ' + N.seed.mahoe.maori + ' (' + N.seed.mahoe.common + ').', 'Back to the nursery with it. Find an empty pot, plant it and water it.']);
       } else { await ui.say(['You found a ' + N.seed[e.seed].maori + ' seed!', N.TIER[N.seed[e.seed].tier].label + ' seed. Take it to the nursery and plant it.'], { pic: N.seed[e.seed].sprite }); }
     } else if (e.kind === 'fert') { S.fert++; N.audio.play('good'); ui.toast('Fertiliser +1'); await hintOnce('fert', ['Fertiliser! Tap a watered pot in the nursery to use it. That pot will grow even if you forget to water tomorrow.']); }
+    else if (e.kind === 'lunch') { S.energy = Math.min(S.maxEnergy, S.energy + 3); N.audio.play('good'); ui.toast('A lost lunchbox! +3 energy'); }
     else { S.speed++; N.audio.play('good'); ui.toast('Speed grow +1'); await hintOnce('speed', ['Speed grow! Tap a planted pot in the nursery to take a whole night off its germination.']); }
   }
   function giveSeed(id, announce) {
@@ -478,7 +501,7 @@
     var sd = N.seed[e.seed];
     if (S.got[e.seed]) { ui.toast('You already have a ' + sd.maori + ' seed. Let the tree rest.'); return; }
     if (e.shaken) { ui.toast('This tree has nothing more today. Try again after you knock off work.'); return; }
-    e.shaken = true; e.shakeT = 0.001; S.stats.shakes++; N.audio.play('hit');
+    e.shaken = true; e.shakeT = 0.001; S.stats.shakes++; N.audio.play('hit'); N.spend(1);
     var chance = sd.tier === 'common' ? 1 : (sd.tier === 'rare' ? (buff('kereru') ? 1 : 0.6) : (buff('kereru') ? 0.7 : 0.35));
     if (Math.random() < chance) e.pendingSeed = e.seed;
     else { await N.sleep(900); ui.toast('A few leaves fall. No seed this time. Try again tomorrow.'); }
@@ -486,14 +509,14 @@
   }
   async function spotCritter(e) {
     var c = N.critter[e.critter], first = !S.spotted[c.id], days = N.TIER[c.tier].buff;
-    S.spotted[c.id] = true; S.buffs[c.id] = Math.max(S.buffs[c.id] || 0, days); N.audio.play('spot');
+    S.spotted[c.id] = true; S.buffs[c.id] = Math.max(S.buffs[c.id] || 0, days); N.audio.play('spot'); N.spend(0.5);
     applyBuffEffects();
     await ui.say([(first ? 'New in your field guide: ' : 'Spotted again: ') + c.maori + ' (' + c.common + ')', c.text, 'Buff: ' + c.buff + '\nLasts ' + days + ' day' + (days > 1 ? 's' : '') + '.'], { pic: c.sprite });
     if (Object.keys(S.spotted).length === 11 && !S.hints.allCritters) { S.hints.allCritters = true; await ui.say('Field guide critter page: complete! Every critter spotted.'); }
   }
   function applyBuffEffects() {
     var ng = G.maps.ngahere, nu = G.maps.nursery;
-    function clear(m, kinds) { m.ents.forEach(function (e) { if (e.type === 'wander' && kinds.indexOf(e.enemy) >= 0) e.dead = true; }); }
+    function clear(m, kinds) { m.ents.forEach(function (e) { if (e.type === 'wander' && kinds.indexOf(e.enemy) >= 0) e.dead = true; if (e.type === 'deco' && e.ambush && kinds.indexOf(e.ambush) >= 0) e.ambush = null; }); }
     if (buff('karearea')) clear(ng, ['rat', 'magpie']);
     if (buff('kahu')) { clear(ng, ['possum']); clear(nu, ['rabbit']); }
     if (buff('piwakawaka')) clear(ng, ['wasp']);
@@ -515,6 +538,29 @@
     if (res.result === 'flee') { G.noEnc = 6; return; }
     e.dead = true; S.stats.pests++; refreshOcc(); N.audio.play('good');
     if (res.spread) ui.toast('Careful, it spread!');
+  }
+  async function ambushFight(e) {
+    if (G.busy || ui.blocking) return;
+    G.busy = true;
+    try {
+      var enemy = e.ambush, clump = (e.img.split('/')[1] || 'clump'); e.ambush = null;
+      N.audio.play('bad');
+      var res = await N.startBattle(enemy, { bg: bgFor(), intro: cap(N.ENEMIES[enemy].ambush || 'a pest') + ' bursts out of the ' + clump + '!' });
+      if (res.result === 'flee') { G.noEnc = 6; return; }
+      S.stats.pests++; N.audio.play('good');
+      if (res.spread) ui.toast('Careful, it spread!');
+    } finally { G.busy = false; ui.hud(); if (!N.battleActive()) N.save(); }
+  }
+  function assignAmbush() {
+    var ng = G.maps.ngahere;
+    ng.ents.forEach(function (e) { if (e.type === 'deco') e.ambush = null; });
+    var clumps = ng.ents.filter(function (e) { return e.type === 'deco' && !e.dead && /objects\/(fern|carex|tussock|toetoe)$/.test(e.img) && Math.hypot(e.tx - 19.5, e.ty - 31) > 9; });
+    for (var i = clumps.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = clumps[i]; clumps[i] = clumps[j]; clumps[j] = t; }
+    var plan = [];
+    if (!buff('karearea')) plan.push(['rat', 5]);
+    if (!buff('kahu')) plan.push(['possum', 3]);
+    if (!buff('piwakawaka')) plan.push(['wasp', 3]);
+    var k = 0; plan.forEach(function (pl) { for (var n = 0; n < pl[1] && k < clumps.length; n++) clumps[k++].ambush = pl[0]; });
   }
   function spreadWeed(e, n) {
     var m = G.map, placed = 0;
@@ -554,7 +600,7 @@
         var s = N.seed[id]; return { value: id, label: s.maori + ' (' + s.common + ')', sub: N.TIER[s.tier].label + ', ' + N.TIER[s.tier].germ + ' night' + (N.TIER[s.tier].germ > 1 ? 's' : ''), icon: s.sprite };
       }));
       if (!pick) return;
-      S.seeds.splice(S.seeds.indexOf(pick), 1); p.seed = pick; p.prog = 0; N.audio.play('seed'); ui.hud();
+      S.seeds.splice(S.seeds.indexOf(pick), 1); p.seed = pick; p.prog = 0; N.audio.play('seed'); N.spend(0.5);
       if (S.stage < 6) { setStage(6); await ui.say(N.seed[pick].maori + ' is planted. Now tap the pot to water it. The rest of your pots are out too.'); }
       else ui.toast(N.seed[pick].maori + ' planted. Water it!');
       return;
@@ -570,18 +616,18 @@
     var ch = await ui.choose(sd.maori + ': ' + left + ' night' + (left > 1 ? 's' : '') + ' to go', null, items);
     if (ch === 'water') waterPot(p, true);
     else if (ch === 'speed') {
-      S.speed--; p.prog++; N.audio.play('seed');
+      S.speed--; p.prog++; N.audio.play('seed'); N.spend(0.25);
       if (p.prog >= N.TIER[sd.tier].germ) { p.germ = true; await ui.say(sd.maori + ' bursts into life!'); await checkAllGerminated(); } else ui.toast('Speed grow! One night closer.');
-    } else if (ch === 'fert') { S.fert--; p.fert = true; N.audio.play('good'); ui.toast('Fertiliser worked in.'); }
+    } else if (ch === 'fert') { S.fert--; p.fert = true; N.audio.play('good'); N.spend(0.25); ui.toast('Fertiliser worked in.'); }
   }
   function waterPot(p, again) {
     if (again && p.water > 0) { p.over = true; ui.toast('Soggy! Overwatering can grow weeds.'); N.audio.play('bad'); }
     else ui.toast('Watered.');
-    N.audio.play('water'); p.water = buff('tuna') ? 2 : 1;
+    N.audio.play('water'); N.spend(0.25); p.water = buff('tuna') ? 2 : 1;
     if (S.stage === 6) { setStage(7); }
   }
   function toggleTrap(e) {
-    S.traps[e.slot] = !S.traps[e.slot]; N.audio.play(S.traps[e.slot] ? 'good' : 'tap');
+    S.traps[e.slot] = !S.traps[e.slot]; N.audio.play(S.traps[e.slot] ? 'good' : 'tap'); if (S.traps[e.slot]) N.spend(0.25);
     ui.toast(S.traps[e.slot] ? 'Trap set. It will catch one rat overnight.' : 'Trap packed away.');
   }
   async function tapShed() {
@@ -589,7 +635,10 @@
       S.shedGift = true; S.fert++; S.speed++; N.audio.play('good');
       await ui.say(['The tool shed. Traps, fence panels, a thermos and half a sandwich.', 'There is a bag of fertiliser and a bottle of speed grow in here too. Take them!'], { pic: 'gen/fert', picScale: 2 });
       await ui.say('Tap a planted pot to use them. You can find more lying around the ngahere.');
-    } else ui.toast('Everything you need is on your belt. Good shed.');
+    } else if (S.lunchDay !== S.day) {
+      S.lunchDay = S.day; S.energy = Math.min(S.maxEnergy, S.energy + 4); N.audio.play('good'); ui.hud();
+      await ui.say(N.pick(['Lunch! A cheese sandwich, slightly squashed. Delicious. (+4 energy)', 'Lunch! Leftover pasta, eaten cold on an upturned bucket. (+4 energy)', 'Lunch! A mandarin and half a muesli bar. Peak ranger. (+4 energy)']));
+    } else ui.toast('You already had lunch today. The shed is out of sandwiches.');
   }
 
   // ---- the Rat King ----
@@ -643,7 +692,7 @@
       if (buff('ruru')) rep.push('The ruru kept watch all night. Rats stayed out.');
       else if (buff('karearea')) rep.push('The kārearea circled overhead. Rats stayed away.');
       else {
-        var alive = ng.ents.filter(function (e) { return e.type === 'wander' && e.enemy === 'rat' && !e.dead; }).length;
+        var alive = ng.ents.filter(function (e) { return (e.type === 'wander' && e.enemy === 'rat' && !e.dead) || e.ambush === 'rat'; }).length;
         var R = Math.min(4, 1 + Math.floor(alive / 3));
         var caught = Math.min(set, R); S.stats.trapped += caught;
         if (caught) rep.push(caught + ' rat' + (caught > 1 ? 's were' : ' was') + ' caught in your traps.');
@@ -716,7 +765,7 @@
   function newDay() {
     // trees can be shaken again
     G.maps.ngahere.ents.forEach(function (e) { if (e.type === 'tree') e.shaken = false; });
-    spawnDaily(false); applyBuffEffects();
+    S.energy = S.maxEnergy; placeCritters(); spawnDaily(false); applyBuffEffects();
   }
 
   // ---- daily spawns (ngahere wanderers, pickups, nursery rabbit) ----
@@ -733,9 +782,9 @@
   function spawnDaily(first) {
     var ng = G.maps.ngahere, nu = G.maps.nursery;
     ng.ents = ng.ents.filter(function (e) { return e.type !== 'wander'; });
-    if (!buff('karearea')) { spawnWander(ng, 'rat', 8, 30); spawnWander(ng, 'magpie', 2, 40); }
-    if (!buff('kahu')) spawnWander(ng, 'possum', 3, 24);
-    if (!buff('piwakawaka')) spawnWander(ng, 'wasp', 3, 46);
+    if (!buff('karearea')) { spawnWander(ng, 'rat', 3, 30); spawnWander(ng, 'magpie', 2, 40); }
+    assignAmbush(); // the rest hide in ferns, tussock and carex
+
     // pickups
     var have = ng.ents.filter(function (e) { return e.type === 'pickup' && e.kind !== 'seed' && !e.dead; }).length;
     var n = Math.min(8 - have, 2 + (buff('moko') ? 2 : 0) + (first ? 1 : 0));
@@ -744,6 +793,7 @@
       if (!ng.walk(c[0], c[1])) continue;
       ng.add(N.E('pickup', null, c[0], c[1], { kind: Math.random() < 0.5 ? 'fert' : 'speed', id: 'pk' + Math.random() }));
     }
+    if (!first && Math.random() < 0.45) { var lc = ng.spawnCells[Math.floor(Math.random() * ng.spawnCells.length)]; if (ng.walk(lc[0], lc[1])) ng.add(N.E('pickup', null, lc[0], lc[1], { kind: 'lunch', id: 'pk' + Math.random() })); }
     // rabbit in the nursery from day 3
     if (S && S.day >= 3 && !buff('kahu') && Math.random() < 0.5 && !nu.ents.some(function (e) { return e.type === 'wander' && !e.dead; })) {
       spawnWander(nu, 'rabbit', 1, 30, [[5, 6], [14, 9], [9, 6], [11, 11], [4, 11]]);
@@ -805,7 +855,7 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) N.save(); });
 
   N.start = async function (name, saved) {
-    if (saved) S = N.S = saved.S; else {
+    if (saved) { S = N.S = saved.S; if (S.maxEnergy < 12) { S.maxEnergy = 12; S.energy = 12; } S.lunchDay = S.lunchDay || 0; } else {
       name = String(name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14) || 'Ranger';
       S = N.S = newState(name); N.clearSave();
     }

@@ -81,6 +81,10 @@
       var gr = g.createRadialGradient(32, 12, 2, 32, 12, 30); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
       g.save(); g.scale(1, 0.4); g.fillStyle = gr; g.fillRect(0, 0, 64, 60); g.restore();
     });
+    I['gen/lunch'] = mk(24, 22, function (g) {
+      R(g, '#3b2414', 2, 6, 20, 14); R(g, '#d9534a', 3, 7, 18, 12); R(g, '#f08a80', 3, 7, 18, 3);
+      R(g, '#3b2414', 9, 3, 6, 4); R(g, '#8a8a8a', 10, 4, 4, 2); R(g, '#f4e9c8', 5, 12, 14, 4); R(g, '#3b2414', 5, 11, 14, 1); R(g, '#3b2414', 5, 16, 14, 1);
+    });
     I['gen/lantern'] = mk(8, 8, function (g) { R(g, '#ffffff', 3, 0, 2, 8); R(g, '#ffffff', 0, 3, 8, 2); });
   };
 

@@ -144,7 +144,8 @@
     function seedPickup(id, sid, tx, ty) { key(tx, ty); m.add(E('pickup', 'objects/seed_pickup', tx, ty, { id: id, kind: 'seed', seed: sid })); }
     function chest(id, tool, tx, ty) { key(tx, ty); m.add(E('chest', 'objects/chest_closed', tx, ty, { id: id, solid: true, tool: tool })); }
     function tree(sp, tx, ty) { key(tx, ty); m.add(E('tree', 'objects/tree_' + sp, tx, ty, { id: 'tree_' + sp, seed: sp, solid: true, frame: 0 })); }
-    function critter(cid, tx, ty, o) { key(tx, ty); m.add(E('critter', 'critters/' + cid, tx, ty, Object.assign({ id: 'cr_' + cid, critter: cid }, o || {}))); }
+    // critters have several possible spots; one is picked each day and they only show when you get close
+    function critter(cid, spots) { spots.forEach(function (c) { key(c[0], c[1]); }); m.add(E('critter', 'critters/' + cid, spots[0][0], spots[0][1], { id: 'cr_' + cid, critter: cid, spots: spots })); }
     function weed(id, enemy, tx, ty) { key(tx, ty); m.add(E('weed', 'weeds/' + enemy, tx, ty, { id: id, enemy: enemy, solid: true, gate: true })); }
 
     key(19, 30); key(20, 30);
@@ -154,26 +155,26 @@
     seedPickup('tutSeed', 'mahoe', 15, 27);
     chest('c_saw', 'silky_saw', 26, 27);
     tree('kowhai', 24, 25);
-    critter('piwakawaka', 14, 25);
-    critter('tui', 22, 26);
+    critter('piwakawaka', [[30, 27], [9, 27], [34, 23]]);
+    critter('tui', [[24, 19], [33, 26], [7, 25]]);
     // open forest
     chest('c_loppers', 'loppers', 15, 19);
     tree('titoki', 10, 19);
-    critter('kereru', 12, 18);
+    critter('kereru', [[13, 18], [31, 19], [22, 24]]);
     seedPickup('seed_manuka', 'manuka', 4, 19);
-    critter('moko', 4, 22);
+    critter('moko', [[4, 22], [36, 23], [22, 18]]);
     m.add(E('deco', 'objects/rock', 4, 22, { solid: false, y: 22 * T + 40 }));
     seedPickup('seed_kanuka', 'kanuka', 36, 19);
     chest('c_eater', 'weed_eater', 29, 19);
     seedPickup('seed_harakeke', 'harakeke', 10, 17);
-    critter('pepeketua', 28, 18);
-    critter('duck', 12, 16);
-    critter('tuna', 26, 16);
+    critter('pepeketua', [[28, 18], [9, 18], [35, 18]]);
+    critter('duck', [[12, 16], [24, 16], [35, 16]]);
+    critter('tuna', [[26, 16], [8, 16], [16, 16]]);
     // west glade (gate: privet + barberry, saw)
     weed('gate_w1', 'privet', 6, 12); weed('gate_w2', 'barberry', 7, 12);
     seedPickup('seed_hukihuki', 'hukihuki', 4, 10);
     tree('kauri', 3, 3);
-    critter('ruru', 9, 5);
+    critter('ruru', [[9, 5], [11, 3]]);
     chest('c_gel', 'gel', 10, 8);
     weed('rare_asparagus', 'climbing_asparagus', 4, 6);
     // east glade (gate: woolly nightshade x2, loppers)
@@ -181,12 +182,12 @@
     seedPickup('seed_mangeao', 'mangeao', 36, 10);
     tree('miro', 30, 5);
     tree('tanekaha', 37, 3);
-    critter('karearea', 35, 5);
+    critter('karearea', [[35, 5], [36, 7]]);
     weed('rare_moth', 'moth_plant', 35, 8);
     // centre glade
     tree('pukatea', 16, 10);
-    critter('pekapeka', 23, 6);
-    critter('kahu', 24, 10);
+    critter('pekapeka', [[23, 6], [15, 4]]);
+    critter('kahu', [[24, 10], [16, 5], [22, 12]]);
     m.add(E('den', 'objects/log', 20, 3, { id: 'den', solid: true, cells: [[19, 3], [20, 3]], hidden: function () { return !(N.S && N.S.denOpen); } }));
     key(19, 3); key(20, 4);
 

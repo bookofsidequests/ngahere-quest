@@ -101,8 +101,8 @@
     $('hud-day').textContent = 'Day ' + S.day;
     $('hud-seeds').textContent = 'Seeds ' + N.seedsFound() + '/12';
     $('hud-crit').textContent = 'Critters ' + Object.keys(S.spotted).length + '/11';
-    var en = $('hud-energy'); en.textContent = '';
-    for (var i = 0; i < S.maxEnergy; i++) en.appendChild(h('i', i < Math.floor(S.energy) ? '' : 'off'));
+    var en = $('hud-energy'); en.textContent = 'Energy ';
+    var bar = h('span', 'ebar' + (S.energy / S.maxEnergy < 0.25 ? ' low' : '')), fill = h('i'); fill.style.width = Math.round(S.energy / S.maxEnergy * 100) + '%'; bar.appendChild(fill); en.appendChild(bar);
     $('hud-obj').textContent = N.objectiveText ? N.objectiveText() : '';
     var bf = $('hud-buffs'); bf.textContent = '';
     Object.keys(S.buffs).forEach(function (id) {

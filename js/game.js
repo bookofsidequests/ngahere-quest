@@ -21,14 +21,15 @@
   function priceOf(id) { var n = (S.soldToday && S.soldToday[id]) || 0; return Math.max(1, Math.round(PRICE[N.seed[id].tier] * Math.max(0.25, 1 - 0.25 * n))); }
   async function sellPlant(e, p) {
     var sd = N.seed[p.seed], pr = priceOf(sd.id);
-    var ch = await ui.choose(sd.maori + ' is up and thriving', 'Sell it, or keep growing it. You get the seed back either way.', [
+    if (!S.won) { ui.toast(sd.maori + ' is up and thriving. Keep your plants until the ngahere is restored. Selling opens after the Rat King.', 3600); return; }
+    var ch = await ui.choose(sd.maori + ' is up and thriving', 'Sell it, or keep growing it. If you sell, the seed goes with it. Find another to grow more.', [
       { value: 'sell', label: 'Sell for $' + pr, sub: N.TIER[sd.tier].label + (S.soldToday && S.soldToday[sd.id] ? ', price down: you already sold one today' : ''), icon: sd.sprite },
       { value: 'keep', label: 'Keep it', sub: 'Leave it in the pot.' }]);
     if (ch !== 'sell') return;
     S.money = (S.money | 0) + pr; S.soldIds = S.soldIds || {}; S.soldIds[sd.id] = true; S.soldToday = S.soldToday || {}; S.soldToday[sd.id] = (S.soldToday[sd.id] || 0) + 1;
-    S.seeds.push(sd.id); p.seed = null; p.prog = 0; p.germ = false; p.prob = null; p.water = 0; p.fert = false; p.hp = 3; p.shaded = false; p.hard = 0;
+    p.seed = null; p.prog = 0; p.germ = false; p.prob = null; p.water = 0; p.fert = false; p.hp = 3; p.shaded = false; p.hard = 0;   // the seed is used up
     N.audio.play('good'); N.spend(0.25); ui.hud();
-    ui.toast('Sold ' + sd.maori + ' for $' + pr + '. The seed is back in your pouch.', 3200);
+    ui.toast('Sold ' + sd.maori + ' for $' + pr + '. Seed trees and the forest floor grow more every day.', 3600);
     if (!S.hints.sold) { S.hints.sold = true; await ui.say(['Your first sale! Money builds up in the corner of the screen.', 'Spend it at the order board by the shed. An e-bike gets you around faster.']); }
   }
   // chapter 2 opens once the Rat King is beaten AND you own the ute to haul plants out to the restoration zone
@@ -243,7 +244,7 @@
     var im = N.IMG[sprKey(e)]; if (!im) return null;
     return { x: e.x - im.width / 2, y: e.y - im.height + 2, w: im.width, h: im.height, key: sprKey(e) };
   }
-  function treeAvailable(e) { return e.type === 'tree' && !S.got[e.seed] && !e.shaken; }
+  function treeAvailable(e) { return e.type === 'tree' && (!S.got[e.seed] || S.won) && !e.shaken; }
 
   // ================= DRAWING =================
   function drawImg(key, x, y, flip, alpha) {
@@ -672,7 +673,7 @@
   }
   async function shakeTree(e) {
     var sd = N.seed[e.seed];
-    if (S.got[e.seed]) { ui.toast('You already have a ' + sd.maori + ' seed. Let the tree rest.'); return; }
+    if (S.got[e.seed] && !S.won) { ui.toast('You already have a ' + sd.maori + ' seed. Let the tree rest.'); return; }   // after the Rat King seeds are renewable
     if (e.shaken) { ui.toast('This tree has nothing more today. Try again after you knock off work.'); return; }
     e.shaken = true; e.shakeT = 0.001; S.stats.shakes++; N.audio.play('hit'); N.spend(1);
     var chance = sd.tier === 'common' ? 1 : (sd.tier === 'rare' ? (buff('kereru') ? 1 : 0.6) : (buff('kereru') ? 0.7 : 0.35));
@@ -1081,7 +1082,11 @@
   }
   function newDay() {
     // trees can be shaken again
-    G.maps.ngahere.ents.forEach(function (e) { if (e.type === 'tree') e.shaken = false; });
+    G.maps.ngahere.ents.forEach(function (e) {
+      if (e.type === 'tree') e.shaken = false;
+      if (S.won && e.type === 'pickup' && e.kind === 'seed' && e.dead && e.id !== 'tutSeed' && Math.random() < 0.4) e.dead = false;   // after the Rat King the forest floor grows new seeds
+    });
+    refreshOcc();
     S.soldToday = {}; S.clock = DAY_START; G.warn30 = G.warn10 = false;
     S.energy = S.maxEnergy; S.snacks = Math.max(S.snacks, 3); placeCritters(); placeCritters2(); spawnDaily(false); applyBuffEffects();
   }
@@ -1373,7 +1378,7 @@
       if (v === 'c2awa') { if (!c2().transformed) applyTransform(); G.map = G.maps.awa; S.map = 'awa'; N.audio.scene('ngahere'); G.player.x = 3 * T + 16; G.player.y = 16 * T + 28; G.player.path = []; G.noEnc = 999; spawnDaily(false); ui.toast('In the awa.', 2500); }
       if (v === 'money') { S.money = (S.money | 0) + 300; ui.hud(); ui.toast('+$300', 1800); }
       if (v === 'sellplants') {
-        S.stage = Math.max(S.stage, 8); S.potsOut = true;
+        S.stage = Math.max(S.stage, 8); S.potsOut = true; S.won = true;
         N.SEEDS.forEach(function (sd, i) { var p = S.pots[i]; if (!p.seed) { p.seed = sd.id; p.germ = true; p.prob = null; p.prog = 3; p.hp = 3; S.got[sd.id] = true; } });
         S.seeds = []; refreshOcc(); ui.toast('The nursery pots are full of grown plants. Tap one to sell.', 3200);
       }

@@ -77,7 +77,7 @@
     var shadeOpen = function () { return !!(N.S && N.S.c2 && N.S.c2.unlocked); };
     m.add(E('deco', 'objects/fence', 0, 8, { id: 'shadegate' }));
     m.add(E('deco', 'objects/fence', 1, 8, { id: 'shadeblock', solid: true, cells: [[1, 7], [1, 8]], hidden: shadeOpen }));
-    m.add(E('exit', null, 1, 7, { id: 'exit_shade', cells: [[1, 7], [1, 8]], to: 'shade', spawn: [11, 5], dir: 'left', hidden: function () { return !shadeOpen(); } }));
+    m.add(E('exit', null, 1, 7, { id: 'exit_shade', cells: [[1, 7], [1, 8]], to: 'shade', spawn: [10, 5], dir: 'left', hidden: function () { return !shadeOpen(); } }));
     // outside trees
     [[2, 0, 'objects/tree_small'], [5, 0, 'objects/tree_fern'], [14, 0, 'objects/tree_small'], [17, 0, 'objects/tree'], [0, 0, 'objects/tree_small'], [19, 0, 'objects/tree_small']]
       .forEach(function (t) { m.add(E('deco', t[2], t[0], t[1])); });
@@ -348,6 +348,8 @@
     var W = 14, H = 10, m = new MapObj('shade', W, H, MULCH), x, y;
     for (x = 0; x < W; x++) { m.wall[x] = 1; m.wall[(H - 1) * W + x] = 1; }
     for (y = 0; y < H; y++) { m.wall[y * W] = 1; m.wall[y * W + W - 1] = 1; }
+    for (y = 4; y <= 6; y++) m.wall[y * W + W - 1] = 0;          // a wide doorway on the east side
+    m.rect(GRAVEL, 11, 4, 3, 3);                                  // gravel apron so the door is easy to see
     for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
       if (!m.wall[y * W + x]) continue;
       m.add(E('deco', (x + y) % 3 === 0 ? 'objects/tree_fern' : 'objects/hedge', x, y));
@@ -355,8 +357,8 @@
     var cols = [3, 5, 7, 9], rows = [4, 7], slot = 12;
     for (var rr = 0; rr < 2; rr++) for (var cc = 0; cc < 4; cc++) { m.add(E('pot', 'seedlings/pot_empty', cols[cc], rows[rr], { id: 'pot' + slot, slot: slot, solid: true })); slot++; }
     m.add(E('deco', 'objects/bench', 11, 2, { solid: true, cells: [[10, 2], [11, 2]] }));
-    m.add(E('exit', null, 13, 5, { id: 'exit_n', cells: [[12, 5], [12, 6]], to: 'nursery', spawn: [2, 7], dir: 'right' }));
-    m.start = [11, 5];
+    m.add(E('exit', null, 12, 5, { id: 'exit_n', cells: [[12, 4], [12, 5], [12, 6], [13, 4], [13, 5], [13, 6]], to: 'nursery', spawn: [2, 7], dir: 'right' }));
+    m.start = [10, 5];
     return m;
   };
 })(window.NQ);

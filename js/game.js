@@ -1252,7 +1252,7 @@
       }
       if (v === 'c2shade') {
         var cs = c2(); S.won = true; cs.unlocked = true; c2(); S.stage = 8; S.potsOut = true; refreshOcc();
-        G.map = G.maps.shade; S.map = 'shade'; N.audio.scene('nursery'); G.player.x = 11 * T + 16; G.player.y = 5 * T + 28; G.player.path = []; G.noEnc = 999;
+        G.map = G.maps.shade; S.map = 'shade'; N.audio.scene('nursery'); G.player.x = 10 * T + 16; G.player.y = 5 * T + 28; G.player.path = []; G.noEnc = 999;
         ui.toast('In the shade house. Plant the shade seeds here.', 3000);
       }
       if (v === 'c2seeds') {

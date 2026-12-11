@@ -85,7 +85,7 @@
     m.add(E('deco', 'objects/tussock', 6, 14)); m.add(E('deco', 'objects/fern', 18, 14)); m.add(E('deco', 'objects/carex', 18, 2));
     m.add(E('deco', 'objects/rock', 13, 14, { solid: true }));
     // tutorial weed: a mossy pot by the path
-    m.add(E('weed', 'weeds/moss', 7, 5, { id: 'tutWeed', enemy: 'moss', solid: true }));
+    m.add(E('weed', 'weeds/moss_small', 7, 5, { id: 'tutWeed', enemy: 'moss', solid: true }));
     // 12 pot slots (3 columns x 2 rows on each side of the path)
     var cols = [3, 5, 7, 12, 14, 16], rows = [9, 12], slot = 0;
     for (var s = 0; s < 6; s += 3) { // left block then right block
@@ -147,7 +147,7 @@
     function tree(sp, tx, ty) { key(tx, ty); m.add(E('tree', 'objects/tree_' + sp, tx, ty, { id: 'tree_' + sp, seed: sp, solid: true, frame: 0 })); }
     // critters have several possible spots; one is picked each day and they only show when you get close
     function critter(cid, spots) { spots.forEach(function (c) { key(c[0], c[1]); }); m.add(E('critter', 'critters/' + cid, spots[0][0], spots[0][1], { id: 'cr_' + cid, critter: cid, spots: spots })); }
-    function weed(id, enemy, tx, ty) { key(tx, ty); m.add(E('weed', 'weeds/' + enemy, tx, ty, { id: id, enemy: enemy, solid: true, gate: true })); }
+    function weed(id, enemy, tx, ty) { key(tx, ty); m.add(E('weed', 'weeds/' + enemy + '_small', tx, ty, { id: id, enemy: enemy, solid: true, gate: true })); }
 
     key(19, 30); key(20, 30);
     m.add(E('exit', null, 19, 31, { id: 'exit_s', cells: [[19, 30], [20, 30], [19, 31], [20, 31]], to: 'nursery', spawn: [9, 2], dir: 'down' }));
@@ -231,7 +231,7 @@
           var c = cand[Math.floor(rnd() * cand.length)];
           if (!freeCell(c)) continue;
           key(c[0], c[1]);
-          m.add(E('weed', 'weeds/' + wp[0], c[0], c[1], { id: 'w_' + wp[0] + n, enemy: wp[0], solid: true }));
+          m.add(E('weed', 'weeds/' + wp[0] + '_small', c[0], c[1], { id: 'w_' + wp[0] + n, enemy: wp[0], solid: true }));
           m.rebuildOcc();
           break;
         }

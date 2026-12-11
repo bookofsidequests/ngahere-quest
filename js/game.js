@@ -170,7 +170,7 @@
     return t > 0.66 ? 0 : f;
   }
   function potKey(p) {
-    if (p.prob && N.ENEMIES[p.prob] && N.ENEMIES[p.prob].kind === 'weed') return N.ENEMIES[p.prob].sprite;
+    if (p.prob && N.ENEMIES[p.prob] && N.ENEMIES[p.prob].kind === 'weed') return N.ENEMIES[p.prob].sprite + '_small';   // small plant on the map, big one in battle and the guide
     if (!p.seed) return 'seedlings/pot_empty';
     var sd = N.seed[p.seed];
     if (p.germ) return sd.sprite;
@@ -673,7 +673,7 @@
       var cx = e.tx + Math.round((Math.random() - 0.5) * 6), cy = e.ty + Math.round((Math.random() - 0.5) * 6);
       if (!m.walk(cx, cy) || m.t(cx, cy) === N.TILE_WATER || m.t(cx, cy) === 3 || m.t(cx, cy) === 4) continue;
       var pc = pcell(); if (Math.abs(pc[0] - cx) + Math.abs(pc[1] - cy) < 2) continue;
-      m.add(N.E('weed', 'weeds/' + e.enemy, cx, cy, { id: 'sp' + Math.random(), enemy: e.enemy, solid: true })); m.rebuildOcc(); placed++;
+      m.add(N.E('weed', 'weeds/' + e.enemy + '_small', cx, cy, { id: 'sp' + Math.random(), enemy: e.enemy, solid: true })); m.rebuildOcc(); placed++;
     }
     if (placed) ui.toast(cap(N.ENEMIES[e.enemy].name.toLowerCase()) + ' has spread nearby.', 2600);
   }
@@ -1095,7 +1095,7 @@
     (w.broken || []).forEach(function (k) { var e = look(k); if (e) e.broken = true; });
     (w.extra || []).forEach(function (x) {
       var m = G.maps[x.map];
-      if (x.type === 'weed') m.add(N.E('weed', 'weeds/' + x.enemy, x.tx, x.ty, { id: 'sp0.' + Math.random(), enemy: x.enemy, solid: true }));
+      if (x.type === 'weed') m.add(N.E('weed', 'weeds/' + x.enemy + '_small', x.tx, x.ty, { id: 'sp0.' + Math.random(), enemy: x.enemy, solid: true }));
       else if (x.kind === 'seed') m.add(N.E('pickup', 'objects/seed_pickup', x.tx, x.ty, { kind: 'seed', seed: x.seed, id: 'pk0.' + Math.random() }));
       else m.add(N.E('pickup', null, x.tx, x.ty, { kind: x.kind, id: 'pk0.' + Math.random() }));
     });

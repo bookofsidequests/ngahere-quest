@@ -39,7 +39,7 @@
   function toggleRide() {
     if (!S.ride) return;
     if (G.riding) { G.riding = false; ui.toast('Hopped off. You can collect and fight again.', 2200); }
-    else if (G.map.id === 'shade') { ui.toast('Not inside the shade house. Hop on outside.', 2600); return; }
+    else if (G.map.id === 'shade' || G.map.id === 'nursery') { ui.toast('No riding in the ' + (G.map.id === 'shade' ? 'shade house' : 'nursery') + '. Hop on outside.', 2800); return; }
     else if (G.battle || N.battleActive()) return;
     else { G.riding = true; G.player.path = []; ui.toast('Riding the ' + (S.ride === 'ute' ? 'ute' : 'e-bike') + '. No collecting, fighting or planting until you hop off.', 3400); }
     ui.hud();
@@ -593,7 +593,7 @@
     if (G.busy) return; G.busy = true; G.player.path = []; G.pending = null;
     var f = $('fade'); f.classList.add('quick'); f.firstChild.textContent = ''; f.classList.add('on');
     await N.sleep(260);
-    if (ex.to === 'shade') G.riding = false;
+    if (ex.to === 'shade' || ex.to === 'nursery') G.riding = false;   // no riding in the nursery or the shade house
     G.map = G.maps[ex.to]; S.map = ex.to; if (ex.to === 'plot' || ex.to === 'shade' || ex.to === 'awa') c2().seen = true; ui.hud(); var p = G.player; N.audio.scene(ex.to === 'plot' ? 'ngahere' : (ex.to === 'shade' ? 'nursery' : (ex.to === 'awa' ? 'ngahere' : ex.to)));
     p.x = ex.spawn[0] * T + 16; p.y = ex.spawn[1] * T + 28; p.dir = ex.dir; G.noEnc = 3;
     G.follower.x = p.x; G.follower.y = p.y;
@@ -619,7 +619,7 @@
   };
   async function interact(e) {
     if (G.busy || ui.blocking) return;
-    if (G.riding && e.type !== 'shop' && e.type !== 'bench') { ui.toast('Hop off first. You cannot collect, fight, plant or water from the ' + (S.ride === 'ute' ? 'ute' : 'e-bike') + '.', 3000); return; }
+    if (G.riding) { ui.toast('Hop off first. You cannot collect, fight, plant or water from the ' + (S.ride === 'ute' ? 'ute' : 'e-bike') + '.', 3000); return; }
     G.busy = true;
     try {
       switch (e.type) {

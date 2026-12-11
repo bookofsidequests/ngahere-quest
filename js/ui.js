@@ -101,7 +101,7 @@
     $('hud-day').textContent = 'Day ' + S.day + '  ' + N.clockText(); $('hud-day').classList.toggle('late', S.clock >= 930);
     $('hud-seeds').textContent = 'Seeds ' + N.seedsFound() + '/12';
     $('hud-crit').textContent = 'Critters ' + N.spotCount() + '/11';
-    var rb = $('b-ride'); rb.style.display = S.ride ? '' : 'none'; rb.textContent = N.G && N.G.riding ? 'Hop off' : 'Ride';
+    var rb = $('b-ride'); rb.style.display = (S.ride && S.map !== 'nursery' && S.map !== 'shade') ? '' : 'none';   // no ride option in the nursery or shade house; rb.textContent = N.G && N.G.riding ? 'Hop off' : 'Ride';
     var mo = $('hud-money'); mo.style.display = (S.money > 0 || (S.soldIds && Object.keys(S.soldIds).length)) ? '' : 'none'; mo.textContent = '$' + (S.money | 0) + (S.ride ? (S.ride === 'ute' ? ' (ute)' : ' (e-bike)') : '');
     var en = $('hud-energy'); en.textContent = 'Energy ';
     var bar = h('span', 'ebar' + (S.energy / S.maxEnergy < 0.25 ? ' low' : '')), fill = h('i'); fill.style.width = Math.round(S.energy / S.maxEnergy * 100) + '%'; bar.appendChild(fill); en.appendChild(bar);

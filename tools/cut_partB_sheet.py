@@ -15,7 +15,7 @@ SPR = {
  'gate': ((390,835,625,1000),52,'obj',0,'awa',28), 'post': ((665,840,720,1000),12,'obj',0,'awa',20), 'gate_open': ((745,840,870,985),30,'obj',0,'awa',24),
  'korimako': ((25,640,285,805),53,'obj',1,'critters',36), 'kotare': ((262,640,530,810),56,'obj',1,'critters',36), 'weta': ((505,640,840,780),66,'obj',1,'critters',32),
  'puriri': ((885,640,1115,785),56,'obj',1,'critters',32), 'puriri_spread': ((1140,628,1505,800),72,'obj',1,'critters',36),
- 'stoat_small': ((930,865,1145,985),76,'obj',1,'pests',32), 'stoat': ((1150,810,1510,990),140,'obj',1,'pests',36),
+ 'stoat_small': ((930,865,1147,990),76,'obj',1,'pests',32), 'stoat': ((1150,810,1530,995),140,'obj',1,'pests',36),
  'forest_floor': ((18,15,235,215),64,'tile',0,'awa',28)}
 if __name__ == '__main__':
     import os; made = {}
@@ -34,3 +34,17 @@ if __name__ == '__main__':
         if x+I.width>1100: x=0; y+=rh+6; rh=0
         W.paste(I,(x,y),I); x+=I.width+6; rh=max(rh,I.height)
     W.crop((0,0,1100,y+rh)).save('/tmp/partB_contact.png'); print(len(made))
+
+# NOTE: the stoats get a second pass, because the black tail tip is the same dark as the sheet background.
+# It keeps dark, low-colour pixels near the body on the tail side. Run: python3 tools/cut_partB_sheet.py stoat
+def stoats():
+    from scipy import ndimage as ndi
+    for n,bx,w in [('stoat',(1150,810,1530,995),140),('stoat_small',(930,865,1147,990),76)]:
+        a,fg = c.cutout(bx, keep_dark=True, ret_mask=True); lum = a.mean(2); sat = a.max(2)-a.min(2); H,W = fg.shape
+        tail = np.zeros_like(fg); tail[:,int(W*.7):] = True; near = ndi.binary_dilation(fg,iterations=12)
+        m = fg|(((lum<34)|((lum<80)&(sat<22)&tail))&near)
+        m = ndi.binary_closing(m,iterations=3); m = ndi.binary_fill_holes(m); m = ndi.binary_opening(m,iterations=1)
+        l,k = ndi.label(m); sz = ndi.sum(m,l,range(1,k+1)); m = l==1+int(np.argmax(sz))
+        I = Image.fromarray(np.dstack([a,m*255]).astype(np.uint8),'RGBA'); I = I.crop(I.getbbox())
+        c.shrink(I,w,36).save(f'assets/pests/{n}.png')
+if len(sys.argv) > 1 and sys.argv[1] == 'stoat': stoats()

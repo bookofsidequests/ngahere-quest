@@ -25,7 +25,7 @@ STRIPS = {  # plant boxes picked by eye, sprout to mature; the canopy strip only
 POTS = {'kawakawa': ((28,655,132,782), (118,585,348,786)), 'pate': ((428,650,512,783), (530,585,720,783)),
         'whauwhaupaku': ((785,650,880,786), (885,585,1095,789)), 'kotukutuku': ((1178,660,1275,786), (1275,585,1510,789))}
 
-def cutout(box, pad=3, tol=70, rng_t=14, solid=False):
+def cutout(box, pad=3, tol=70, rng_t=14, solid=False, keep_dark=False, ret_mask=False):
     x0,y0,x1,y1 = box; x0=max(0,x0-pad); y0=max(0,y0-pad); x1=min(A.shape[1],x1+pad); y1=min(A.shape[0],y1+pad)
     a = A[y0:y1,x0:x1]
     dx = np.abs(np.diff(a,axis=1)).max(2); dy = np.abs(np.diff(a,axis=0)).max(2)
@@ -38,6 +38,7 @@ def cutout(box, pad=3, tol=70, rng_t=14, solid=False):
     _,(iy,ix) = ndi.distance_transform_edt(~ext,return_indices=True); B = a[iy,ix]
     rng = (ndi.maximum_filter(a,size=(3,3,1))-ndi.minimum_filter(a,size=(3,3,1))).max(2)
     bgl = (rng<rng_t)&(np.abs(a-B).sum(2)<tol)&fg
+    if keep_dark: bgl[:] = False   # do not carve out smooth dark areas inside the outline (dark tail tips)
     bl,bn = ndi.label(bgl,structure=np.ones((3,3)))
     for j in range(1,bn+1):
         m = bl==j
@@ -46,6 +47,7 @@ def cutout(box, pad=3, tol=70, rng_t=14, solid=False):
     l,k = ndi.label(fg,structure=np.ones((3,3)))
     if k:
         sz = ndi.sum(fg,l,range(1,k+1)); fg = np.isin(l,[i+1 for i,v in enumerate(sz) if v>=0.03*sz.max()])
+    if ret_mask: return a, fg
     if solid: fg = ndi.binary_fill_holes(fg)   # pots: keep the dark pot body
     I = Image.fromarray(np.dstack([a,fg*255]).astype(np.uint8),'RGBA'); return I.crop(I.getbbox())
 

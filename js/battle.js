@@ -106,9 +106,11 @@
       return;
     }
     if (entry && entry.spread) {
+      var copied = b.spread < 2;   // a new copy only appears up to twice
       b.spread = Math.min(2, b.spread + 1); b.wrong = 0; b.fx.wobble = 500; N.audio.play('bad');
       floatText('It spread!', 'enemy', '#ffd23a');
-      await msg(entry.spread);
+      if (copied) { var more = Math.max(1, Math.round(b.def.hp * 0.5)); b.hp += more; b.max += more; setBars(); floatText('+' + more + ' health', 'enemy', '#ff6a5a'); }   // each copy has to be beaten too, so its health bar grows
+      await msg(entry.spread + (copied ? ' Now there is more of it to clear.' : ''));
     } else if (entry && entry.dmg) {
       var u = b.uses[a] || 0; b.uses[a] = u + 1; b.wrong = 0;
       var text = Array.isArray(entry.msg) ? entry.msg[Math.min(u, entry.msg.length - 1)] : entry.msg;

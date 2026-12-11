@@ -293,7 +293,7 @@
 
     var host = b.id === 'myrtle_rust' ? 'seedlings/' + (b.host || 'manuka') : null, swarm = !!b.def.swarm;
     var potKey = swarm ? (b.hostKey || 'seedlings/pot_sprout') : null;   // the pot the flies are hovering over
-    var im = N.IMG[host || potKey || b.def.sprite], pl = N.IMG['characters/ranger/up_walk_0'];
+    var im = N.IMG[host || potKey || b.def.sprite], pl = N.IMG['characters/ranger/battle'];
     var hudTop = Math.max(40, (hr.bottom + 6) * dpr / Z); // keep sprites below the HUD cards
     function fit(img, maxW, maxH) { var s = 1; while ((img.width * (s + 1) <= maxW) && (img.height * (s + 1) <= maxH) && s < 4) s++; return s; }
     var es = fit(im, arenaW * 0.55, (arenaH - hudTop) * 0.5);

@@ -239,7 +239,7 @@
     b = { id: id, def: d, hp: d.hp, max: d.hp, uses: {}, spread: 0, wrong: 0, bg: (ctx && ctx.bg) || 'tiles/forest_floor',
       boosts: {}, props: [], traps: 0, rats: 0, fenced: false, turn: 0, intent: 'summon', anim: null, php: 20, pmax: 20, cuppas: 2, t: 0,
       fx: { shake: 0, flash: 0, wobble: 0, playerHit: 0, dead: 0 }, floats: [] };
-    S.seen[id] = true; N.audio.scene(d.kind === 'boss' ? 'boss' : 'battle');
+    S.seen[id] = true; b.host = ctx && ctx.host; b.hostKey = ctx && ctx.hostKey; N.audio.scene(d.kind === 'boss' ? 'boss' : 'battle');
     $('battle').hidden = false; $('hud').hidden = true; setBars();
     N.ui.blocking++;
     var out = { result: 'win', spread: 0 };
@@ -291,7 +291,9 @@
     var gr = g.createLinearGradient(0, 0, 0, LH); gr.addColorStop(0, 'rgba(0,0,0,0.45)'); gr.addColorStop(0.5, 'rgba(0,0,0,0.12)'); gr.addColorStop(1, 'rgba(0,0,0,0.55)');
     g.fillStyle = gr; g.fillRect(0, 0, LW, LH);
 
-    var im = N.IMG[b.def.sprite], pl = N.IMG['characters/ranger/up_walk_0'];
+    var host = b.id === 'myrtle_rust' ? 'seedlings/' + (b.host || 'manuka') : null, swarm = !!b.def.swarm;
+    var potKey = swarm ? (b.hostKey || 'seedlings/pot_sprout') : null;   // the pot the flies are hovering over
+    var im = N.IMG[host || potKey || b.def.sprite], pl = N.IMG['characters/ranger/up_walk_0'];
     var hudTop = Math.max(40, (hr.bottom + 6) * dpr / Z); // keep sprites below the HUD cards
     function fit(img, maxW, maxH) { var s = 1; while ((img.width * (s + 1) <= maxW) && (img.height * (s + 1) <= maxH) && s < 4) s++; return s; }
     var es = fit(im, arenaW * 0.55, (arenaH - hudTop) * 0.5);
@@ -311,8 +313,11 @@
     var alpha = f.dead ? Math.max(0, 1 - (b.t - (b.deadAt || (b.deadAt = b.t))) * 1.5) : 1;
     g.save(); g.globalAlpha = alpha;
     var bob = b.def.kind === 'boss' ? 0 : idle;
-    g.drawImage(im, ex - im.width * es / 2 + ox, ey - im.height * es + 2 * es + oy + bob, im.width * es, im.height * es);
-    if (f.flash > 0) {
+    var edx = ex - im.width * es / 2 + ox, edy = ey - im.height * es + 2 * es + oy + bob;
+    g.drawImage(im, edx, edy, im.width * es, im.height * es);
+    if (swarm) N.fx.specks(g, Math.round(ex + ox), Math.round(ey - im.height * es * 0.62 + oy), 22 * es, 16 * es, time + 1500, 28, Math.max(3, es + 1));
+    if (host) N.fx.rustPoints(host, 3, 14).forEach(function (pt) { g.fillStyle = pt.c; g.fillRect(Math.round(edx + pt.x * es), Math.round(edy + pt.y * es), 2 * es, 2 * es); });   // red and yellow spots on the leaves
+    if (f.flash > 0 && !swarm) {
       f.flash -= dt * 2.5;
       g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, f.flash);
       g.drawImage(im, ex - im.width * es / 2 + ox, ey - im.height * es + 2 * es + oy + bob, im.width * es, im.height * es);

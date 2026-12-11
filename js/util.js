@@ -50,6 +50,32 @@
     return m[((y | 0) * im.width + (x | 0)) * 4 + 3] > 10;
   };
 
+  // ---- small effects shared by the nursery and battle screens ----
+  N.fx = {};
+  // A cloud of tiny black specks buzzing around a point (sciarid flies). Drawn straight onto the canvas.
+  N.fx.specks = function (g, cx, cy, rx, ry, time, n, size, alpha) {
+    var t = time / 1000, r = N.rng(77);
+    g.save(); if (alpha != null) g.globalAlpha = alpha;
+    for (var i = 0; i < n; i++) {
+      var a = 2.4 + r() * 3.2, bb = 2 + r() * 3, p = r() * 6.3, q = r() * 6.3, k = 0.45 + r() * 0.55;
+      var x = Math.round(cx + Math.sin(t * a + p) * rx * k), y = Math.round(cy + Math.sin(t * bb + q) * ry * k);
+      g.fillStyle = '#17121c'; g.fillRect(x, y, size, size);
+      if (Math.floor(t * 14 + i) % 3 === 0) { g.fillStyle = 'rgba(210,225,240,0.85)'; g.fillRect(x + size, y - Math.max(1, size >> 1), Math.max(1, size >> 1), Math.max(1, size >> 1)); } // wing flicker
+    }
+    g.restore();
+  };
+  // Where rust spots go on a plant sprite: opaque (leaf) pixels in its upper part, always the same spots for the same plant
+  var rustCache = {};
+  N.fx.rustPoints = function (key, seed, n) {
+    var id = key + '#' + seed + '#' + n; if (rustCache[id]) return rustCache[id];
+    var im = N.IMG[key], r = N.rng(seed * 131 + 7), pts = [], tries = 0, cols = ['#f6d23a', '#f6d23a', '#f0a030', '#e0502a', '#b02a1a'];
+    while (pts.length < n && tries++ < 400) {
+      var x = Math.floor(r() * im.width), y = Math.floor(r() * im.height * 0.7);
+      if (N.opaqueAt(key, x, y) && N.opaqueAt(key, x + 1, y + 1)) pts.push({ x: x, y: y, c: cols[Math.floor(r() * cols.length)] });
+    }
+    return (rustCache[id] = pts);
+  };
+
   // ---- tiny generated sprites (no art exists for these) ----
   function mk(w, h, fn) { var c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d')); return c; }
   function R(g, col, x, y, w, h) { g.fillStyle = col; g.fillRect(x, y, w, h); }
@@ -106,32 +132,12 @@
       R(g, '#2a1c24', 6, 2, 12, 10); R(g, '#2a1c24', 1, 4, 5, 6); R(g, '#2a1c24', 18, 4, 5, 6);
       R(g, '#f2b632', 7, 3, 10, 8); R(g, '#ffd86a', 8, 4, 4, 2); R(g, '#e07a2a', 12, 6, 2, 4); R(g, '#e8d9a8', 2, 5, 4, 4); R(g, '#e8d9a8', 18, 5, 4, 4);
     });
-    I['gen/sciarid'] = mk(46, 34, function (g) {   // a sciarid fly (fungus gnat), drawn pixel by pixel so it stays crisp when enlarged
-      var O = '#2a1c24';
-      function px(x, y, c) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), 1, 1); }
-      function ell(cx, cy, rx, ry, c, ang) {
-        var ca = Math.cos(ang || 0), sa = Math.sin(ang || 0), R = Math.ceil(Math.max(rx, ry)) + 1;
-        for (var y = -R; y <= R; y++) for (var x = -R; x <= R; x++) {
-          var u = x * ca + y * sa, v = -x * sa + y * ca;
-          if ((u * u) / (rx * rx) + (v * v) / (ry * ry) <= 1) px(cx + x, cy + y, c);
-        }
+    I['gen/sciarid'] = mk(46, 34, function (g) {   // a cloud of tiny black specks (sciarid flies), as a still picture
+      var r = N.rng(21);
+      for (var i = 0; i < 17; i++) {
+        var x = 4 + Math.floor(r() * 36), y = 4 + Math.floor(r() * 24);
+        R(g, '#17121c', x, y, 2, 2); if (i % 3 === 0) R(g, 'rgba(210,225,240,0.9)', x + 2, y - 1, 1, 1);
       }
-      function line(x0, y0, x1, y1, c) { var dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, er = dx + dy; for (;;) { px(x0, y0, c); if (x0 === x1 && y0 === y1) break; var e2 = 2 * er; if (e2 >= dy) { er += dy; x0 += sx; } if (e2 <= dx) { er += dx; y0 += sy; } } }
-      // legs (long and thin)
-      [[16, 21, 11, 26, 9, 31], [20, 22, 18, 28, 17, 32], [24, 22, 26, 28, 28, 32], [28, 21, 32, 26, 35, 31]].forEach(function (L) { line(L[0], L[1], L[2], L[3], O); line(L[2], L[3], L[4], L[5], O); });
-      // antennae
-      line(8, 10, 5, 4, O); line(5, 4, 2, 3, O); line(11, 9, 11, 3, O); line(11, 3, 14, 1, O);
-      // outlines, then fills
-      ell(36, 17, 9.5, 5.5, O, 0.12); ell(22, 16, 8, 7, O); ell(10, 17, 6.5, 6.5, O);
-      ell(36, 17, 8.5, 4.5, '#3b3b4a', 0.12); ell(22, 16, 7, 6, '#46465a'); ell(10, 17, 5.5, 5.5, '#34343f');
-      ell(34, 16, 5, 1.6, '#55556b', 0.12); ell(20, 13, 4, 2, '#5f5f78');         // sheen on the abdomen and thorax
-      px(8, 15, '#e04a3a'); px(9, 15, '#e04a3a'); px(8, 16, '#e04a3a'); px(9, 16, '#a82a20'); px(7, 14, '#ffffff'); // eye
-      [[30, 17], [34, 18], [38, 18]].forEach(function (p) { px(p[0], p[1], O); });  // abdomen segments
-      // wings: two translucent, long and angled back
-      ell(28, 7, 14.5, 5.5, O, -0.3); ell(30, 9, 14, 5, O, -0.14);
-      ell(28, 7, 13.5, 4.5, '#cddae8', -0.3); ell(30, 9, 13, 4, '#e6eef6', -0.14);
-      line(19, 8, 38, 2, '#8da2b8'); line(20, 10, 41, 7, '#8da2b8');                  // wing veins
-      ell(24, 6, 4, 1, '#ffffff', -0.3);
     });
     I['gen/sticky'] = mk(20, 30, function (g) {      // yellow sticky card on a stick
       var O = '#2a1c24';

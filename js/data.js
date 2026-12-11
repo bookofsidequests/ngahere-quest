@@ -256,7 +256,7 @@ window.NQ = window.NQ || {};
         baking_soda: A(1, 'A baking soda spray is an old garden fix. It helps a bit.'),
         hand: SP('Wiping it just puffs spores onto the next pot. It spreads!') } },
 
-    sciarid_fly: { kind: 'pest', name: 'Sciarid fly', sprite: 'gen/sciarid', hp: 3,
+    sciarid_fly: { kind: 'pest', name: 'Sciarid fly', sprite: 'gen/sciarid', swarm: true, hp: 3,
       menu: ['trap', 'spray_bottle', 'hand', 'scare'], labels: { trap: 'Hang a sticky trap', spray_bottle: 'Soapy spray', hand: 'Swat them', scare: 'Shoo them away' },
       intro: 'Sciarid flies are hovering over soggy potting mix!', tool: 'sticky trap',
       tip: 'Hang a sticky trap and water that pot less so the mix dries out. A soapy spray or swatting only helps a little.',

@@ -46,7 +46,7 @@
   }
   async function tapOrderBoard() {
     var m = S.money | 0;
-    var items = Object.keys(RIDES).map(function (k) { var r = RIDES[k]; return { value: k, icon: 'vehicles/' + k + '_portrait', label: r.name + ' ($' + r.cost + ')', sub: S.ride === k ? 'You own this one.' : r.sub, disabled: S.ride === k || m < r.cost || (k === 'ebike' && S.ride === 'ute') }; });
+    var items = Object.keys(RIDES).map(function (k) { var r = RIDES[k]; return { value: k, icon: 'vehicles/' + k + '_right_0', wideIcon: true, label: r.name + ' ($' + r.cost + ')', sub: S.ride === k ? 'You own this one.' : r.sub, disabled: S.ride === k || m < r.cost || (k === 'ebike' && S.ride === 'ute') }; });
     var ch = await ui.choose('Order board. You have $' + m, 'Sell grown plants to the nursery trade, then spend it here.', items);
     if (!ch) return; var r = RIDES[ch]; S.money = m - r.cost; S.ride = ch; N.audio.play('good'); ui.hud(); await ui.say(['You bought the ' + r.name.toLowerCase() + '. Tap Ride to hop on.', 'It is quick, but you cannot collect, fight, plant or water while you ride. Hop off to get stuff done.']);
     if (ch === 'ute' && checkC2Unlock()) await ui.say(['The ute is loaded up and ready to haul plants.', 'Head out the east gate of the ngahere. The restoration zone is open, and the nursery has a new shade house.']);

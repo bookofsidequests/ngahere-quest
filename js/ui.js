@@ -68,7 +68,7 @@
       var list = h('div', 'list');
       items.forEach(function (it) {
         var b = h('button', 'row'); if (it.disabled) b.disabled = true;
-        var ico = h('div', 'ico'); if (it.icon) ico.appendChild(imgEl(it.icon, it.iconScale || 1)); b.appendChild(ico);
+        var ico = h('div', 'ico' + (it.wideIcon ? ' wide' : '')); if (it.icon) ico.appendChild(imgEl(it.icon, it.iconScale || 1)); b.appendChild(ico);
         var t = h('div', 'txt', it.label); if (it.sub) t.appendChild(h('small', null, it.sub)); b.appendChild(t);
         b.onclick = function () { if (!it.disabled) { N.audio.play('tap'); close(it.value); } };
         list.appendChild(b);

@@ -1327,6 +1327,10 @@
       { value: 'c2grow', label: 'Chapter 2: finish the plot and grow the forest', sub: 'Fills the plot, makes it weed free, then knock off to see the transformation.' },
       { value: 'c2awa', label: 'Chapter 2: go to the awa', sub: 'Transforms the plot if needed and walks you into the awa.' },
       { value: 'c2crit', label: 'Chapter 2: spot the four new critters' },
+      { value: 'money', label: 'Selling: give $300', sub: 'For testing the order board.' },
+      { value: 'sellplants', label: 'Selling: fill the nursery with grown plants', sub: 'Twelve germinated seedlings, mixed rarity, ready to sell.' },
+      { value: 'ebike', label: 'Vehicles: get the e-bike', sub: 'Adds the Ride button. Opens chapter 2 if the Rat King is beaten.' },
+      { value: 'ute', label: 'Vehicles: get the ute', sub: 'Adds the Ride button, no plant limit.' },
       { value: 'c2seeds', label: 'Chapter 2: grow the shade seeds', sub: 'Four germinated shade seedlings in the shade house pots.' },
       { value: 'c2night', label: 'Chapter 2: run a night on the plot', sub: 'Weeds creep, plants grow, rats raid. Report shows as a toast.' },
       { value: 'c2fill', label: 'Chapter 2: fill and finish the plot', sub: 'All 16 cells planted and grown. Shows the finished look.' }
@@ -1367,6 +1371,13 @@
       }
       if (v === 'c2grow') { G.map = G.maps.nursery; S.map = 'nursery'; G.player.x = 9 * T + 16; G.player.y = 12 * T + 28; G.player.path = []; ui.toast('The plot is full and weed free. Knock off for the night to see it grow up.', 4000); }
       if (v === 'c2awa') { if (!c2().transformed) applyTransform(); G.map = G.maps.awa; S.map = 'awa'; N.audio.scene('ngahere'); G.player.x = 3 * T + 16; G.player.y = 16 * T + 28; G.player.path = []; G.noEnc = 999; spawnDaily(false); ui.toast('In the awa.', 2500); }
+      if (v === 'money') { S.money = (S.money | 0) + 300; ui.hud(); ui.toast('+$300', 1800); }
+      if (v === 'sellplants') {
+        S.stage = Math.max(S.stage, 8); S.potsOut = true;
+        N.SEEDS.forEach(function (sd, i) { var p = S.pots[i]; if (!p.seed) { p.seed = sd.id; p.germ = true; p.prob = null; p.prog = 3; p.hp = 3; S.got[sd.id] = true; } });
+        S.seeds = []; refreshOcc(); ui.toast('The nursery pots are full of grown plants. Tap one to sell.', 3200);
+      }
+      if (v === 'ebike' || v === 'ute') { S.ride = v; if (checkC2Unlock()) ui.toast('Chapter 2 is open.', 2400); else ui.toast('Got the ' + (v === 'ute' ? 'ute' : 'e-bike') + '. Tap Ride.', 2400); ui.hud(); }
       if (v === 'c2crit') { if (!c2().transformed) applyTransform(); N.CRITTERS2.forEach(function (cc) { S.spotted[cc.id] = true; S.buffs[cc.id] = N.TIER[cc.tier].buff; }); applyBuffEffects(); ui.toast('Spotted the four new critters.', 2500); }
       if (v === 'c2seeds') {
         c2().unlocked = true; c2();

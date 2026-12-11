@@ -54,7 +54,7 @@ GitHub Pages, deployed from the root of `main`. Push to `main` and it is live.
 | `assets/` | The pixel sprite pack (see `assets/README.md`) |
 | `qr.png`, `share.html`, `tools/make_qr.py` | QR code for the link |
 | `tools/bump_version.py` | Cache-busting version stamp (run before each push) |
-| `tools/make_rat_king.py` | Draws the detailed Rat King battle portrait and dialogue bust (`assets/bosses/rat_king_battle.png`, `rat_king_portrait.png`) |
+| `tools/convert_rat_king.py` | Builds the Rat King battle sprite and dialogue portrait from the approved mock-up cut-out in `tools/rat_king_source/` |
 | `tools/make_conservationist.py` | Rebuilds the player sprites from `tools/original_ranger/` |
 
 ## Cache busting

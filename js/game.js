@@ -749,7 +749,7 @@
   // ---- the Rat King ----
   async function tapDen() {
     if (!S.denOpen) return;
-    await ui.say(['The log rustles. Something small and very smug steps out.', 'It is the Rat King. Gold crown, red cape, bandaged tail stub. He lost most of his tail to a trap long ago and has never forgiven the nursery.', '"Another do-gooder? My rats have eaten better seedlings than yours, ' + S.name + '."'], { pic: 'bosses/rat_king', name: 'Rat King' });
+    await ui.say(['The log rustles. Something small and very smug steps out.', 'It is the Rat King. Gold crown, red cape, bandaged tail stub. He lost most of his tail to a trap long ago and has never forgiven the nursery.', '"Another do-gooder? My rats have eaten better seedlings than yours, ' + S.name + '."'], { pic: 'bosses/rat_king_portrait', name: 'Rat King' });
     var res = await N.startBattle('rat_king', { bg: 'tiles/forest_floor' });
     if (res.result !== 'win') return;
     S.won = true; N.audio.play('win'); ui.hud();

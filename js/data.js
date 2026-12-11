@@ -267,7 +267,7 @@ window.NQ = window.NQ || {};
       wrong: { scare: 'You wave your arms. The flies find this hilarious.' } },
 
     // ---- the boss ----
-    rat_king: { kind: 'boss', name: 'Rat King', sprite: 'bosses/rat_king', hp: 30,
+    rat_king: { kind: 'boss', name: 'Rat King', sprite: 'bosses/rat_king_battle', hp: 30,
       menu: ['trap', 'barrage', 'fence', 'spray_bottle', 'boot', 'cuppa'], labels: { spray_bottle: 'Spray It' },
       intro: 'The Rat King squares up, bandaged tail stub twitching!', tip: 'Read his next move, then answer it. Set traps at his feet and spring them together.' }
   };

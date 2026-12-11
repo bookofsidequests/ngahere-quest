@@ -116,7 +116,7 @@ All sound is generated in code with the Web Audio API (no audio files). It is of
 
 `tools/cut_shade_parts.py` slices the shade house parts sheet into `assets/shade/`. The shade house map now uses its soil floor, cloth wall panels, posts, bench and props. Gates, the corner and the two whole-room pictures are cut but not used yet.
 
-`tools/cut_partB_sheet.py` slices Elliot's Part B sheet: the four new critters and the stoat replace the placeholders, the stream water tiles were swapped in, then put back to the original pack water, and the awa scenery lives in `assets/awa/`. Not used yet: bank tiles, bridge, gate, gravel, forest floor, the spread-wing moth. Still needs art: the feral cat.
+`tools/cut_partB_sheet.py` slices Elliot's Part B sheet: the four new critters and the stoat replace the placeholders, the sheet water tiles are not used, the game keeps the original pack water, and the awa scenery lives in `assets/awa/`. Not used yet: bank tiles, bridge, gate, gravel, forest floor, the spread-wing moth. Still needs art: the feral cat.
 
 ### Selling plants
 

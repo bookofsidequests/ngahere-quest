@@ -25,10 +25,7 @@ if __name__ == '__main__':
             S = Image.fromarray(np.dstack([np.array(S)[...,:3], np.full((S.height,S.width),255,np.uint8)]),'RGBA')
         else: S = c.shrink(c.cutout(bx, solid=bool(solid)), tw, k)
         c.OUT = 'assets/' + out; made[n] = c.save(n, S)
-    # the water: two frames of the stream, 32px tiles, replacing the old ones
-    for i,bx in enumerate([(18,238,240,405),(258,238,490,405)]):
-        I = c.SRC.crop((bx[0]+8,bx[1]+8,bx[2]-8,bx[3]-8)).resize((32,32),Image.BOX).quantize(colors=24,method=Image.Quantize.MEDIANCUT,dither=Image.Dither.NONE).convert('RGBA')
-        I.save(f'assets/tiles/water_{i}.png')
+    # note: the sheet's stream water tiles are not used. The game keeps the original pack water (assets/tiles/water_0 and water_1).
     W = Image.new('RGBA',(1100,700),(255,0,255,255)); x=y=0; rh=0
     for n,I in made.items():
         if x+I.width>1100: x=0; y+=rh+6; rh=0

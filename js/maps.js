@@ -70,9 +70,14 @@
       m.add(E('fence', 'objects/fence', fcx, 15, { x: cx, y: 15 * T + 30, id: 'fence_b' + k, broken: false }));
     }
     for (y = 2; y < 15; y++) {
-      m.add(E('deco', 'objects/hedge', 0, y));
+      if (y !== 7 && y !== 8) m.add(E('deco', 'objects/hedge', 0, y));
       m.add(E('deco', 'objects/hedge', 19, y));
     }
+    // the gate to the shade house (chapter 2): a fence panel blocks it until the Rat King is beaten
+    var shadeOpen = function () { return !!(N.S && N.S.c2 && N.S.c2.unlocked); };
+    m.add(E('deco', 'objects/fence', 0, 8, { id: 'shadegate' }));
+    m.add(E('deco', 'objects/fence', 1, 8, { id: 'shadeblock', solid: true, cells: [[1, 7], [1, 8]], hidden: shadeOpen }));
+    m.add(E('exit', null, 1, 7, { id: 'exit_shade', cells: [[1, 7], [1, 8]], to: 'shade', spawn: [11, 5], dir: 'left', hidden: function () { return !shadeOpen(); } }));
     // outside trees
     [[2, 0, 'objects/tree_small'], [5, 0, 'objects/tree_fern'], [14, 0, 'objects/tree_small'], [17, 0, 'objects/tree'], [0, 0, 'objects/tree_small'], [19, 0, 'objects/tree_small']]
       .forEach(function (t) { m.add(E('deco', t[2], t[0], t[1])); });
@@ -333,6 +338,25 @@
       if (q < 0.06) m.add(E('deco', decor[Math.floor(rnd() * decor.length)], x, y));
     }
     m.start = [3, 9];
+    return m;
+  };
+
+  // ================= THE SHADE HOUSE (chapter 2) =================
+  // A small room under shade cloth with 8 pots (pot slots 12 to 19). Shade plants grow here; everything else can start here
+  // but has to harden off in the open nursery pots before planting out. Humid, so flies and mildew are more likely.
+  N.buildShade = function () {
+    var W = 14, H = 10, m = new MapObj('shade', W, H, MULCH), x, y;
+    for (x = 0; x < W; x++) { m.wall[x] = 1; m.wall[(H - 1) * W + x] = 1; }
+    for (y = 0; y < H; y++) { m.wall[y * W] = 1; m.wall[y * W + W - 1] = 1; }
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+      if (!m.wall[y * W + x]) continue;
+      m.add(E('deco', (x + y) % 3 === 0 ? 'objects/tree_fern' : 'objects/hedge', x, y));
+    }
+    var cols = [3, 5, 7, 9], rows = [4, 7], slot = 12;
+    for (var rr = 0; rr < 2; rr++) for (var cc = 0; cc < 4; cc++) { m.add(E('pot', 'seedlings/pot_empty', cols[cc], rows[rr], { id: 'pot' + slot, slot: slot, solid: true })); slot++; }
+    m.add(E('deco', 'objects/bench', 11, 2, { solid: true, cells: [[10, 2], [11, 2]] }));
+    m.add(E('exit', null, 13, 5, { id: 'exit_n', cells: [[12, 5], [12, 6]], to: 'nursery', spawn: [2, 7], dir: 'right' }));
+    m.start = [11, 5];
     return m;
   };
 })(window.NQ);

@@ -29,7 +29,8 @@ After the Rat King, a fence comes down at the east end of the ngahere's mid path
 - State lives in `S.c2` (created with defaults if a save does not have it, so old saves load fine). The rules are in the "CHAPTER 2" block of `js/game.js`, the stage and species tables are `N.C2` and `N.SEEDS2` in `js/data.js`, and the map is `N.buildPlot` in `js/maps.js`.
 - The four shade seeds (kawakawa, patē, whauwhaupaku, kōtukutuku) are pickups in the ngahere that only appear once chapter 2 is open. They are not part of `N.SEEDS`, so the chapter 1 counts stay at 12.
 - Placeholder art for now: the plot reuses existing tiles and sprites, and the shade seedlings borrow chapter 1 pictures.
-- Not built yet: the shade house map, the shade rules (strict shade species burning in the sun, hardening off), and the new biome.
+- The shade house: a small map through a gate in the west fence of the nursery (opens after the Rat King), 8 extra pots (pot slots 12 to 19, which are added to `S.pots` once chapter 2 opens). Kawakawa and patē only grow there. Any ordinary seedling can start there but has to be moved to an open nursery pot for two nights to harden off before it can be planted out. Rats and rabbits can not get in, and flies and mildew are about 1.5 times as likely.
+- Not built yet: the new biome, and real art.
 
 ## Run it locally
 
@@ -94,7 +95,7 @@ Everything balance-related is in `js/data.js` (germination nights, buff days, en
 
 ## Testing shortcuts
 
-Add `?debug` to the link (for example `.../ngahere-quest/?debug`) and a yellow Debug button appears in game. It can jump straight to the Rat King, hand out every tool and seed, germinate everything, refill energy, or spot every critter. For chapter 2 it can jump to the restoration plot, grow the four shade seeds, run a night on the plot, or fill and finish the whole plot. Debug games never write to the save.
+Add `?debug` to the link (for example `.../ngahere-quest/?debug`) and a yellow Debug button appears in game. It can jump straight to the Rat King, hand out every tool and seed, germinate everything, refill energy, or spot every critter. For chapter 2 it can jump to the restoration plot or the shade house, grow the four shade seeds, run a night on the plot, or fill and finish the whole plot. Debug games never write to the save.
 
 ## Sound
 

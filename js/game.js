@@ -466,6 +466,15 @@
     ev.preventDefault();
     onTap(toWorld(ev.clientX, ev.clientY));
   });
+  // On phones the click that follows a tap lands on whatever has appeared under the finger. A tap on a pot opens a menu
+  // straight away, so that trailing click used to press a menu option before you could see it. Swallow clicks on
+  // overlays that arrive right after a tap that started on the game canvas.
+  var canvasDown = false, lastCanvasUp = 0;
+  cv.addEventListener('pointerdown', function () { canvasDown = true; }, true);
+  ['pointerup', 'pointercancel'].forEach(function (t) { window.addEventListener(t, function () { if (canvasDown) { canvasDown = false; lastCanvasUp = performance.now(); } }, true); });
+  document.addEventListener('click', function (ev) {
+    if (performance.now() - lastCanvasUp < 450 && ev.target.closest && ev.target.closest('.overlay, #dialog, #battle, #modal')) { ev.stopPropagation(); ev.preventDefault(); }
+  }, true);
   function hitEnt(w) {
     var m = G.map, best = null, bestY = -1e9;
     m.ents.forEach(function (e) {

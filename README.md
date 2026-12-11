@@ -120,13 +120,13 @@ All sound is generated in code with the Web Audio API (no audio files). It is of
 
 ### Selling plants
 
-After the Rat King, tap a grown plant in a nursery or shade house pot and choose Sell. The seed is used up, so you find another (seed trees can be shaken again and seeds regrow on the forest floor). Common pays $6, rare $14, ultra rare $30; selling the same species again in one day pays less (down to a quarter). Chapter 1 progress is kept. Spend money at the order board by the shed: e-bike ($50, about a third faster, and it carries one plant a day to the restoration zone) or ute ($150, nearly twice as fast). Chapter 2 (restoration plot and shade house) opens once the Rat King is beaten, so you can clear and prepare the plot. Planting out needs wheels: an e-bike (one plant a day) or a ute (no limit). Saves from before this change that already unlocked chapter 2 keep it. Placeholder board art.
+After the Rat King, tap a grown plant in a nursery or shade house pot and choose Sell. The seed is used up, so you find another (seed trees can be shaken again and seeds regrow on the forest floor). Common pays $6, rare $14, ultra rare $30; selling the same species again in one day pays less (down to a quarter). Chapter 1 progress is kept. Spend money at the order board by the shed: e-bike ($200, about a third faster, and it carries one plant a day to the restoration zone) or ute ($600, nearly twice as fast). Chapter 2 (restoration plot and shade house) opens once the Rat King is beaten, so you can clear and prepare the plot. Planting out needs wheels: an e-bike (one plant a day) or a ute (no limit). Saves from before this change that already unlocked chapter 2 keep it. Placeholder board art.
 
 ### Riding
 
 Once you own an e-bike or ute a Ride button appears (Hop off when mounted). While riding you move faster (e-bike a third, ute 70%), wandering pests and ambush clumps leave you alone, and you cannot collect, fight, plant, water or open chests (tap anything and it says to hop off first). The order board and the knock off bench still work. The Ride button is hidden in the nursery and the shade house, and you hop off automatically when you walk into either. Art: `tools/cut_vehicles.py` cuts the vehicle sheet (it has a checkerboard baked in) into `assets/vehicles/`.
 
-Debug menu extras: give $300, fill the nursery with grown plants (for selling), get the e-bike, get the ute.
+Debug menu extras: give $1000, fill the nursery with grown plants (for selling), get the e-bike, get the ute.
 
 ### The grown forest
 

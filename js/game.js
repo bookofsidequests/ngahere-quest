@@ -17,7 +17,7 @@
   N.spotCount = function () { return N.CRITTERS.filter(function (c) { return S.spotted[c.id]; }).length; };   // chapter 1 critters only
   N.seedsFound = function () { return N.SEEDS.filter(function (s) { return S.got[s.id]; }).length; };   // the four chapter 2 shade seeds are not counted
   // selling: rarer plants pay more, and selling the same species again in one day pays less
-  var PRICE = { common: 6, rare: 14, ultra: 30 }, RIDES = { ebike: { name: 'E-bike', cost: 50, sub: 'A third faster. Carries one plant a day to the restoration zone.' }, ute: { name: 'Ute', cost: 150, sub: 'Nearly twice as fast, and it hauls plants for big restoration jobs.' } };
+  var PRICE = { common: 6, rare: 14, ultra: 30 }, RIDES = { ebike: { name: 'E-bike', cost: 200, sub: 'A third faster. Carries one plant a day to the restoration zone.' }, ute: { name: 'Ute', cost: 600, sub: 'Nearly twice as fast, and it hauls plants for big restoration jobs.' } };
   function priceOf(id) { var n = (S.soldToday && S.soldToday[id]) || 0; return Math.max(1, Math.round(PRICE[N.seed[id].tier] * Math.max(0.25, 1 - 0.25 * n))); }
   async function sellPlant(e, p) {
     var sd = N.seed[p.seed], pr = priceOf(sd.id);
@@ -1366,7 +1366,7 @@
       { value: 'c2grow', label: 'Chapter 2: finish the plot and grow the forest', sub: 'Fills the plot, makes it weed free, then knock off to see the transformation.' },
       { value: 'c2awa', label: 'Chapter 2: go to the awa', sub: 'Transforms the plot if needed and walks you into the awa.' },
       { value: 'c2crit', label: 'Chapter 2: spot the four new critters' },
-      { value: 'money', label: 'Selling: give $300', sub: 'For testing the order board.' },
+      { value: 'money', label: 'Selling: give $1000', sub: 'For testing the order board.' },
       { value: 'sellplants', label: 'Selling: fill the nursery with grown plants', sub: 'Twelve germinated seedlings, mixed rarity, ready to sell.' },
       { value: 'ebike', label: 'Vehicles: get the e-bike', sub: 'Adds the Ride button. Opens chapter 2 if the Rat King is beaten.' },
       { value: 'ute', label: 'Vehicles: get the ute', sub: 'Adds the Ride button, no plant limit.' },
@@ -1410,7 +1410,7 @@
       }
       if (v === 'c2grow') { G.map = G.maps.nursery; S.map = 'nursery'; G.player.x = 9 * T + 16; G.player.y = 12 * T + 28; G.player.path = []; ui.toast('The plot is full and weed free. Knock off for the night to see it grow up.', 4000); }
       if (v === 'c2awa') { if (!c2().transformed) applyTransform(); G.map = G.maps.awa; S.map = 'awa'; N.audio.scene('ngahere'); G.player.x = 3 * T + 16; G.player.y = 16 * T + 28; G.player.path = []; G.noEnc = 999; spawnDaily(false); ui.toast('In the awa.', 2500); }
-      if (v === 'money') { S.money = (S.money | 0) + 300; ui.hud(); ui.toast('+$300', 1800); }
+      if (v === 'money') { S.money = (S.money | 0) + 1000; ui.hud(); ui.toast('+$1000', 1800); }
       if (v === 'sellplants') {
         S.stage = Math.max(S.stage, 8); S.potsOut = true; S.won = true;
         N.SEEDS.forEach(function (sd, i) { var p = S.pots[i]; if (!p.seed) { p.seed = sd.id; p.germ = true; p.prob = null; p.prog = 3; p.hp = 3; S.got[sd.id] = true; } });

@@ -313,6 +313,13 @@
     var alpha = f.dead ? Math.max(0, 1 - (b.t - (b.deadAt || (b.deadAt = b.t))) * 1.5) : 1;
     g.save(); g.globalAlpha = alpha;
     var bob = b.def.kind === 'boss' ? 0 : idle;
+    if (b.def.kind === 'weed' && b.spread > 0 && !swarm && !host) {   // each time it spreads, another copy of the weed pops up beside it
+      for (var sk = 0; sk < b.spread; sk++) {
+        var sdx = (sk % 2 ? 1 : -1) * Math.round(im.width * es * 0.62), sc = 0.82, sw = Math.round(im.width * es * sc), sh = Math.round(im.height * es * sc);
+        var sbob = Math.round(Math.sin(time / 380 + sk * 1.7) * 2);
+        g.drawImage(im, Math.round(ex + sdx - sw / 2 + ox * 0.5), Math.round(ey - sh + 2 * es - 4 + sbob), sw, sh);
+      }
+    }
     var edx = ex - im.width * es / 2 + ox, edy = ey - im.height * es + 2 * es + oy + bob;
     g.drawImage(im, edx, edy, im.width * es, im.height * es);
     if (swarm) {   // the cloud of flies buzzes over the pot

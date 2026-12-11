@@ -131,3 +131,5 @@ Debug menu extras: give $300, fill the nursery with grown plants (for selling), 
 ### The grown forest
 
 When the plot transforms, the planting grid disappears and the whole map becomes dense forest with a dirt trail west to east (to the awa). Each morning there is a 70% chance that one of the species you planted has grown into a tree somewhere in the forest (`S.c2.grove`). Shake it for seeds like any seed tree (seeds are renewable after the Rat King).
+
+When a weed spreads in battle, a copy of it now pops up beside it on the battle screen (up to two), and the same number of new weeds appear on the map afterwards. Running away does not stop the spread.

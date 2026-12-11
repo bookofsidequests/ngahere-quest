@@ -706,7 +706,7 @@
   async function fightWeed(e) {
     var res = await N.startBattle(e.enemy, { bg: bgFor() });
     if (res.result === 'faint') return; // you collapse; the pass-out takes over
-    if (res.result === 'flee') { G.noEnc = 3; return; }
+    if (res.result === 'flee') { G.noEnc = 3; if (res.spread) spreadWeed(e, res.spread); return; }   // run away and it still spreads
     e.dead = true; S.stats.weeds++; refreshOcc(); N.audio.play('good');
     if (e.id === 'tutWeed') { setStage(2); await ui.say(['Nice work! Now head through the gate at the top of the nursery.', 'Somewhere in the ngahere a seed is waiting. Find it and bring it back.']); }
     if (res.spread) spreadWeed(e, res.spread);
@@ -716,7 +716,7 @@
     if (res.result === 'faint') return;
     if (res.result === 'flee') { G.noEnc = 6; return; }
     e.dead = true; S.stats.pests++; refreshOcc(); N.audio.play('good');
-    if (res.spread) ui.toast('Careful, it spread!');
+    if (res.spread) spreadWeed(e, res.spread);
   }
   async function ambushFight(e) {
     if (G.busy || ui.blocking) return;
@@ -728,7 +728,7 @@
       if (res.result === 'faint') return;
       if (res.result === 'flee') { G.noEnc = 6; return; }
       S.stats.pests++; N.audio.play('good');
-      if (res.spread) ui.toast('Careful, it spread!');
+      if (res.spread) { var apc = pcell(); spreadWeed({ tx: apc[0], ty: apc[1], enemy: enemy }, res.spread); }   // the ones that spread really do multiply: new weeds appear nearby
     } finally { G.busy = false; ui.hud(); if (!N.battleActive()) N.save(); }
   }
   function assignAmbush() {

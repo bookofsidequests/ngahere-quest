@@ -36,6 +36,20 @@ def mask(fn):
     return np.array(im) > 127
 
 
+def rot_ellipse(cx, cy, rx, ry, deg):
+    im = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(im).ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=255)
+    return np.array(im.rotate(deg, center=(cx, cy), resample=Image.NEAREST)) > 127
+
+
+def capsule(x0, y0, x1, y1, r):
+    def f(d):
+        d.line([(x0, y0), (x1, y1)], fill=255, width=2 * r + 1)
+        d.ellipse([x0 - r, y0 - r, x0 + r, y0 + r], fill=255)
+        d.ellipse([x1 - r, y1 - r, x1 + r, y1 + r], fill=255)
+    return mask(f)
+
+
 def dilate(m):
     o = m.copy()
     o[1:, :] |= m[:-1, :]; o[:-1, :] |= m[1:, :]; o[:, 1:] |= m[:, :-1]; o[:, :-1] |= m[:, 1:]
@@ -77,28 +91,38 @@ def dot(x, y, col):
 
 
 # ------------------------------------------------------------------ back layers
-# bandaged tail stub peeking out at the bottom right (he lost most of it to a trap)
-tail = mask(lambda d: d.polygon([(94, 106), (108, 112), (113, 127), (97, 131)], fill=255))
-paint(tail, FUR, r=3, tex=0.08)
-stripe = mask(lambda d: (d.polygon([(98, 104), (111, 110), (110, 116), (97, 111)], fill=255), d.polygon([(100, 118), (113, 122), (112, 128), (99, 124)], fill=255)))
-paint(stripe & tail, BAND, r=2, outline=False)
-for (x, y) in ((101, 108), (107, 111), (104, 122), (109, 124)):
-    dot(x, y, hx('#c8607a'))                          # a hint of red where it was patched
-tip = mask(lambda d: d.ellipse([105, 104, 114, 112], fill=255))
-paint(tip, PINK, r=2)
-
 # cape, seen behind and around him
 cape_back = mask(lambda d: d.ellipse([10, 50, 110, 128], fill=255))
 paint(cape_back, CAPE, r=7, tex=0.05, bias=-0.05)
 
-# big round rat ears
-for cx in (36, 84):
-    ear = mask(lambda d, cx=cx: d.ellipse([cx - 16, 4, cx + 16, 38], fill=255))
-    paint(ear, FUR, r=5, tex=0.06)
-    inner = mask(lambda d, cx=cx: d.ellipse([cx - 10, 10, cx + 10, 33], fill=255))
-    paint(inner, PINK, r=4, outline=False)
-    for k in range(3):                                # a few ear hairs
-        dot(cx - 4 + k * 4, 14 + k % 2, PINK[1])
+# bandaged tail stub sticking out on the right, drawn over the cape so the wraps can be read
+stub = capsule(96, 127, 109, 114, 6)
+paint(stub, FUR, r=3, tex=0.06)
+for (cx, cy) in ((99, 124), (103, 120), (107, 116)):                          # three wraps of bandage
+    wrap = capsule(cx - 4, cy - 4, cx + 4, cy + 4, 2) & stub
+    paint(wrap, BAND, r=1, outline=False)
+    line(cx - 4, cy - 4, cx + 4, cy + 4, hx('#b8b8c6'))
+loose = capsule(110, 117, 116, 124, 1)                                       # a loose end of bandage hanging off
+paint(loose, BAND, r=1)
+dot(112, 111, hx('#c8607a')); dot(113, 111, hx('#f6a0b4')); dot(111, 112, hx('#f6a0b4'))   # the pink tip peeking out
+dot(102, 121, hx('#d8503c')); dot(106, 117, hx('#d8503c'))                    # a little red where it was patched
+
+# rat ears: large, thin and tilted outward, mostly pink skin with only a narrow rim of fur
+import math
+for cx, deg in ((28, 24), (92, -24)):
+    ear = rot_ellipse(cx, 26, 15, 20, deg)
+    paint(ear, FUR, r=4, tex=0.05)
+    inner = rot_ellipse(cx, 28, 12, 17, deg)
+    paint(inner, PINK, r=5, outline=False, bias=0.1)
+    rad = math.radians(deg)
+    def rp(dx, dy, cx=cx, rad=rad):
+        return (int(round(cx + dx * math.cos(rad) - dy * math.sin(rad))), int(round(28 + dx * math.sin(rad) + dy * math.cos(rad))))
+    for off in (-5, 0, 5):                              # fold lines running up the ear
+        p0, p1 = rp(off, 14), rp(off * 0.6, -12)
+        line(p0[0], p0[1], p1[0], p1[1], PINK[0])
+    for k in range(4):                                  # fine hairs along the inner rim
+        hp = rp(-9 + k * 6, -16 + abs(k - 1.5) * 1.6)
+        dot(hp[0], hp[1], FUR[3])
 
 # ------------------------------------------------------------------ body
 body = mask(lambda d: d.ellipse([20, 58, 100, 128], fill=255))
@@ -108,43 +132,63 @@ paint(belly, CREAM, r=8, outline=False, tex=0.04, bias=0.05)
 for (x, y) in ((50, 98), (60, 104), (70, 96), (55, 112), (66, 114), (60, 90)):  # belly fur flecks
     dot(x, y, CREAM[1]); dot(x + 1, y, CREAM[1])
 
-# feet
-for cx in (46, 74):
-    foot = mask(lambda d, cx=cx: d.ellipse([cx - 13, 121, cx + 13, 133], fill=255))
+# hind feet: long and narrow, chunky toes, little dark claws
+for cx, tilt in ((44, -1), (76, 1)):
+    foot = mask(lambda d, cx=cx: d.ellipse([cx - 13, 121, cx + 13, 131], fill=255))
     paint(foot, PINK, r=3)
-    for k in (-6, 0, 6):
-        line(cx + k, 128, cx + k, 131, PINK[1])      # toes
+    for k in range(4):
+        tx = int(cx - 9 + k * 6)
+        paint(capsule(tx, 128, tx + tilt * (k - 1) // 2, 133, 2), PINK, r=1)
+        dot(tx + tilt * (k - 1) // 2, 135, OUT)
+    line(cx - 8, 124, cx + 8, 124, PINK[3])             # a highlight along the top of the foot
 
 # arms and hands
 arm_l = mask(lambda d: d.ellipse([10, 68, 36, 116], fill=255))
 paint(arm_l, FUR, r=5, tex=0.08)
 arm_r = mask(lambda d: d.ellipse([84, 68, 110, 116], fill=255))
 paint(arm_r, FUR, r=5, tex=0.08)
-hand_r = mask(lambda d: d.ellipse([88, 100, 108, 118], fill=255))
-paint(hand_r, PINK, r=3)
-for k in (92, 97, 102):
-    line(k, 112, k, 115, PINK[1])
-# cheese wedge in the left hand
-cheese = mask(lambda d: d.polygon([(3, 113), (19, 100), (29, 115), (25, 122), (6, 122)], fill=255))
+# right paw: open, resting on his belly, four slender fingers
+palm_r = mask(lambda d: d.ellipse([86, 92, 104, 106], fill=255))
+for fx0, fy0, fx1, fy1 in ((89, 102, 87, 112), (93, 104, 92, 115), (97, 104, 98, 115), (101, 102, 103, 111)):
+    paint(capsule(fx0, fy0, fx1, fy1, 2), PINK, r=1)
+    dot(fx1, fy1 + 3, OUT)                              # claw
+paint(palm_r, PINK, r=3)
+dot(93, 99, PINK[3]); dot(94, 99, PINK[3])
+# left paw holding a wedge of cheese: palm first, cheese in front, then the fingers curl over it
+palm_l = mask(lambda d: d.ellipse([14, 106, 32, 120], fill=255))
+paint(palm_l, PINK, r=3)
+cheese = mask(lambda d: d.polygon([(3, 100), (22, 88), (32, 106), (28, 117), (6, 117)], fill=255))
 paint(cheese, CHEESE, r=3)
-for (x, y, rr) in ((13, 111, 2), (20, 114, 2), (10, 117, 1)):
+for (x, y, rr) in ((14, 103, 2), (22, 107, 2), (11, 111, 1), (24, 113, 1)):
     hole = mask(lambda d, x=x, y=y, rr=rr: d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=255))
     canvas[hole & cheese] = CHEESE[0]
-hand_l = mask(lambda d: d.ellipse([12, 104, 30, 120], fill=255))
-paint(hand_l, PINK, r=3)
-line(19, 107, 19, 110, PINK[1]); line(23, 108, 23, 111, PINK[1])   # fingers over the cheese
+for fx0, fy0, fx1, fy1 in ((18, 112, 9, 111), (19, 116, 10, 117), (21, 119, 14, 122)):
+    paint(capsule(fx0, fy0, fx1, fy1, 2), PINK, r=1)
+    dot(fx1 - 2, fy1, OUT)                              # claws curling round the cheese
+paint(capsule(27, 109, 24, 103, 2), PINK, r=1)          # thumb on top
+dot(24, 101, OUT)
 
-# ------------------------------------------------------------------ cape front: collar, fur trim, clasp
-collar = mask(lambda d: d.ellipse([22, 60, 98, 96], fill=255))
-paint(collar, CAPE, r=6, tex=0.04)
-trim = mask(lambda d: d.ellipse([20, 70, 100, 98], fill=255)) & ~mask(lambda d: d.ellipse([20, 62, 100, 85], fill=255))
-paint(trim, FLUFF, r=3)
-for x in range(26, 96, 9):                              # ermine tails
-    y = int(round(76 + 14 * (1 - ((x - 60) / 40.0) ** 2) ** 0.5 * 0.9)) + 2
+# ------------------------------------------------------------------ cape front: mantle and ermine stole
+mantle = mask(lambda d: d.ellipse([18, 58, 102, 104], fill=255))
+paint(mantle, CAPE, r=6, tex=0.04)
+# the stole: a thick crescent of white fur draped from each shoulder and meeting in front of the neck
+stole = mask(lambda d: d.ellipse([27, 58, 93, 88], fill=255)) & ~mask(lambda d: d.ellipse([37, 48, 83, 75], fill=255))
+paint(stole, FLUFF, r=3)
+# the two hanging ends of the stole, falling from the clasp down his chest
+for x0, x1 in ((55, 51), (65, 69)):
+    end = capsule(x0, 86, x1, 106, 4)
+    paint(end, FLUFF, r=2)
+    for yy in (94, 101):
+        xx = int(round(x0 + (x1 - x0) * (yy - 86) / 20.0))
+        dot(xx, yy, OUT); dot(xx, yy + 1, OUT)
+    dot(x1, 108, OUT); dot(x1, 109, OUT)                      # black ermine tip at the end
+for k in range(7):                                      # ermine tails (little black tips) along the stole
+    ang = math.radians(14 + k * 25.5)
+    x = int(round(60 + 26 * math.cos(ang))); y = int(round(70 + 15 * math.sin(ang)))
     dot(x, y, OUT); dot(x, y + 1, OUT); dot(x + 1, y + 1, OUT)
-clasp = mask(lambda d: d.ellipse([53, 72, 67, 84], fill=255))
+clasp = mask(lambda d: d.ellipse([54, 78, 66, 90], fill=255))
 paint(clasp, GOLD, r=2)
-dot(60, 78, hx('#d8503c')); dot(59, 77, hx('#ffffff'))
+dot(60, 83, hx('#d8503c')); dot(59, 82, hx('#ffffff'))
 
 # ------------------------------------------------------------------ head
 head = mask(lambda d: d.ellipse([28, 16, 92, 62], fill=255))

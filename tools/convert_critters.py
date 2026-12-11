@@ -38,8 +38,8 @@ def kmeans(pts, k, iters=12):
     return cen
 
 
-def convert(name, scale, ref_size):
-    im = Image.open(f'{SRC}/{name}.png').convert('RGBA')
+def convert(name, scale, ref_size, src=SRC, all_green=False, k=K):
+    im = Image.open(f'{src}/{name}.png').convert('RGBA')
     tw, th = ref_size
     f = scale * (tw * th / (im.width * im.height)) ** 0.5   # keep the same visual area as the current sprite
     w, h = max(8, round(im.width * f)), max(8, round(im.height * f))
@@ -57,10 +57,10 @@ def convert(name, scale, ref_size):
         sz = ndi.sum(mask, lb, range(1, nl + 1))
         mask = np.isin(lb, [i + 1 for i, v in enumerate(sz) if v >= 0.06 * sz.max()])
     L = lab(rgb)
-    cen = kmeans(L[mask], K)
+    cen = kmeans(L[mask], k)
     key = ((L[:, :, None] - cen[None, None]) ** 2).sum(-1).argmin(-1)
     # palette colour = mean source colour of the pixels in each cluster
-    pal = np.array([rgb[mask & (key == j)].mean(0) if (mask & (key == j)).any() else (0, 0, 0) for j in range(K)])
+    pal = np.array([rgb[mask & (key == j)].mean(0) if (mask & (key == j)).any() else (0, 0, 0) for j in range(k)])
     H, W = mask.shape
     for _ in range(2):                                       # remove isolated pixels
         for y in range(H):
@@ -73,6 +73,7 @@ def convert(name, scale, ref_size):
         lime = p[1] > 170 and p[1] > p[2] + 100 and p[1] > p[0] - 10
         green = p[1] > p[0] + 4 and p[1] > p[2] + 30
         magenta = p[0] > p[1] + 30 and p[2] > p[1] + 30
+        if all_green: return False                        # weeds: every colour (pink flowers, lime leaves) is real
         return lime or magenta or (green and name not in KEEP_GREEN)
     bad = np.array([is_bad(p) for p in pal])
     badpx = mask & bad[key]
@@ -80,8 +81,8 @@ def convert(name, scale, ref_size):
         _, (iy, ix) = ndi.distance_transform_edt(~(mask & ~badpx), return_indices=True)
         key = np.where(badpx, key[iy, ix], key)
     # plug see-through holes inside the sprite (bits the cut-out step removed by mistake), using the nearest non-outline colour
-    counts0 = np.bincount(key[mask], minlength=K)
-    ol0 = min([j for j in range(K) if counts0[j] >= 0.01 * mask.sum()], key=lambda j: pal[j] @ np.array([0.3, 0.59, 0.11]))
+    counts0 = np.bincount(key[mask], minlength=k)
+    ol0 = min([j for j in range(k) if counts0[j] >= 0.01 * mask.sum()], key=lambda j: pal[j] @ np.array([0.3, 0.59, 0.11]))
     holes, nh = ndi.label(~mask)
     for i in range(1, nh + 1):
         hm = holes == i
@@ -97,9 +98,9 @@ def convert(name, scale, ref_size):
         if notch.any():
             _, (iy, ix) = ndi.distance_transform_edt(~mask, return_indices=True)
             key = np.where(notch, key[iy, ix], key); mask = mask | notch
-    counts = np.bincount(key[mask], minlength=K)
+    counts = np.bincount(key[mask], minlength=k)
     lum_p = pal @ np.array([0.3, 0.59, 0.11])
-    cand = [j for j in range(K) if counts[j] >= 0.01 * mask.sum()]
+    cand = [j for j in range(k) if counts[j] >= 0.01 * mask.sum()]
     ol = min(cand, key=lambda j: lum_p[j])                   # darkest well-used colour = the outline colour
     ring = mask & ~ndi.binary_erosion(mask, structure=cross.astype(bool) | np.array([[0, 0, 0], [0, 1, 0], [0, 0, 0]], bool), border_value=0)
     if name == 'duck':                                       # leave the pond's soft edge alone

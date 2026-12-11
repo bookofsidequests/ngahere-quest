@@ -1059,8 +1059,8 @@
     return S.c2;
   }
   function stageOfSpecies(id) { var st = N.C2.stages; for (var i = 0; i < st.length; i++) if (st[i].species.indexOf(id) >= 0) return st[i].n; return 1; }
-  function growthOf(cell) { var tier = N.seed[cell.sp].tier; return cell.nights * (tier === 'common' ? 1 : (tier === 'rare' ? 0.75 : 0.6)); }
-  function lookStage(cell) { var gr = growthOf(cell); return gr < 2 ? 0 : (gr < 4 ? 1 : (gr < 6 ? 2 : 3)); }
+  function growthOf(cell) { var tier = N.seed[cell.sp].tier; return cell.nights * (tier === 'common' ? 1 : (tier === 'rare' ? 0.9 : 0.8)); }   // rare plants grow a little slower
+  function lookStage(cell) { var gr = growthOf(cell), l = gr < 2 ? 0 : (gr < 4 ? 1 : (gr < 6 ? 2 : 3)); return (l < 1 && isEstablished(cell)) ? 1 : l; }   // an established plant never looks like a bare seedling
   function isEstablished(cell) { return cell.st === 'planted' && cell.nights >= 2 && cell.weed < 2; }
   function stageInfo(n) {
     var st = N.C2.stages[n - 1], est = 0, planted = 0;
@@ -1096,8 +1096,8 @@
   function drawCellPlant(e) {
     var c = c2(), cell = c.cells[e.slot]; if (cell.st !== 'planted') return;
     var look = lookStage(cell), key, sc = 1;
-    if (look === 0) key = 'seedlings/pot_sprout_ground'; else if (look === 1) key = 'seedlings/pot_young_ground';
-    else { key = N.matureKey(cell.sp); var m0 = N.IMG[key]; if (m0) { sc = Math.min(1, 84 / m0.width); if (look === 2) sc *= 0.6; } }
+    if (look === 0) key = 'seedlings/pot_sprout_ground';
+    else { key = N.matureKey(cell.sp); var m0 = N.IMG[key]; if (m0) { sc = Math.min(1, 84 / m0.width) * (look === 1 ? 0.45 : (look === 2 ? 0.72 : 1)); } }   // the same plant, growing up
     var im = N.IMG[key]; if (!im) return;
     var w = Math.round(im.width * sc), h = Math.round(im.height * sc), ax = e.x - G.cam.x, ay = e.y - 6 - G.cam.y;
     g.drawImage(im, Math.round(ax - w / 2), Math.round(ay - h + 2), w, h);

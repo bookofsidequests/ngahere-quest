@@ -1014,19 +1014,21 @@
         var nearRust = nb.some(function (s) { return S.pots[s].prob === 'myrtle_rust'; });
         var nearFly = nb.some(function (s) { return S.pots[s].prob === 'sciarid_fly'; });
         var planted = p.seed && !p.germ, myrtle = isMyrtle(p);
-        if (planted && nearMildew && r < 0.4) p.prob = 'powdery_mildew';
+        var damp = !!p.seed && (!p.germ || p.water > 0);   // flies love damp soil: seedlings still coming up, or pots that were watered lately
+        var humid = !!p.seed;                              // mildew can settle on any seedling, grown or not, but likes the young ones best
+        if (humid && nearMildew && r < (planted ? 0.4 : 0.25)) p.prob = 'powdery_mildew';
         else if (myrtle && nearRust && r < 0.5) p.prob = 'myrtle_rust';
-        else if (p.seed && nearFly && r < 0.25) p.prob = 'sciarid_fly';
+        else if (damp && nearFly && r < 0.2) p.prob = 'sciarid_fly';
         else if (myrtle && r < 0.12) p.prob = 'myrtle_rust';          // only mānuka and kānuka, seedlings too
         else if (r < 0.07) p.prob = N.pick(N.NURSERY_WEEDS);
-        else if (planted && r < 0.11) p.prob = 'powdery_mildew';
-        else if (p.seed && r < 0.14) p.prob = 'sciarid_fly';
+        else if (humid && r < (planted ? 0.11 : 0.105)) p.prob = 'powdery_mildew';   // young seedlings about 4% a night, grown ones about 3.5%
+        else if (damp && r < 0.14) p.prob = 'sciarid_fly';
         else if (planted && !buff('duck') && r < 0.18) p.prob = 'snail';
       });
       var missing = ['liverwort', 'moss', 'oxalis', 'powdery_mildew', 'myrtle_rust', 'snail', 'sciarid_fly'].filter(function (id) { return !S.learned[id] && !(id === 'snail' && buff('duck')); });
       if (S.day >= 3 && missing.length && problemCount() < 4 && Math.random() < 0.5) {
         var want = missing[Math.floor(Math.random() * missing.length)], isWeed = N.ENEMIES[want].kind === 'weed';
-        var cands = S.pots.map(function (p, i) { return i; }).filter(function (i) { var p = S.pots[i]; if (!potVisible(i) || p.prob) return false; if (isWeed) return true; if (want === 'myrtle_rust') return isMyrtle(p); if (want === 'sciarid_fly') return !!p.seed; return p.seed && !p.germ; });
+        var cands = S.pots.map(function (p, i) { return i; }).filter(function (i) { var p = S.pots[i]; if (!potVisible(i) || p.prob) return false; if (isWeed) return true; if (want === 'myrtle_rust') return isMyrtle(p); if (want === 'sciarid_fly') return !!p.seed && (!p.germ || p.water > 0); if (want === 'powdery_mildew') return !!p.seed; return p.seed && !p.germ; });
         if (cands.length) S.pots[cands[Math.floor(Math.random() * cands.length)]].prob = want;
       }
       var added = S.pots.filter(function (p) { return p.prob; }).length;

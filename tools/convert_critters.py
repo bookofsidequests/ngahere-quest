@@ -79,11 +79,15 @@ def convert(name, scale, ref_size):
     if badpx.any() and (mask & ~badpx).any():
         _, (iy, ix) = ndi.distance_transform_edt(~(mask & ~badpx), return_indices=True)
         key = np.where(badpx, key[iy, ix], key)
-    holes, nh = ndi.label(~mask)                              # plug tiny see-through holes (removed specks) inside the sprite
+    # plug see-through holes inside the sprite (bits the cut-out step removed by mistake), using the nearest non-outline colour
+    counts0 = np.bincount(key[mask], minlength=K)
+    ol0 = min([j for j in range(K) if counts0[j] >= 0.01 * mask.sum()], key=lambda j: pal[j] @ np.array([0.3, 0.59, 0.11]))
+    holes, nh = ndi.label(~mask)
     for i in range(1, nh + 1):
         hm = holes == i
-        if hm.sum() <= 6 and not (hm[0].any() or hm[-1].any() or hm[:, 0].any() or hm[:, -1].any()):
-            _, (iy, ix) = ndi.distance_transform_edt(~mask, return_indices=True)
+        if hm.sum() <= 80 and not (hm[0].any() or hm[-1].any() or hm[:, 0].any() or hm[:, -1].any()):
+            src = mask & (key != ol0)
+            _, (iy, ix) = ndi.distance_transform_edt(~src, return_indices=True)
             key = np.where(hm, key[iy, ix], key); mask = mask | hm
     # --- outline clean-up: close 1px notches, then repaint the outer ring in one dark outline colour ---
     cross = np.array([[0, 1, 0], [1, 0, 1], [0, 1, 0]])

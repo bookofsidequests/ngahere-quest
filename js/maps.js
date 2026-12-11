@@ -398,16 +398,16 @@
     // reeds along both banks (not on the bridge or the doorway)
     for (x = 2; x < W - 2; x += 2) {
       if (x >= 13 && x <= 17) continue;
-      m.add(E('deco', 'objects/carex_edge', x, 7, { y: 7 * T + 34, x: x * T + 16 }));
-      m.add(E('deco', 'objects/carex_edge', x + 1, 12, { y: 12 * T + 30, x: (x + 1) * T + 16 }));
+      m.add(E('deco', 'awa/cattail', x, 7, { y: 7 * T + 34, x: x * T + 16 }));
+      m.add(E('deco', 'awa/cattail', x + 1, 12, { y: 12 * T + 30, x: (x + 1) * T + 16 }));
     }
     // logs and rocks for the weta, driftwood, mossy boulders
-    m.add(E('deco', 'objects/log', 7, 4, { solid: true, cells: [[6, 4], [7, 4]] }));
-    m.add(E('deco', 'objects/log', 24, 3, { solid: true, cells: [[23, 3], [24, 3]] }));
-    m.add(E('deco', 'objects/log', 10, 18, { solid: true, cells: [[9, 18], [10, 18]] }));
-    [[5, 14], [20, 15], [27, 17], [12, 5], [28, 6]].forEach(function (p) { m.add(E('deco', 'objects/rock', p[0], p[1], { solid: true })); });
+    m.add(E('deco', 'awa/log', 7, 4, { solid: true, cells: [[6, 4], [7, 4]] }));
+    m.add(E('deco', 'awa/log2', 24, 3, { solid: true, cells: [[23, 3], [24, 3]] }));
+    m.add(E('deco', 'awa/log', 10, 18, { solid: true, cells: [[9, 18], [10, 18]] }));
+    [[5, 14], [20, 15], [27, 17], [12, 5], [28, 6]].forEach(function (p) { m.add(E('deco', ['awa/rock_big', 'awa/rocks_moss', 'awa/rocks_small'][(p[0] + p[1]) % 3], p[0], p[1], { solid: true })); });
     // scenery
-    var decor = ['objects/fern', 'objects/carex', 'objects/toetoe', 'objects/tree_fern', 'objects/tussock', 'objects/tree_small'];
+    var decor = ['awa/fern_big', 'awa/fern_small', 'awa/mushrooms', 'awa/leaf', 'awa/cattail_small', 'objects/toetoe', 'objects/tree_fern', 'awa/driftwood', 'objects/tree_small'];
     for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) {
       if (y >= 8 && y <= 11) continue;
       if (x >= 12 && x <= 18) continue;
@@ -418,6 +418,7 @@
     // the two awa critters
     m.add(E('critter', 'critters/kotare', 9, 13, { id: 'cr_kotare', critter: 'kotare', spots: [[9, 13], [21, 13], [10, 6], [25, 6]] }));
     m.add(E('critter', 'critters/weta', 8, 5, { id: 'cr_weta', critter: 'weta', spots: [[8, 5], [25, 4], [11, 19], [20, 19]] }));
+    m.add(E('deco', 'awa/stepping_stones', 5, 10)); m.add(E('deco', 'awa/stepping_stones', 24, 10));   // stones across the stream
     m.start = [3, 16];
     // cells wanderers (stoats, feral cats) may start from: open ground on both banks
     for (y = 2; y < H - 2; y++) for (x = 3; x < W - 3; x++) { if (y >= 8 && y <= 11) continue; m.spawnCells.push([x, y]); }

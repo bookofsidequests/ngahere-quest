@@ -17,7 +17,7 @@
   N.spotCount = function () { return N.CRITTERS.filter(function (c) { return S.spotted[c.id]; }).length; };   // chapter 1 critters only
   N.seedsFound = function () { return N.SEEDS.filter(function (s) { return S.got[s.id]; }).length; };   // the four chapter 2 shade seeds are not counted
   // selling: rarer plants pay more, and selling the same species again in one day pays less
-  var PRICE = { common: 6, rare: 14, ultra: 30 }, RIDES = { ebike: { name: 'E-bike', cost: 60, sub: 'You walk about a third faster.' }, ute: { name: 'Ute', cost: 200, sub: 'Nearly twice as fast as walking.' } };
+  var PRICE = { common: 6, rare: 14, ultra: 30 }, RIDES = { ebike: { name: 'E-bike', cost: 50, sub: 'You walk about a third faster.' }, ute: { name: 'Ute', cost: 150, sub: 'Nearly twice as fast, and it hauls plants for big restoration jobs.' } };
   function priceOf(id) { var n = (S.soldToday && S.soldToday[id]) || 0; return Math.max(1, Math.round(PRICE[N.seed[id].tier] * Math.max(0.25, 1 - 0.25 * n))); }
   async function sellPlant(e, p) {
     var sd = N.seed[p.seed], pr = priceOf(sd.id);
@@ -31,11 +31,18 @@
     ui.toast('Sold ' + sd.maori + ' for $' + pr + '. The seed is back in your pouch.', 3200);
     if (!S.hints.sold) { S.hints.sold = true; await ui.say(['Your first sale! Money builds up in the corner of the screen.', 'Spend it at the order board by the shed. An e-bike gets you around faster.']); }
   }
+  // chapter 2 opens once the Rat King is beaten AND you own the ute to haul plants out to the restoration zone
+  function checkC2Unlock() {
+    var c = c2(); if (c.unlocked || !S.won || S.ride !== 'ute') return false;
+    c.unlocked = true; c2(); refreshOcc(); return true;
+  }
   async function tapOrderBoard() {
     var m = S.money | 0;
     var items = Object.keys(RIDES).map(function (k) { var r = RIDES[k]; return { value: k, label: r.name + ' ($' + r.cost + ')', sub: S.ride === k ? 'You own this one.' : r.sub, disabled: S.ride === k || m < r.cost || (k === 'ebike' && S.ride === 'ute') }; });
     var ch = await ui.choose('Order board. You have $' + m, 'Sell grown plants to the nursery trade, then spend it here.', items);
     if (!ch) return; var r = RIDES[ch]; S.money = m - r.cost; S.ride = ch; N.audio.play('good'); ui.hud(); await ui.say('You bought the ' + r.name.toLowerCase() + '. Off you go!');
+    if (ch === 'ute' && checkC2Unlock()) await ui.say(['The ute is loaded up and ready to haul plants.', 'Head out the east gate of the ngahere. The restoration zone is open, and the nursery has a new shade house.']);
+    else if (ch === 'ute' && !S.won) await ui.say('A ute can haul a lot of plants. Finish restoring the ngahere and a bigger job opens up.');
   }
   function germCount() { var sold = Object.keys(S.soldIds || {}).filter(function (id) { return !N.seed[id].shade && !S.pots.some(function (p) { return p.seed === id && p.germ; }) && !(S.c2 && S.c2.cells.some(function (c) { return c.st === 'planted' && c.sp === id; })); }).length; return Math.min(12, sold + S.pots.filter(function (p) { return p.germ && !N.seed[p.seed].shade; }).length + (S.c2 ? S.c2.cells.filter(function (c) { return c.st === 'planted' && !N.seed[c.sp].shade; }).length : 0)); }   // planted-out seedlings still count
   // the chapter 2 critters reuse the effects of older buffs: korimako shows seeds like tui, kotare clears snails like the duck, weta gives pickups like moko, puriri speeds germination like pekapeka
@@ -408,7 +415,8 @@
   function objectiveBase() {
     var st = S.stage;
     if (S.won) {   // the banner goes once the player has found the restoration plot or shade house
-      var c = c2(); if (['plot', 'shade', 'awa'].indexOf(S.map) >= 0) c.seen = true;
+      var c = c2(); if (!c.unlocked) return 'Ngahere restored! A restoration job is waiting, but you need a ute to haul the plants. Sell plants and buy one at the order board.';
+      if (['plot', 'shade', 'awa'].indexOf(S.map) >= 0) c.seen = true;
       if (c.seen) return c.transformed ? 'Explore the grown forest and the awa. New critters are about.' : (c.done ? 'The plot is planted. Get every patch to 0 weeds, then knock off.' : 'Restore the plot: four stages, weed free. The shade house helps.');
       return 'Ngahere restored! Keep exploring if you like.';
     }
@@ -828,7 +836,7 @@
     await ui.say(['The log rustles. Something small and very smug steps out.', 'It is the Rat King. Gold crown, red cape, bandaged tail stub. He lost most of his tail to a trap long ago and has never forgiven the nursery.', '"Another do-gooder? My rats have eaten better seedlings than yours, ' + S.name + '."'], { pic: 'bosses/rat_king_portrait', name: 'Rat King' });
     var res = await N.startBattle('rat_king', { bg: 'tiles/forest_floor' });
     if (res.result !== 'win') return;
-    S.won = true; c2().unlocked = true; c2(); refreshOcc(); N.audio.play('win'); ui.hud();
+    S.won = true; checkC2Unlock(); refreshOcc(); N.audio.play('win'); ui.hud();
     await ui.fade('The ngahere is quiet.\nThen the tūī starts up.', function () { return N.sleep(600); });
     ui.ending();
   }
@@ -1425,7 +1433,7 @@
       name = String(name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14) || 'Friend';
       S = N.S = newState(name); N.clearSave();
     }
-    c2(); if (S.won) { S.c2.unlocked = true; c2(); }
+    c2(); checkC2Unlock();
     initWorld(); G.warn30 = S.clock >= 930; G.warn10 = S.clock >= 950;
     if (saved) applySave(saved);
     $('title').hidden = true; $('hud').hidden = false; G.mode = 'play'; resize(); ui.hud(); N.audio.scene(S.map === 'plot' ? 'ngahere' : (S.map === 'shade' ? 'nursery' : S.map));

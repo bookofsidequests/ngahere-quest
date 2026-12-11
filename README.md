@@ -120,4 +120,4 @@ All sound is generated in code with the Web Audio API (no audio files). It is of
 
 ### Selling plants
 
-Tap a grown plant in a nursery or shade house pot and choose Sell. Common pays $6, rare $14, ultra rare $30; selling the same species again in one day pays less (down to a quarter). You get the seed back, and chapter 1 progress is kept. Spend money at the order board by the shed: e-bike ($60, about a third faster) or ute ($200, nearly twice as fast). Placeholder board art.
+Tap a grown plant in a nursery or shade house pot and choose Sell. Common pays $6, rare $14, ultra rare $30; selling the same species again in one day pays less (down to a quarter). You get the seed back, and chapter 1 progress is kept. Spend money at the order board by the shed: e-bike ($50, about a third faster) or ute ($150, nearly twice as fast). Chapter 2 (restoration plot and shade house) opens only once the Rat King is beaten and you own the ute. Saves from before this change that already unlocked chapter 2 keep it. Placeholder board art.

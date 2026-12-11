@@ -22,7 +22,7 @@ def cut(n):
     m&=~(m&~ndi.binary_erosion(m)&(dbg<100)&(np.arange(H)[:,None]>ys.min()+0.5*(ys.max()-ys.min())+0*dbg))                      # parchment-tinted edge halo
     ys,xs=np.nonzero(m)
     r,g,b=c[...,0],c[...,1],c[...,2]
-    grass=(g>150)&(g>r-10)&(b<110)&(g-b>80)&(r<190)                       # lime grass tufts
+    grass=(g>150)&(g>r-10)&(b<110)&(g-b>80)&(r<190)&(np.arange(H)[:,None]>ys.min()+{'tuna':0.0}.get(n,0.55)*(ys.max()-ys.min()))                      # lime grass tufts
     # dirt family from the lowest rows of the mask
     tan=m&(np.arange(H)[:,None]>ys.min()+0.6*(ys.max()-ys.min()))&(r>165)&(g>100)&(g<165)&(b>40)&(b<115)&(r>g+30)
     dm=np.median(c[tan],0) if tan.sum()>20 else np.array([200,130,68])
@@ -39,7 +39,7 @@ def cut(n):
     m2=m&~rem
     if n!='duck':
         g2=(g>140)&(g>r+8)&(b<110)
-        d2=np.abs(c-dm).sum(2)<{'moko':42,'pepeketua':70,'tuna':60}.get(n,78)
+        d2=np.abs(c-dm).sum(2)<{'moko':42,'pepeketua':100,'tuna':60}.get(n,78)
         if n=='moko': d2=(r>150)&(b>58)&(g>100)
         lowg=np.arange(H)[:,None]>ys.min()+{'ruru':0.5,'kahu':0.6,'karearea':0.6,'tuna':0.5}.get(n,0.76)*(ys.max()-ys.min())
         lowd=np.arange(H)[:,None]>ys.min()+{'moko':0.55}.get(n,0.76)*(ys.max()-ys.min())

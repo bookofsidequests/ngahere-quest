@@ -85,6 +85,22 @@ def convert(name, scale, ref_size):
         if hm.sum() <= 6 and not (hm[0].any() or hm[-1].any() or hm[:, 0].any() or hm[:, -1].any()):
             _, (iy, ix) = ndi.distance_transform_edt(~mask, return_indices=True)
             key = np.where(hm, key[iy, ix], key); mask = mask | hm
+    # --- outline clean-up: close 1px notches, then repaint the outer ring in one dark outline colour ---
+    cross = np.array([[0, 1, 0], [1, 0, 1], [0, 1, 0]])
+    for _ in range(2):
+        nbr = ndi.convolve(mask.astype(int), cross, mode='constant')
+        notch = ~mask & (nbr >= 3)
+        if notch.any():
+            _, (iy, ix) = ndi.distance_transform_edt(~mask, return_indices=True)
+            key = np.where(notch, key[iy, ix], key); mask = mask | notch
+    counts = np.bincount(key[mask], minlength=K)
+    lum_p = pal @ np.array([0.3, 0.59, 0.11])
+    cand = [j for j in range(K) if counts[j] >= 0.01 * mask.sum()]
+    ol = min(cand, key=lambda j: lum_p[j])                   # darkest well-used colour = the outline colour
+    ring = mask & ~ndi.binary_erosion(mask, structure=cross.astype(bool) | np.array([[0, 0, 0], [0, 1, 0], [0, 0, 0]], bool), border_value=0)
+    if name == 'duck':                                       # leave the pond's soft edge alone
+        ring &= ~((pal[key][..., 2] > pal[key][..., 0] + 40) & (pal[key][..., 2] > 150))
+    key = np.where(ring, ol, key)
     out = pal[key].astype(np.uint8)
     return Image.fromarray(np.dstack([out, mask * 255]).astype(np.uint8), 'RGBA')
 

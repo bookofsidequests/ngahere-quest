@@ -193,7 +193,7 @@
     else g.drawImage(im, dx, dy);
     if (alpha != null) g.globalAlpha = 1;
   }
-  var PEST_FACES_RIGHT = { rabbit: true };
+  var PEST_FACES_RIGHT = {};   // every pest sprite faces left
   function drawEnt(e) {
     var t = G.t / 1000;
     switch (e.type) {
@@ -986,7 +986,7 @@
       if (!m.walk(c[0], c[1])) continue;
       var occupied = m.ents.some(function (e) { return e.type === 'wander' && !e.dead && e.cx === c[0] && e.cy === c[1]; });
       if (occupied) continue;
-      m.add(N.E('wander', 'pests/' + enemy, c[0], c[1], { enemy: enemy, home: [c[0], c[1]], cx: c[0], cy: c[1], spd: spd, wait: Math.random() * 2, id: 'w' + Math.random() })); made++;
+      m.add(N.E('wander', 'pests/' + enemy + '_small', c[0], c[1], { enemy: enemy, home: [c[0], c[1]], cx: c[0], cy: c[1], spd: spd, wait: Math.random() * 2, id: 'w' + Math.random() })); made++;
     }
   }
   function spawnDaily(first) {

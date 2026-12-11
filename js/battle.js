@@ -336,7 +336,7 @@
     }
     // boss field: visible swarm, traps, fence, projectiles
     if (b.def.kind === 'boss') {
-      var rat = N.IMG['pests/rat'], tr = N.IMG['gen/trap_set'], fnc = N.IMG['objects/fence'], an = b.anim, pr = 0;
+      var rat = N.IMG['pests/rat_small'], tr = N.IMG['gen/trap_set'], fnc = N.IMG['objects/fence'], an = b.anim, pr = 0;
       if (an) { an.t += dt; pr = Math.min(1, an.t / an.dur); if (an.t >= an.dur + 0.1) { b.anim = null; an = null; } }
       // the swarm gathers in a staggered cluster below the king, clear of you and of each other
       // spread the swarm over the free width (clear of you), zig-zagging so rats never pile on each other

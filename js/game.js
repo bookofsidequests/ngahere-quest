@@ -384,7 +384,7 @@
       if (e.type === 'critter' && !S.spotted[e.critter]) {
         g.globalAlpha = 0.5 + 0.5 * Math.sin(t * 5 + e.tx); g.drawImage(N.IMG['gen/lantern'], Math.round(e.x + 14 - cx), Math.round(e.y - 44 - cy)); g.globalAlpha = 1;
       }
-      if (e.type === 'den') drawImg2('ui/bubble_alert', e.x - 17, e.y - 80 + bob);
+      if (e.type === 'den' && S.won) drawImg2('ui/bubble_alert', e.x - 17, e.y - 80 + bob);   // only the arrow before the fight; the ! comes after
       if (e.type === 'fence' && e.broken) drawImg2('ui/bubble_alert', e.x - 17, (e.ty <= 2 ? e.y + 6 : e.y - 78) + bob);
       if (e.type === 'pot' && S.pots[e.slot].prob) { var im2 = N.IMG[sprKey(e)]; drawImg2('ui/bubble_alert', e.x - 17, e.y - im2.height - 30 + bob); }
     });
@@ -860,6 +860,7 @@
   // ---- the Rat King ----
   async function tapDen() {
     if (!S.denOpen) return;
+    if (S.won) { await ui.say(['The log is quiet. A very small, very tired voice mutters from inside.', '"Go away. I am recovering my strength."']); return; }   // he cannot be fought twice
     await ui.say(['The log rustles. Something small and very smug steps out.', 'It is the Rat King. Gold crown, red cape, bandaged tail stub. He lost most of his tail to a trap long ago and has never forgiven the nursery.', '"Another do-gooder? My rats have eaten better seedlings than yours, ' + S.name + '."'], { pic: 'bosses/rat_king_portrait', name: 'Rat King' });
     var res = await N.startBattle('rat_king', { bg: 'tiles/forest_floor' });
     if (res.result !== 'win') return;

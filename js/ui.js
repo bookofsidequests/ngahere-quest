@@ -9,7 +9,7 @@
   // An <img> for a sprite key. scale = whole-number multiple of the native size.
   function imgEl(key, scale) {
     var i = new Image(); i.className = 'px'; i.alt = '';
-    if (key.indexOf('gen/') === 0) i.src = N.IMG[key].toDataURL(); else i.src = 'assets/' + key + '.png' + (N.VERSION ? '?v=' + N.VERSION : '');
+    if (key.indexOf('gen/') === 0) { try { i.src = N.IMG[key].toDataURL(); } catch (e) { i.src = 'assets/seedlings/manuka.png'; } } else i.src = 'assets/' + key + '.png' + (N.VERSION ? '?v=' + N.VERSION : '');
     var im = N.IMG[key];
     if (im && scale) { var w = im.naturalWidth || im.width; i.style.width = (w * scale) + 'px'; i.style.height = 'auto'; }
     return i;
@@ -165,7 +165,7 @@
           ids.forEach(function (id) {
             var d = N.ENEMIES[id], seen = N.S.seen[id], learned = N.S.learned[id];
             var card = h('div', 'card' + (seen ? '' : ' locked'));
-            var art = h('div', 'art'); art.appendChild(imgEl(d.sprite, 1)); card.appendChild(art);
+            var art = h('div', 'art'); art.appendChild(imgEl(d.guideSprite || d.sprite, 1)); card.appendChild(art);
             card.appendChild(h('b', null, seen ? d.name : '???'));
             card.appendChild(h('span', 'tag ' + (d.kind === 'weed' ? '' : 'rare'), d.kind === 'weed' ? 'Weed' : 'Pest'));
             card.appendChild(h('small', null, learned ? 'Beat it with: ' + d.tip : (seen ? 'Beat it once to learn the right tool.' : 'Not met yet.')));

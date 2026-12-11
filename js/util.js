@@ -139,6 +139,10 @@
         R(g, '#17121c', x, y, 2, 2); if (i % 3 === 0) R(g, 'rgba(210,225,240,0.9)', x + 2, y - 1, 1, 1);
       }
     });
+    I['gen/rustcard'] = mk(48, 62, function (g) {   // a mānuka with rust spots, for the field guide
+      g.drawImage(N.IMG['seedlings/manuka'], 0, 0);
+      N.fx.rustPoints('seedlings/manuka', 3, 14).forEach(function (pt) { g.fillStyle = pt.c; g.fillRect(pt.x, pt.y, 2, 2); });
+    });
     I['gen/sticky'] = mk(20, 30, function (g) {      // yellow sticky card on a stick
       var O = '#2a1c24';
       R(g, O, 9, 14, 3, 15); R(g, '#8a5a2b', 10, 15, 1, 13);

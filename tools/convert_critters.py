@@ -11,6 +11,7 @@ SRC = 'tools/critter_source'
 GAME = {'critters': 'duck kahu karearea kereru moko pekapeka pepeketua piwakawaka ruru tui tuna'.split(),
         'pests': 'rat possum wasp magpie rabbit snail'.split()}
 FACE = {n: d for d, ns in GAME.items() for n in ns}        # which assets folder a sprite belongs to
+KEEP_GREEN = {'kereru', 'tui', 'duck', 'pekapeka_'}                 # sprites whose real colours include green
 K = 22                                                       # colours per sprite
 
 
@@ -48,6 +49,7 @@ def convert(name, scale, ref_size):
     s = np.array(Image.fromarray(pm, 'RGBA').resize((w, h), Image.BOX)).astype(float)
     alpha = s[..., 3] / 255
     rgb = np.where(alpha[..., None] > 0, s[..., :3] / np.maximum(alpha[..., None], 1e-3), 0)
+    rgb = np.clip(rgb, 0, 255)                                # edge un-premultiply can overshoot and wrap round to odd colours
     mask = alpha > 0.5
     from scipy import ndimage as ndi
     lb, nl = ndi.label(mask, structure=np.ones((3, 3)))       # drop stray specks left over from the mock-up (glow, halo)
@@ -67,6 +69,22 @@ def convert(name, scale, ref_size):
                 nb = [key[yy, xx] for yy in range(max(0, y - 1), min(H, y + 2)) for xx in range(max(0, x - 1), min(W, x + 2)) if (yy, xx) != (y, x) and mask[yy, xx]]
                 if nb and key[y, x] not in nb:
                     v, c = np.unique(nb, return_counts=True); key[y, x] = v[c.argmax()]
+    def is_bad(p):                                           # lime / yellow-green / magenta fringe from the mock-up's grass and dirt
+        lime = p[1] > 170 and p[1] > p[2] + 100 and p[1] > p[0] - 10
+        green = p[1] > p[0] + 4 and p[1] > p[2] + 30
+        magenta = p[0] > p[1] + 30 and p[2] > p[1] + 30
+        return lime or magenta or (green and name not in KEEP_GREEN)
+    bad = np.array([is_bad(p) for p in pal])
+    badpx = mask & bad[key]
+    if badpx.any() and (mask & ~badpx).any():
+        _, (iy, ix) = ndi.distance_transform_edt(~(mask & ~badpx), return_indices=True)
+        key = np.where(badpx, key[iy, ix], key)
+    holes, nh = ndi.label(~mask)                              # plug tiny see-through holes (removed specks) inside the sprite
+    for i in range(1, nh + 1):
+        hm = holes == i
+        if hm.sum() <= 6 and not (hm[0].any() or hm[-1].any() or hm[:, 0].any() or hm[:, -1].any()):
+            _, (iy, ix) = ndi.distance_transform_edt(~mask, return_indices=True)
+            key = np.where(hm, key[iy, ix], key); mask = mask | hm
     out = pal[key].astype(np.uint8)
     return Image.fromarray(np.dstack([out, mask * 255]).astype(np.uint8), 'RGBA')
 

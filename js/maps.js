@@ -117,6 +117,7 @@
     path(6, 21, 28, 2);                            // mid cross path
     path(6, 17, 2, 4); path(6, 3, 2, 10);          // west spine
     path(32, 17, 2, 5); path(32, 3, 2, 10);        // east spine
+    path(34, 21, 5, 2);                            // east end of the mid path, leads to the restoration gate
     [[6, 2], [19, 2], [32, 2]].forEach(function (f) { m.rect(GRAVEL, f[0], 14, f[0] === 19 ? 2 : 2, 3); for (var j = 14; j < 17; j++) for (var i2 = f[0]; i2 < f[0] + 2; i2++) keep[widx(i2, j)] = 1; });
     m.rect(GRAVEL, 6, 14, 2, 3); m.rect(GRAVEL, 19, 14, 2, 3); m.rect(GRAVEL, 32, 14, 2, 3);
     // --- walls ---
@@ -152,6 +153,16 @@
     key(19, 30); key(20, 30);
     m.add(E('exit', null, 19, 31, { id: 'exit_s', cells: [[19, 30], [20, 30], [19, 31], [20, 31]], to: 'nursery', spawn: [9, 2], dir: 'down' }));
     m.start = [19, 29];
+    // restoration gate (chapter 2): blocked by a fence until the Rat King is beaten
+    var c2open = function () { return !!(N.S && N.S.c2 && N.S.c2.unlocked); };
+    key(37, 21); key(37, 22);
+    m.add(E('exit', null, 38, 21, { id: 'exit_plot', cells: [[38, 21], [38, 22]], to: 'plot', spawn: [2, 9], dir: 'right', hidden: function () { return !c2open(); } }));
+    m.add(E('deco', 'objects/fence', 38, 22, { id: 'plotblock', solid: true, cells: [[38, 21], [38, 22]], hidden: c2open }));
+    // the four shade seeds only show up once chapter 2 is open
+    [['kawakawa', 11, 24], ['pate', 17, 18], ['whauwhaupaku', 28, 8], ['kotukutuku', 33, 25]].forEach(function (s) {
+      key(s[1], s[2]);
+      m.add(E('pickup', 'objects/seed_pickup', s[1], s[2], { id: 'c2seed_' + s[0], kind: 'seed', seed: s[0], hidden: function () { return !c2open(); } }));
+    });
     // south clearing: tutorial seed, silky saw, kowhai, fantail, tui
     seedPickup('tutSeed', 'mahoe', 15, 27);
     chest('c_saw', 'silky_saw', 26, 27);
@@ -282,6 +293,46 @@
       m.spawnCells.push([x, y]);
     }
     m.removedScatter = removed;
+    return m;
+  };
+
+  // ================= THE RESTORATION PLOT (chapter 2) =================
+  // 16 planting cells (2x2 tiles each) in a 4x4 bed with one-tile lanes between them, a planning table, a mulch pile,
+  // four trap spots, and three nasty weeds that have to be beaten before the plot can be cleared.
+  N.buildPlot = function () {
+    var W = 26, H = 20, m = new MapObj('plot', W, H, G_A), rnd = N.rng(8812), x, y;
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) { var r = rnd(); m.set(x, y, r < 0.12 ? G_F : (r < 0.55 ? G_B : G_A)); }
+    var X0 = 8, Y0 = 4;
+    m.rect(DIRT, X0 - 1, Y0 - 1, 12, 12);
+    m.rect(GRAVEL, 1, 9, 7, 2);
+    for (x = 0; x < W; x++) { m.wall[x] = 1; m.wall[(H - 1) * W + x] = 1; }
+    for (y = 0; y < H; y++) { m.wall[y * W] = 1; m.wall[y * W + W - 1] = 1; }
+    var wallSprites = ['objects/tree_small', 'objects/hedge', 'objects/tree_fern', 'objects/tree_small'];
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+      if (!m.wall[y * W + x]) continue;
+      m.add(E('deco', wallSprites[(x * 5 + y * 3) % wallSprites.length], x, y));
+    }
+    for (var k = 0; k < 16; k++) {
+      var cr = Math.floor(k / 4), cc = k % 4, tx = X0 + cc * 3, ty = Y0 + cr * 3;
+      m.add(E('cell', null, tx, ty, { id: 'cell' + k, slot: k, solid: true, cells: [[tx, ty], [tx + 1, ty], [tx, ty + 1], [tx + 1, ty + 1]], x: (tx + 1) * T, y: (ty + 2) * T - 2 }));
+    }
+    m.add(E('plotsign', 'objects/bench', 3, 12, { id: 'plan', solid: true, cells: [[2, 12], [3, 12]] }));
+    m.add(E('mulchpile', 'gen/mulch', 3, 6, { id: 'mulch', solid: true }));
+    [[6, 4], [6, 15], [20, 4], [20, 15]].forEach(function (p, i) { m.add(E('ptrap', 'gen/trap_spot', p[0], p[1], { id: 'ptrap' + i, slot: i })); });
+    m.add(E('weed', 'weeds/moth_plant_small', 6, 7, { id: 'c2w_moth', enemy: 'moth_plant', solid: true }));
+    m.add(E('weed', 'weeds/climbing_asparagus_small', 20, 8, { id: 'c2w_asparagus', enemy: 'climbing_asparagus', solid: true }));
+    m.add(E('weed', 'weeds/privet_small', 14, 17, { id: 'c2w_privet', enemy: 'privet', solid: true }));
+    m.add(E('exit', null, 0, 9, { id: 'exit_w', cells: [[1, 9], [1, 10]], to: 'ngahere', spawn: [37, 21], dir: 'left' }));
+    // a little scenery round the edges, kept off the bed and the lanes
+    var decor = ['objects/fern', 'objects/carex', 'objects/tussock', 'objects/toetoe', 'objects/rock'];
+    for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) {
+      if (x >= X0 - 2 && x <= X0 + 12 && y >= Y0 - 2 && y <= Y0 + 12) continue;
+      if (y >= 8 && y <= 11 && x <= 8) continue;
+      if (m.occ[y * W + x]) continue;
+      var q = rnd();
+      if (q < 0.06) m.add(E('deco', decor[Math.floor(rnd() * decor.length)], x, y));
+    }
+    m.start = [3, 9];
     return m;
   };
 })(window.NQ);

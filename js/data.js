@@ -30,6 +30,30 @@ window.NQ = window.NQ || {};
   N.seed = {};
   N.SEEDS.forEach(function (s) { s.sprite = 'seedlings/' + s.id; N.seed[s.id] = s; });
 
+  // ---- Chapter 2: the restoration plot (unlocks after the Rat King) ----
+  // Four shade seeds, found in the ngahere after chapter 1. They are not part of N.SEEDS, so the chapter 1 counts stay at 12.
+  // The pictures are placeholders borrowed from chapter 1 plants until the real art arrives.
+  N.SEEDS2 = [
+    { id: 'kawakawa', maori: 'Kawakawa', common: 'Pepper tree', tier: 'rare', latin: 'Piper excelsum', src: 'ground', shade: true, strict: true, where: 'Damp and shady, in the open forest after the Rat King.', mature: 'seedlings/mahoe_ground' },
+    { id: 'pate', maori: 'Patē', common: 'Seven finger', tier: 'rare', latin: 'Schefflera digitata', src: 'ground', shade: true, strict: true, where: 'Near the stream, in the shade.', mature: 'seedlings/mangeao_ground' },
+    { id: 'whauwhaupaku', maori: 'Whauwhaupaku', common: 'Five finger', tier: 'rare', latin: 'Pseudopanax arboreus', src: 'ground', shade: true, strict: false, where: 'In a forest gap in the east.', mature: 'seedlings/hukihuki_ground' },
+    { id: 'kotukutuku', maori: 'Kōtukutuku', common: 'Tree fuchsia', tier: 'rare', latin: 'Fuchsia excorticata', src: 'ground', shade: true, strict: false, where: 'A damp spot at the forest edge.', mature: 'seedlings/manuka_ground' }
+  ];
+  N.SEEDS2.forEach(function (s) { s.sprite = 'seedlings/' + s.id; N.seed[s.id] = s; });
+  // the sprite a planted-out plant grows into (trees are the big seed trees, the rest are the planted shrubs)
+  var TREE_IDS = ['kauri', 'kowhai', 'miro', 'pukatea', 'tanekaha', 'titoki'];
+  N.matureKey = function (id) { var s = N.seed[id]; return s && s.mature ? s.mature : (TREE_IDS.indexOf(id) >= 0 ? 'objects/tree_' + id + '_0' : 'seedlings/' + id + '_ground'); };
+  // Four stages, each unlocked by getting enough of the stage before it established.
+  N.C2 = {
+    cells: 16, nasty: ['c2w_moth', 'c2w_asparagus', 'c2w_privet'],
+    stages: [
+      { n: 1, name: 'Pioneers', blurb: 'Tough, fast plants that shade out the weeds.', species: ['manuka', 'kanuka', 'harakeke', 'hukihuki'], need: 3 },
+      { n: 2, name: 'Understorey', blurb: 'They grow once the pioneers shelter them.', species: ['kowhai', 'mahoe', 'mangeao'], need: 3 },
+      { n: 3, name: 'Canopy', blurb: 'Slow giants that need shelter and shade first.', species: ['kauri', 'miro', 'pukatea', 'tanekaha', 'titoki'], need: 4 },
+      { n: 4, name: 'Shade layer', blurb: 'Plants of the forest floor, under the canopy.', species: ['kawakawa', 'pate', 'whauwhaupaku', 'kotukutuku'], need: 4 }
+    ]
+  };
+
   // Critters. Spotting one fills the field guide and grants a buff.
   N.CRITTERS = [
     { id: 'piwakawaka', maori: 'Pīwakawaka', common: 'Fantail', tier: 'common', buff: 'Follows you, wasps leave you alone, and you walk a bit faster.', text: 'The fantail flicks its tail and decides you are interesting.' },

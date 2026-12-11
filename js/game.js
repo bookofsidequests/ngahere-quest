@@ -14,8 +14,8 @@
       buffs: {}, spotted: {}, seen: {}, learned: {}, stage: 0, potsOut: false, denOpen: false, won: false, energy: 12, maxEnergy: 12, lunchDay: 0, cuppaDay: 0, tiredDay: 0, critMiss: {}, snacks: 3, clock: 450, jokeN: {}, boosts: { whetstone: 0, gloves: 0, sweet: 0 },
       stats: { weeds: 0, pests: 0, trapped: 0, shakes: 0 }, hints: {}, shedGift: false };
   }
-  N.seedsFound = function () { return Object.keys(S.got).length; };
-  function germCount() { return S.pots.filter(function (p) { return p.germ; }).length; }
+  N.seedsFound = function () { return N.SEEDS.filter(function (s) { return S.got[s.id]; }).length; };   // the four chapter 2 shade seeds are not counted
+  function germCount() { return Math.min(12, S.pots.filter(function (p) { return p.germ && !N.seed[p.seed].shade; }).length + (S.c2 ? S.c2.cells.filter(function (c) { return c.st === 'planted' && !N.seed[c.sp].shade; }).length : 0)); }   // planted-out seedlings still count
   function buff(id) { return S && S.buffs[id] > 0; }
   // ---- energy: walking, fighting, planting and so on all wear you down ----
   // ---- the work day: 7:30am to 4:00pm, 15 real minutes. Paused while reading, in menus and in battle screens;
@@ -54,7 +54,7 @@
   function refreshOcc() { for (var k in G.maps) G.maps[k].rebuildOcc(); }
   function potVisible(slot) { return S.potsOut || (slot === 0 && S.stage >= 4); }
   function initWorld() {
-    G.maps.nursery = N.buildNursery(); G.maps.ngahere = N.buildNgahere();
+    G.maps.nursery = N.buildNursery(); G.maps.ngahere = N.buildNgahere(); G.maps.plot = N.buildPlot();
     G.maps.nursery.ents.forEach(function (e) {
       if (e.type === 'pot') e.hidden = function () { return !potVisible(e.slot); };
       if (e.type === 'trap') e.hidden = function () { return S.stage < 8; };
@@ -159,6 +159,7 @@
       case 'chest': return e.open ? 'objects/chest_open' : 'objects/chest_closed';
       case 'tree': return 'objects/tree_' + e.seed + '_' + treeFrame(e);
       case 'trap': return S.traps[e.slot] ? 'gen/trap_set' : 'gen/trap_spot';
+      case 'ptrap': return c2().traps[e.slot] ? 'gen/trap_set' : 'gen/trap_spot';
       case 'pot': return potKey(S.pots[e.slot]);
       case 'pickup': return e.kind === 'seed' ? 'objects/seed_pickup' : (e.kind === 'fert' ? 'gen/fert' : (e.kind === 'lunch' ? 'gen/lunch' : (e.kind === 'snack' ? 'gen/snack' : 'gen/speed')));
       default: return e.img;
@@ -198,6 +199,7 @@
     var t = G.t / 1000;
     switch (e.type) {
       case 'pot': drawPot(e); return;
+      case 'cell': drawCellPlant(e); return;
       case 'critter': drawImg(sprKey(e), e.x, e.y + Math.round(Math.sin(t * 2 + e.tx) * 1.5), false); return;
       case 'wander': {
         var fly = e.enemy === 'wasp' || e.enemy === 'magpie';
@@ -257,6 +259,7 @@
       var id = m.tile[y * m.w + x], key = id === N.TILE_WATER ? (wf ? 'tiles/water_1' : 'tiles/water_0') : N.TILES[id];
       g.drawImage(N.IMG[key], x * T - cx, y * T - cy);
     }
+    if (m.id === 'plot') drawPlotGround(m, cx, cy);
     // glows under pots (frog buff)
     if (buff('pepeketua') && m.id === 'nursery') drawPotGlows(m);
     // entities, y-sorted
@@ -395,6 +398,7 @@
     var m = G.map, best = null, bestY = -1e9;
     m.ents.forEach(function (e) {
       if (isHidden(e) || e.type === 'deco' || e.type === 'exit') return;
+      if (e.type === 'cell') { if (w.x >= e.tx * T && w.x < (e.tx + 2) * T && w.y >= e.ty * T && w.y < (e.ty + 2) * T && e.y > bestY) { bestY = e.y; best = e; } return; }
       var r = entRect(e); if (!r) return;
       var pad = (r.w < 64 && r.h < 80) ? 8 : 0;
       if (w.x < r.x - pad || w.x > r.x + r.w + pad || w.y < r.y - pad || w.y > r.y + r.h + pad) return;
@@ -505,7 +509,7 @@
     checkTired();
     for (var i = 0; i < m.ents.length; i++) {
       var e = m.ents[i];
-      if (e.type === 'exit' && e.cells.some(function (c) { return c[0] === pc[0] && c[1] === pc[1]; })) { changeMap(e); return; }
+      if (e.type === 'exit' && !isHidden(e) && e.cells.some(function (c) { return c[0] === pc[0] && c[1] === pc[1]; })) { changeMap(e); return; }
     }
   }
   function onArrive() {
@@ -518,12 +522,14 @@
     if (G.busy) return; G.busy = true; G.player.path = []; G.pending = null;
     var f = $('fade'); f.classList.add('quick'); f.firstChild.textContent = ''; f.classList.add('on');
     await N.sleep(260);
-    G.map = G.maps[ex.to]; S.map = ex.to; var p = G.player; N.audio.scene(ex.to);
+    G.map = G.maps[ex.to]; S.map = ex.to; var p = G.player; N.audio.scene(ex.to === 'plot' ? 'ngahere' : ex.to);
     p.x = ex.spawn[0] * T + 16; p.y = ex.spawn[1] * T + 28; p.dir = ex.dir; G.noEnc = 3;
     G.follower.x = p.x; G.follower.y = p.y;
     ui.hud();
     await N.sleep(120); f.classList.remove('on'); await N.sleep(300); f.classList.remove('quick');
     G.busy = false; N.save();
+    if (ex.to === 'plot') { await hintOnce('plot', ['The restoration plot. This is where your seedlings go back into the ground for good.', 'First, beat the three nasty weeds round the edge. Then use the planning table to clear the whole plot. Plant the pioneers first: each stage unlocks the next.']); }
+    else if (ex.to === 'ngahere' && S.won) { await hintOnce('c2gate', ['The fence at the east end of the mid path has come down. The restoration plot is through there.']); }
     if (ex.to === 'ngahere') { setStage(3 > S.stage && S.stage === 2 ? 3 : S.stage); await hintOnce('ngahere', ['This is the ngahere, the forest. Seeds, critters and trouble all live here.', 'Glowing seeds lie on the ground. Some trees drop seeds when tapped. Pests wander about: tap them to fight, or keep away.']); }
     else if (S.stage === 4 || (S.stage >= 2 && S.got.mahoe && S.stage < 6 && S.stage !== 5)) { setStage(5); }
   }
@@ -550,6 +556,10 @@
         case 'wander': await fightWander(e); break;
         case 'pot': await tapPot(e); break;
         case 'trap': toggleTrap(e); break;
+        case 'cell': await tapCell(e); break;
+        case 'ptrap': toggleCellTrap(e); break;
+        case 'plotsign': await tapPlanning(); break;
+        case 'mulchpile': takeMulch(); break;
         case 'fence': mendFence(e); break;
         case 'shed': await tapShed(); break;
         case 'bench': G.busy = false; await knockOffRequest(); break;
@@ -615,7 +625,7 @@
   }
 
   // ---- battles ----
-  function bgFor() { return G.map.id === 'nursery' ? 'tiles/mulch_floor' : 'tiles/forest_floor'; }
+  function bgFor() { return G.map.id === 'nursery' ? 'tiles/mulch_floor' : 'tiles/forest_floor'; }   // the plot uses the forest floor too
   async function fightWeed(e) {
     var res = await N.startBattle(e.enemy, { bg: bgFor() });
     if (res.result === 'faint') return; // you collapse; the pass-out takes over
@@ -750,7 +760,7 @@
     await ui.say(['The log rustles. Something small and very smug steps out.', 'It is the Rat King. Gold crown, red cape, bandaged tail stub. He lost most of his tail to a trap long ago and has never forgiven the nursery.', '"Another do-gooder? My rats have eaten better seedlings than yours, ' + S.name + '."'], { pic: 'bosses/rat_king_portrait', name: 'Rat King' });
     var res = await N.startBattle('rat_king', { bg: 'tiles/forest_floor' });
     if (res.result !== 'win') return;
-    S.won = true; N.audio.play('win'); ui.hud();
+    S.won = true; c2().unlocked = true; refreshOcc(); N.audio.play('win'); ui.hud();
     await ui.fade('The ngahere is quiet.\nThen the tūī starts up.', function () { return N.sleep(600); });
     ui.ending();
   }
@@ -926,6 +936,7 @@
       var added = S.pots.filter(function (p) { return p.prob; }).length;
       if (added) rep.push('Trouble in the nursery: ' + added + ' pot' + (added > 1 ? 's need' : ' needs') + ' attention.');
     }
+    rep = rep.concat(plotNight());
     // buffs tick down
     var gone = [];
     Object.keys(S.buffs).forEach(function (id) { S.buffs[id]--; if (S.buffs[id] <= 0) { delete S.buffs[id]; gone.push(N.critter[id].maori); } });
@@ -1014,6 +1025,167 @@
     }
   }
 
+  // ================= CHAPTER 2: THE RESTORATION PLOT =================
+  // Opens after the Rat King. 16 cells, four stages (pioneers, understorey, canopy, shade layer). Each stage unlocks once enough
+  // of the one before is "established" (planted, two nights in, and not choked by weeds). Weeds creep back every night.
+  function c2Defaults() {
+    var cells = []; for (var i = 0; i < N.C2.cells; i++) cells.push({ st: 'weedy', mulch: false, sp: null, nights: 0, weed: 0, hp: 3 });
+    return { unlocked: false, prepped: false, cells: cells, traps: [false, false, false, false], mulch: 0, mulchDay: 0, mulchTaken: 0, done: false };
+  }
+  function c2() { if (!S.c2) S.c2 = c2Defaults(); return S.c2; }
+  function stageOfSpecies(id) { var st = N.C2.stages; for (var i = 0; i < st.length; i++) if (st[i].species.indexOf(id) >= 0) return st[i].n; return 1; }
+  function growthOf(cell) { var tier = N.seed[cell.sp].tier; return cell.nights * (tier === 'common' ? 1 : (tier === 'rare' ? 0.75 : 0.6)); }
+  function lookStage(cell) { var gr = growthOf(cell); return gr < 2 ? 0 : (gr < 4 ? 1 : (gr < 6 ? 2 : 3)); }
+  function isEstablished(cell) { return cell.st === 'planted' && cell.nights >= 2 && cell.weed < 2; }
+  function stageInfo(n) {
+    var st = N.C2.stages[n - 1], est = 0, planted = 0;
+    c2().cells.forEach(function (c) { if (c.st === 'planted' && st.species.indexOf(c.sp) >= 0) { planted++; if (isEstablished(c)) est++; } });
+    return { st: st, est: est, planted: planted, need: st.need, met: est >= st.need };
+  }
+  function unlockedStage() { var n = 1; while (n < 4 && stageInfo(n).met) n++; return n; }
+  N.plotInfo = function () {
+    var c = c2(); return { unlocked: c.unlocked, prepped: c.prepped, done: c.done, open: unlockedStage(), mulch: c.mulch, cells: c.cells, stages: N.C2.stages.map(function (s) { return stageInfo(s.n); }) };
+  };
+  function plantedCells() { return c2().cells.filter(function (c) { return c.st === 'planted'; }); }
+
+  // ---- drawing (placeholder art: existing tiles and sprites, scaled and tinted) ----
+  var CHIPS = [[6, 8], [22, 14], [40, 10], [52, 26], [12, 40], [34, 44], [48, 50], [20, 56], [56, 6], [30, 28]];
+  function drawPlotGround(m, cx, cy) {
+    var c = c2();
+    m.ents.forEach(function (e) {
+      if (e.type !== 'cell') return;
+      var cell = c.cells[e.slot], x = e.tx * T - cx, y = e.ty * T - cy, wild = !c.prepped || cell.st === 'weedy';
+      var key = wild ? 'tiles/grass_b' : 'tiles/mulch_floor';
+      for (var j = 0; j < 2; j++) for (var i = 0; i < 2; i++) g.drawImage(N.IMG[key], x + i * T, y + j * T);
+      if (wild) {
+        g.fillStyle = 'rgba(40,90,20,0.38)'; g.fillRect(x, y, 2 * T, 2 * T);
+        var tu = N.IMG['objects/tussock'];
+        [[16, 40], [46, 44], [30, 26], [54, 22], [14, 14]].forEach(function (p) { g.drawImage(tu, x + p[0] - 16, y + p[1] - 14, 32, 25); });
+      } else if (cell.mulch) {
+        g.fillStyle = 'rgba(190,130,60,0.42)'; g.fillRect(x, y, 2 * T, 2 * T);
+        CHIPS.forEach(function (p, k) { g.fillStyle = k % 2 ? '#a8702f' : '#d6a35e'; g.fillRect(x + p[0], y + p[1], 4, 2); });
+      }
+      g.strokeStyle = 'rgba(0,0,0,0.2)'; g.strokeRect(x + 0.5, y + 0.5, 2 * T - 1, 2 * T - 1);
+    });
+  }
+  function drawCellPlant(e) {
+    var c = c2(), cell = c.cells[e.slot]; if (cell.st !== 'planted') return;
+    var look = lookStage(cell), key, sc = 1;
+    if (look === 0) key = 'seedlings/pot_sprout_ground'; else if (look === 1) key = 'seedlings/pot_young_ground';
+    else { key = N.matureKey(cell.sp); var m0 = N.IMG[key]; if (m0) { sc = Math.min(1, 84 / m0.width); if (look === 2) sc *= 0.6; } }
+    var im = N.IMG[key]; if (!im) return;
+    var w = Math.round(im.width * sc), h = Math.round(im.height * sc), ax = e.x - G.cam.x, ay = e.y - 6 - G.cam.y;
+    g.drawImage(im, Math.round(ax - w / 2), Math.round(ay - h + 2), w, h);
+    var tu = N.IMG['objects/carex'];
+    [[-24, 2], [22, 0], [0, 8]].slice(0, cell.weed).forEach(function (p) { g.drawImage(tu, Math.round(ax + p[0] - 15), Math.round(ay + p[1] - 20), 30, 22); });   // weeds creeping in
+    if (cell.hp < 3) { var hh = N.IMG['gen/heart']; for (var k = 0; k < cell.hp; k++) g.drawImage(hh, Math.round(ax - cell.hp * 6 + k * 12), Math.round(ay - h - 8)); }
+  }
+
+  // ---- tapping things on the plot ----
+  async function tapCell(e) {
+    var c = c2(), cell = c.cells[e.slot];
+    if (!c.prepped) { ui.toast('Overgrown! Clear the whole plot first at the planning table.', 3000); return; }
+    var mulchItem = { value: 'mulch', label: 'Spread mulch (x' + c.mulch + ')', sub: cell.mulch ? 'Already mulched.' : 'Stops weeds creeping back here.', icon: 'gen/mulch', disabled: c.mulch < 1 || cell.mulch };
+    if (cell.st === 'planted') {
+      var sd = N.seed[cell.sp], sn = stageOfSpecies(cell.sp), look = ['seedling', 'sapling', 'young tree', 'grown plant'][lookStage(cell)];
+      var pick = await ui.choose(sd.maori + ' (stage ' + sn + ', ' + N.C2.stages[sn - 1].name + ')',
+        look + ', ' + cell.nights + ' night' + (cell.nights === 1 ? '' : 's') + ' in. Weeds ' + cell.weed + '/3, health ' + cell.hp + '/3.' + (isEstablished(cell) ? ' Established.' : (cell.weed >= 2 ? ' Choked by weeds, it has stopped growing.' : '')), [mulchItem]);
+      if (pick === 'mulch') spreadMulch(cell);
+      return;
+    }
+    var ch = await ui.choose('Cleared patch', 'Bare soil, ready for a plant.', [{ value: 'plant', label: 'Plant a seedling', sub: 'Pick a grown seedling from the nursery pots.' }, mulchItem]);
+    if (ch === 'mulch') spreadMulch(cell); else if (ch === 'plant') await plantOut(cell);
+  }
+  function spreadMulch(cell) { var c = c2(); c.mulch--; cell.mulch = true; N.spend(0.25); N.audio.play('good'); ui.toast('Mulch down. Weeds will struggle here.'); }
+  function takeMulch() {
+    var c = c2(); if (c.mulchDay !== S.day) { c.mulchDay = S.day; c.mulchTaken = 0; }
+    if (c.mulchTaken >= 8) { ui.toast('The mulch pile is spent for today. It refills overnight.', 2800); return; }
+    c.mulchTaken += 2; c.mulch += 2; N.spend(0.25); N.audio.play('good'); ui.toast('Two bags of mulch. You have ' + c.mulch + '.');
+  }
+  async function plantOut(cell) {
+    var ok = unlockedStage(), items = [];
+    S.pots.forEach(function (p, i) {
+      if (!p.seed || !p.germ) return;
+      var sd = N.seed[p.seed], sn = stageOfSpecies(p.seed), locked = sn > ok;
+      items.push({ value: i, label: sd.maori + ' (' + sd.common + ')', icon: sd.sprite, disabled: locked || !!p.prob,
+        sub: 'Stage ' + sn + ': ' + N.C2.stages[sn - 1].name + (locked ? '. Locked until stage ' + (sn - 1) + ' is established.' : '') + (p.prob ? '. Fix the pot first.' : '') });
+    });
+    if (!items.length) { ui.toast('No grown seedlings yet. Check the pots in the nursery.', 3000); return; }
+    var i = await ui.choose('Plant which seedling?', 'Only germinated seedlings can go out.', items);
+    if (i == null) return;
+    var p = S.pots[i]; cell.st = 'planted'; cell.sp = p.seed; cell.nights = 0; cell.weed = 0; cell.hp = p.hp || 3;
+    S.pots[i] = { seed: null, prog: 0, germ: false, water: 0, over: false, fert: false, prob: null, hp: 3 };
+    N.audio.play('seed'); N.spend(0.5); ui.toast(N.seed[cell.sp].maori + ' is in the ground. Keep the weeds off it!', 2800);
+  }
+  function toggleCellTrap(e) {
+    var c = c2(); c.traps[e.slot] = !c.traps[e.slot]; N.audio.play(c.traps[e.slot] ? 'good' : 'tap'); if (c.traps[e.slot]) N.spend(0.25);
+    ui.toast(c.traps[e.slot] ? 'Trap set. It will catch one rat overnight.' : 'Trap packed away.');
+  }
+  async function tapPlanning() {
+    var c = c2(), alive = N.C2.nasty.filter(function (id) { return G.maps.plot.byId(id); }).length, items = [];
+    var eater = !!S.tools.weed_eater, spray = !!S.tools.spray_bottle, planted = plantedCells().length;
+    if (!c.prepped) items.push({ value: 'prep', label: 'Clear the whole plot', icon: 'ui/tool_weed_eater', disabled: alive > 0 || !(eater || spray),
+      sub: alive ? alive + ' nasty weed' + (alive > 1 ? 's' : '') + ' still dig in round the edge. Beat them first.' : (eater || spray ? 'One move clears every patch, with the weed eater or spray bottle.' : 'You need the weed eater or the spray bottle.') });
+    else items.push({ value: 'release', label: 'Release the plants', icon: 'ui/tool_spray_bottle', disabled: !planted, sub: planted ? 'Free every planted patch from creeping weeds.' : 'Nothing planted yet.' });
+    items.push({ value: 'progress', label: 'Restoration progress', sub: 'The four stages and what unlocks each one.' });
+    var v = await ui.choose('Planning table', 'Stage ' + unlockedStage() + ' of 4 is open. Mulch: ' + c.mulch + ' bags.', items);
+    if (v === 'prep') await doPrep(eater, spray); else if (v === 'release') await doRelease(); else if (v === 'progress') await ui.guide('restoration');
+  }
+  async function doPrep(eater, spray) {
+    var how = (eater && spray) ? await ui.choose('How will you clear it?', null, [
+      { value: 'eater', label: 'Weed eater', sub: 'Loud and quick. 3 energy.', icon: 'ui/tool_weed_eater' },
+      { value: 'spray', label: 'Spray bottle', sub: 'Gentler and cheaper, but slower. 1 energy.', icon: 'ui/tool_spray_bottle' }]) : (eater ? 'eater' : 'spray');
+    if (!how) return;
+    var c = c2(); N.spend(how === 'eater' ? 3 : 1); N.passTime(how === 'eater' ? 45 : 70); c.prepped = true;
+    c.cells.forEach(function (cell) { if (cell.st === 'weedy') cell.st = 'cleared'; });
+    N.audio.play('good');
+    await ui.say(['You clear every patch in one go.', 'Now plant your pioneers first: mānuka, kānuka, harakeke and hukihuki. Mulch and traps help, and the weeds will creep back every night.']);
+  }
+  async function doRelease() {
+    var c = c2(), planted = plantedCells();
+    var how = await ui.choose('How will you release them?', 'Freeing young plants from weeds is called releasing.', [
+      { value: 'hand', label: 'By hand', sub: 'Slow and kind to the plants. 2.5 energy.', icon: 'gen/gloves' },
+      { value: 'spray', label: 'Spray', sub: 'Quick and cheap, but it can hurt unmulched seedlings. 0.75 energy.', icon: 'ui/tool_spray_bottle', disabled: !S.tools.spray_bottle }]);
+    if (!how) return;
+    var hurt = 0;
+    N.spend(how === 'hand' ? 2.5 : 0.75); N.passTime(how === 'hand' ? 40 : 10);
+    planted.forEach(function (cell) {
+      cell.weed = 0;
+      if (how === 'spray' && !cell.mulch && Math.random() < 0.25) { cell.hp = Math.max(1, cell.hp - 1); hurt++; }
+    });
+    N.audio.play(hurt ? 'bad' : 'good');
+    await ui.say(how === 'hand' ? 'Every plant is clear of weeds. Slow work, but no harm done.' : (hurt ? 'Clear! But the spray caught ' + hurt + ' seedling' + (hurt > 1 ? 's' : '') + '. Mulch protects them next time.' : 'Clear, and no seedlings were hurt. Lucky.'));
+  }
+
+  // ---- overnight: weeds creep back, plants grow, rats raid, milestones unlock ----
+  function plotNight() {
+    var c = c2(), rep = []; if (!c.unlocked) return rep;
+    var cells = c.cells, planted = cells.filter(function (x) { return x.st === 'planted'; }); if (!planted.length) return rep;
+    var before = unlockedStage();
+    planted.forEach(function (cell) {
+      var i = cells.indexOf(cell), r = Math.floor(i / 4), col = i % 4, nb = 0;
+      [[r - 1, col], [r + 1, col], [r, col - 1], [r, col + 1]].forEach(function (p) { if (p[0] >= 0 && p[0] < 4 && p[1] >= 0 && p[1] < 4 && cells[p[0] * 4 + p[1]].st === 'planted') nb++; });
+      var gain = (cell.mulch || Math.random() > 0.7 || (nb >= 2 && Math.random() < 0.5)) ? 0 : 1;        // weeds creep on most nights; mulch and close planting keep them down
+      cell.weed = Math.min(3, cell.weed + gain);
+      if (cell.hp < 3 && cell.weed <= 1) cell.hp++;
+      if (cell.weed < 2) cell.nights++;
+      if (cell.weed >= 3) cell.hp = Math.max(1, cell.hp - 1);
+    });
+    var rats = planted.length >= 4 ? 2 : 1, set = c.traps.filter(Boolean).length, caught = Math.min(rats, set), n, i;
+    for (n = 0, i = 0; n < caught && i < c.traps.length; i++) if (c.traps[i]) { c.traps[i] = false; n++; }
+    S.stats.trapped += caught;
+    if (caught) rep.push('Plot traps caught ' + caught + ' rat' + (caught > 1 ? 's' : '') + '.');
+    var raiders = rats - caught, chewed = 0;
+    while (raiders-- > 0) { if (Math.random() > 0.6) continue; var tgt = planted[Math.floor(Math.random() * planted.length)]; if (tgt.hp > 1) { tgt.hp--; chewed++; } }
+    if (chewed) rep.push('Rats got into the plot and chewed ' + chewed + ' plant' + (chewed > 1 ? 's' : '') + '. Set the traps.');
+    var choked = planted.filter(function (x) { return x.weed >= 2; }).length;
+    if (choked) rep.push(choked + ' plot plant' + (choked > 1 ? 's are' : ' is') + ' choked by weeds and not growing. Release them!');
+    var after = unlockedStage();
+    if (after > before) rep.push('Restoration milestone! Stage ' + after + ' is open: ' + N.C2.stages[after - 1].name + '.');
+    if (!c.done && stageInfo(4).met) { c.done = true; rep.push('The plot is fully restored. Every layer of the forest is back!'); }
+    return rep;
+  }
+
   // ================= LOOP / BOOT =================
   // ---- test shortcuts, only available with ?debug on the link ----
   function debugMenu() {
@@ -1025,7 +1197,11 @@
       { value: 'grow', label: 'Germinate every planted seed' },
       { value: 'energy', label: 'Refill energy' },
       { value: 'critters', label: 'Spot every critter' },
-      { value: 'time', label: 'Skip to 3:55pm', sub: 'Test the forced knock-off.' }
+      { value: 'time', label: 'Skip to 3:55pm', sub: 'Test the forced knock-off.' },
+      { value: 'c2', label: 'Chapter 2: go to the restoration plot', sub: 'Marks the game as won, 12 grown seedlings in the pots, mulch and all tools.' },
+      { value: 'c2seeds', label: 'Chapter 2: grow the shade seeds', sub: 'Four germinated shade seedlings in the pots (clears four pots).' },
+      { value: 'c2night', label: 'Chapter 2: run a night on the plot', sub: 'Weeds creep, plants grow, rats raid. Report shows as a toast.' },
+      { value: 'c2fill', label: 'Chapter 2: fill and finish the plot', sub: 'All 16 cells planted and grown. Shows the finished look.' }
     ]).then(function (v) {
       if (!v) return;
       if (v === 'tools' || v === 'king') {
@@ -1037,6 +1213,28 @@
       if (v === 'energy') S.energy = S.maxEnergy;
       if (v === 'time') { S.clock = 955; G.warn30 = G.warn10 = true; }
       if (v === 'critters') { N.CRITTERS.forEach(function (c) { S.spotted[c.id] = true; S.buffs[c.id] = N.TIER[c.tier].buff; }); applyBuffEffects(); }
+      if (v === 'c2' || v === 'c2seeds' || v === 'c2fill') {
+        ['spray_bottle', 'baking_soda', 'silky_saw', 'loppers', 'weed_eater', 'gel'].forEach(function (t) { S.tools[t] = true; });
+        S.stage = 8; S.potsOut = true; S.energy = S.maxEnergy;
+      }
+      if (v === 'c2') {
+        var cc = c2(); S.won = true; cc.unlocked = true; cc.mulch = Math.max(cc.mulch, 8);
+        N.SEEDS.forEach(function (sd, i) { var p = S.pots[i]; if (!cc.cells.some(function (x) { return x.sp === sd.id; })) { p.seed = sd.id; p.germ = true; p.prob = null; p.prog = 3; p.hp = 3; } S.got[sd.id] = true; });
+        S.seeds = []; refreshOcc();
+        G.map = G.maps.plot; S.map = 'plot'; N.audio.scene('ngahere'); G.player.x = 3 * T + 16; G.player.y = 9 * T + 28; G.player.path = []; G.noEnc = 999;
+        ui.toast('At the restoration plot. Beat the 3 weeds, then use the planning table.', 3500);
+      }
+      if (v === 'c2seeds') {
+        N.SEEDS2.forEach(function (sd, i) { var p = S.pots.filter(function (q) { return !q.seed; })[0]; if (!p) return; p.seed = sd.id; p.germ = true; p.prog = 3; p.prob = null; p.hp = 3; S.got[sd.id] = true; });
+        ui.toast('Four shade seedlings are in the pots.', 2500);
+      }
+      if (v === 'c2night') { var cr = plotNight(); S.day++; ui.toast(cr.length ? cr.join(' ') : 'A quiet night on the plot.', 4500); }
+      if (v === 'c2fill') {
+        var cf = c2(); S.won = true; cf.unlocked = true; cf.prepped = true;
+        var order = []; N.C2.stages.forEach(function (st) { st.species.forEach(function (id) { order.push(id); }); });
+        cf.cells.forEach(function (cell, i) { cell.st = 'planted'; cell.sp = order[i]; cell.nights = 8; cell.weed = 0; cell.hp = 3; cell.mulch = i % 2 === 0; });
+        cf.done = true; refreshOcc(); ui.toast('Plot filled and grown.', 2500);
+      }
       if (v === 'king') {
         S.stage = 8; S.potsOut = true;
         N.SEEDS.forEach(function (sd, i) { var p = S.pots[i]; p.seed = sd.id; p.germ = true; p.prob = null; p.prog = 3; S.got[sd.id] = true; });
@@ -1067,7 +1265,7 @@
   N.save = function () {
     if (!S || G.mode !== 'play' || N.debugMode) return false;
     var w = { dead: [], open: [], shaken: [], broken: [], extra: [] };
-    ['nursery', 'ngahere'].forEach(function (mid) {
+    ['nursery', 'ngahere', 'plot'].forEach(function (mid) {
       G.maps[mid].ents.forEach(function (e) {
         if (!e.id || e.type === 'wander') return;
         if (/^(sp|pk)0\./.test(e.id)) { if (!e.dead) w.extra.push({ map: mid, type: e.type, enemy: e.enemy, kind: e.kind, seed: e.seed, tx: e.tx, ty: e.ty }); return; }
@@ -1110,6 +1308,7 @@
       name = String(name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14) || 'Friend';
       S = N.S = newState(name); N.clearSave();
     }
+    c2(); if (S.won) S.c2.unlocked = true;
     initWorld(); G.warn30 = S.clock >= 930; G.warn10 = S.clock >= 950;
     if (saved) applySave(saved);
     $('title').hidden = true; $('hud').hidden = false; G.mode = 'play'; resize(); ui.hud(); N.audio.scene(S.map);

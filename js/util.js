@@ -152,6 +152,12 @@
       R(g, O, 2, 1, 17, 15); R(g, '#f4d83a', 3, 2, 15, 13); R(g, '#fff08a', 4, 3, 5, 2);
       R(g, '#2a1c24', 5, 6, 2, 1); R(g, '#2a1c24', 10, 5, 1, 2); R(g, '#2a1c24', 13, 9, 2, 1); R(g, '#2a1c24', 7, 11, 1, 2); R(g, '#2a1c24', 15, 5, 2, 1);
     });
+    I['gen/mulch'] = mk(36, 24, function (g) {   // a heap of wood chips (placeholder art)
+      var O = '#2a1c24', cols = ['#a8702f', '#d6a35e', '#8a5a2b', '#c28a45'];
+      R(g, O, 4, 10, 28, 12); R(g, O, 8, 5, 20, 6); R(g, O, 13, 2, 10, 4);
+      R(g, '#a8702f', 5, 11, 26, 10); R(g, '#a8702f', 9, 6, 18, 5); R(g, '#a8702f', 14, 3, 8, 3);
+      for (var k = 0; k < 22; k++) R(g, cols[k % 4], 6 + (k * 7) % 24, 5 + (k * 5) % 15, 3, 2);
+    });
     I['gen/lantern'] = mk(8, 8, function (g) { R(g, '#ffffff', 3, 0, 2, 8); R(g, '#ffffff', 0, 3, 8, 2); });
     Object.keys(drawn).forEach(function (k) { I[k] = drawn[k]; });
   };

@@ -22,6 +22,15 @@ A printable QR card is in [`share.html`](share.html).
 - The final fight: He telegraphs each move (summon rats, swarm charge, cheese cannon). Traps catch charging rats, a fence blocks one attack, the spray bottle scatters the swarm, you can boot a rat back at him, and two or more traps can be sprung together.
 - Sound is off by default (toggle on the title screen or HUD). The game autosaves to this device's browser storage (when you knock off work, change area or finish an action). Use Continue on the title screen to resume. Clearing site data or switching browser starts fresh.
 
+## Chapter 2: the restoration plot
+
+After the Rat King, a fence comes down at the east end of the ngahere's mid path and the restoration plot opens. It has 16 cells in four stages (pioneers, understorey, canopy, shade layer). The loop is: beat three nasty weeds, clear the plot in one move at the planning table, plant out your grown seedlings, spread mulch, set the edge traps, and release the plants as weeds creep back each night. A stage unlocks once enough plants in the stage before are established (planted, two nights in, not choked by weeds). Progress shows on the Restoration tab of the Guide.
+
+- State lives in `S.c2` (created with defaults if a save does not have it, so old saves load fine). The rules are in the "CHAPTER 2" block of `js/game.js`, the stage and species tables are `N.C2` and `N.SEEDS2` in `js/data.js`, and the map is `N.buildPlot` in `js/maps.js`.
+- The four shade seeds (kawakawa, patē, whauwhaupaku, kōtukutuku) are pickups in the ngahere that only appear once chapter 2 is open. They are not part of `N.SEEDS`, so the chapter 1 counts stay at 12.
+- Placeholder art for now: the plot reuses existing tiles and sprites, and the shade seedlings borrow chapter 1 pictures.
+- Not built yet: the shade house map, the shade rules (strict shade species burning in the sun, hardening off), and the new biome.
+
 ## Run it locally
 
 No build step. Any static server works:
@@ -85,7 +94,7 @@ Everything balance-related is in `js/data.js` (germination nights, buff days, en
 
 ## Testing shortcuts
 
-Add `?debug` to the link (for example `.../ngahere-quest/?debug`) and a yellow Debug button appears in game. It can jump straight to the Rat King, hand out every tool and seed, germinate everything, refill energy, or spot every critter. Debug games never write to the save.
+Add `?debug` to the link (for example `.../ngahere-quest/?debug`) and a yellow Debug button appears in game. It can jump straight to the Rat King, hand out every tool and seed, germinate everything, refill energy, or spot every critter. For chapter 2 it can jump to the restoration plot, grow the four shade seeds, run a night on the plot, or fill and finish the whole plot. Debug games never write to the save.
 
 ## Sound
 

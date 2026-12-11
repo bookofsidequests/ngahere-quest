@@ -122,6 +122,7 @@
     var S = N.S, st = 'Not found yet';
     if (S.seeds.indexOf(id) >= 0) st = 'In your pouch';
     S.pots.forEach(function (p) { if (p.seed === id) st = p.germ ? 'Germinated!' : 'Planted'; });
+    if (S.c2 && S.c2.cells.some(function (c) { return c.st === 'planted' && c.sp === id; })) st = 'Planted out';
     return st;
   }
   N.seedStatus = seedStatus;
@@ -133,14 +134,30 @@
       function render() {
         body.textContent = '';
         var tabs = h('div', 'tabs');
-        [['critters', 'Critters'], ['seeds', 'Seeds'], ['pests', 'Weeds & pests']].forEach(function (t) {
+        var tabList = [['critters', 'Critters'], ['seeds', 'Seeds'], ['pests', 'Weeds & pests']];
+        if (N.S.c2 && N.S.c2.unlocked) tabList.push(['restoration', 'Restoration']);
+        tabList.forEach(function (t) {
           var b = h('button', 'btn' + (cur === t[0] ? ' on' : ''), t[1]); b.onclick = function () { cur = t[0]; render(); }; tabs.appendChild(b);
         });
         body.appendChild(tabs);
         var kp = N.kingProgress();
-        body.appendChild(h('p', 'note', 'Restoring the ngahere: seedlings ' + kp.germ + '/12, critters ' + kp.crit + '/11, pests and weeds beaten ' + kp.foes + '/' + kp.foesTotal + '. Finish all three to draw out whatever is lurking.'));
+        if (cur !== 'restoration') body.appendChild(h('p', 'note', 'Restoring the ngahere: seedlings ' + kp.germ + '/12, critters ' + kp.crit + '/11, pests and weeds beaten ' + kp.foes + '/' + kp.foesTotal + '. Finish all three to draw out whatever is lurking.'));
         var grid = h('div', 'grid');
-        if (cur === 'critters') {
+        if (cur === 'restoration') {
+          var pi = N.plotInfo();
+          body.appendChild(h('p', 'note', pi.done ? 'The plot is fully restored. Well done!' : (pi.prepped ? 'Stage ' + pi.open + ' of 4 is open. Get enough plants in each stage established to unlock the next.' : 'Beat the three weeds, then clear the plot at the planning table.')));
+          pi.stages.forEach(function (si) {
+            var locked = si.st.n > pi.open, card = h('div', 'card' + (locked ? ' locked' : ''));
+            card.appendChild(h('b', null, 'Stage ' + si.st.n + ': ' + si.st.name));
+            card.appendChild(h('span', 'tag ' + (si.met ? 'common' : 'rare'), (si.met ? 'Done ' : (locked ? 'Locked ' : 'Open ')) + Math.min(si.est, si.need) + '/' + si.need + ' established'));
+            card.appendChild(h('small', null, si.st.blurb));
+            si.st.species.forEach(function (id) {
+              var sd = N.seed[id], cell = pi.cells.filter(function (c) { return c.st === 'planted' && c.sp === id; })[0];
+              card.appendChild(h('small', null, (cell ? (cell.nights >= 2 && cell.weed < 2 ? '[x] ' : '[ ] ') : '[ ] ') + sd.maori + (cell ? (cell.nights >= 2 && cell.weed < 2 ? ' (established)' : ' (planted)') : '')));
+            });
+            grid.appendChild(card);
+          });
+        } else if (cur === 'critters') {
           N.CRITTERS.forEach(function (c) {
             var got = N.S.spotted[c.id], card = h('div', 'card' + (got ? '' : ' locked'));
             var art = h('div', 'art'); art.appendChild(imgEl(c.sprite, 1)); card.appendChild(art);
@@ -243,6 +260,7 @@
     [['Days worked', S.day], ['Critters spotted', Object.keys(S.spotted).length + '/11'], ['Weeds removed', S.stats.weeds], ['Pests and rats beaten', S.stats.pests], ['Rats trapped overnight', S.stats.trapped], ['Trees shaken', S.stats.shakes]]
       .forEach(function (r) { st.appendChild(h('span', null, r[0] + ': ' + r[1])); });
     c.appendChild(st);
+    c.appendChild(h('p', 'note', 'A fence has come down at the east end of the mid path. There is a restoration plot waiting beyond it.'));
     var d = new Date(); c.appendChild(h('p', null, d.toLocaleDateString('en-NZ', { day: 'numeric', month: 'long', year: 'numeric' })));
     var bt = h('div', 'btns');
     var save = h('button', 'btn accent', 'Save certificate'); save.onclick = function () { N.saveCertificate(); }; bt.appendChild(save);

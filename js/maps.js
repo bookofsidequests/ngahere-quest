@@ -325,7 +325,7 @@
       if (!m.wall[y * W + x]) continue;
       m.add(E('deco', wallSprites[(x * 5 + y * 3) % wallSprites.length], x, y));
     }
-    for (var k = 0; k < 16; k++) {
+    if (!tf) for (var k = 0; k < 16; k++) {
       var cr = Math.floor(k / 4), cc = k % 4, tx = X0 + cc * 3, ty = Y0 + cr * 3;
       m.add(E('cell', null, tx, ty, { id: 'cell' + k, slot: k, solid: true, cells: [[tx, ty], [tx + 1, ty], [tx, ty + 1], [tx + 1, ty + 1]], x: (tx + 1) * T, y: (ty + 2) * T - 2 }));
     }
@@ -345,7 +345,24 @@
     m.add(E('exit', null, 0, 9, { id: 'exit_w', cells: [[0, 8], [0, 9], [0, 10], [0, 11], [1, 8], [1, 9], [1, 10], [1, 11]], to: 'ngahere', spawn: [36, 21], dir: 'left' }));
     // a little scenery round the edges, kept off the bed and the lanes
     var decor = tf ? ['objects/fern', 'objects/fern', 'objects/carex', 'objects/tree_fern', 'objects/log', 'objects/rock', 'objects/toetoe'] : ['objects/fern', 'objects/carex', 'objects/tussock', 'objects/toetoe', 'objects/rock'];
-    for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) {
+    if (tf) {   // the whole plot is forest now: a dirt trail west to east, dense trees and undergrowth either side
+      m.rect(DIRT, 1, 9, W - 2, 2);
+      var critterSpots = ['5,5', '21,6', '12,16', '4,14', '10,6', '13,9', '16,12', '13,15'];
+      var wood = ['objects/tree_small', 'objects/tree_small', 'objects/tree', 'objects/tree_fern', 'objects/tree_fern'], under = ['objects/fern', 'objects/fern', 'objects/carex', 'objects/log', 'objects/rock', 'objects/toetoe', 'objects/tussock'];
+      for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) {
+        if (y >= 7 && y <= 12) continue;                  // the trail and its verges stay open
+        if (m.occ[y * W + x] || critterSpots.indexOf(x + ',' + y) >= 0) continue;
+        var q2 = rnd();
+        if (q2 < 0.20) m.add(E('deco', wood[Math.floor(rnd() * wood.length)], x, y, { solid: true }));
+        else if (q2 < 0.36) m.add(E('deco', under[Math.floor(rnd() * under.length)], x, y));
+      }
+      // the trees you planted, which have grown up over the days (see growGrove in game.js)
+      ((N.S && N.S.c2 && N.S.c2.grove) || []).forEach(function (gt) {
+        var sk = 'objects/tree_' + gt.id + '_0', isTree = ['kauri', 'kowhai', 'miro', 'pukatea', 'tanekaha', 'titoki'].indexOf(gt.id) >= 0;
+        m.add(E('tree', isTree ? 'objects/tree_' + gt.id : N.matureKey(gt.id), gt.tx, gt.ty, { id: 'grove_' + gt.id, seed: gt.id, solid: true, frame: 0, mature: isTree ? null : N.matureKey(gt.id), grove: true }));
+      });
+    }
+    else for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) {
       if (x >= X0 - 2 && x <= X0 + 12 && y >= Y0 - 2 && y <= Y0 + 12) continue;
       if (y >= 7 && y <= 12 && x <= 8) continue;
       if (tf && y >= 7 && y <= 12 && x >= W - 5) continue;

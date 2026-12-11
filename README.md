@@ -127,3 +127,7 @@ After the Rat King, tap a grown plant in a nursery or shade house pot and choose
 Once you own an e-bike or ute a Ride button appears (Hop off when mounted). While riding you move faster (e-bike a third, ute 70%), wandering pests and ambush clumps leave you alone, and you cannot collect, fight, plant, water or open chests (tap anything and it says to hop off first). The order board and the knock off bench still work. The Ride button is hidden in the nursery and the shade house, and you hop off automatically when you walk into either. Art: `tools/cut_vehicles.py` cuts the vehicle sheet (it has a checkerboard baked in) into `assets/vehicles/`.
 
 Debug menu extras: give $300, fill the nursery with grown plants (for selling), get the e-bike, get the ute.
+
+### The grown forest
+
+When the plot transforms, the planting grid disappears and the whole map becomes dense forest with a dirt trail west to east (to the awa). Each morning there is a 70% chance that one of the species you planted has grown into a tree somewhere in the forest (`S.c2.grove`). Shake it for seeds like any seed tree (seeds are renewable after the Rat King).

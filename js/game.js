@@ -218,7 +218,7 @@
   function sprKey(e) {
     switch (e.type) {
       case 'chest': return e.open ? 'objects/chest_open' : 'objects/chest_closed';
-      case 'tree': return 'objects/tree_' + e.seed + '_' + treeFrame(e);
+      case 'tree': return e.mature || 'objects/tree_' + e.seed + '_' + treeFrame(e);   // grove shrubs have one picture
       case 'trap': return S.traps[e.slot] ? 'gen/trap_set' : 'gen/trap_spot';
       case 'ptrap': return c2().traps[e.slot] ? 'gen/trap_set' : 'gen/trap_spot';
       case 'pot': return potKey(S.pots[e.slot]);
@@ -594,7 +594,8 @@
     if (G.busy) return; G.busy = true; G.player.path = []; G.pending = null;
     var f = $('fade'); f.classList.add('quick'); f.firstChild.textContent = ''; f.classList.add('on');
     await N.sleep(260);
-    if (ex.to === 'shade' || ex.to === 'nursery') G.riding = false;   // no riding in the nursery or the shade house
+    if (ex.to === 'shade' || ex.to === 'nursery') G.riding = false;
+    if (ex.to === 'plot' && S.c2 && S.c2.growNote) { var gn = S.c2.growNote; S.c2.growNote = null; setTimeout(function () { ui.toast('A ' + gn + ' has grown into a tree while you were away. Shake it for seeds.', 4200); }, 900); }   // no riding in the nursery or the shade house
     G.map = G.maps[ex.to]; S.map = ex.to; if (ex.to === 'plot' || ex.to === 'shade' || ex.to === 'awa') c2().seen = true; ui.hud(); var p = G.player; N.audio.scene(ex.to === 'plot' ? 'ngahere' : (ex.to === 'shade' ? 'nursery' : (ex.to === 'awa' ? 'ngahere' : ex.to)));
     p.x = ex.spawn[0] * T + 16; p.y = ex.spawn[1] * T + 28; p.dir = ex.dir; G.noEnc = 3;
     G.follower.x = p.x; G.follower.y = p.y;
@@ -1087,7 +1088,7 @@
       if (S.won && e.type === 'pickup' && e.kind === 'seed' && e.dead && e.id !== 'tutSeed' && Math.random() < 0.4) e.dead = false;   // after the Rat King the forest floor grows new seeds
     });
     refreshOcc();
-    S.soldToday = {}; S.clock = DAY_START; G.warn30 = G.warn10 = false;
+    S.soldToday = {}; growGrove(); S.clock = DAY_START; G.warn30 = G.warn10 = false;
     S.energy = S.maxEnergy; S.snacks = Math.max(S.snacks, 3); placeCritters(); placeCritters2(); spawnDaily(false); applyBuffEffects();
   }
 
@@ -1161,6 +1162,29 @@
   function plantedCells() { return c2().cells.filter(function (c) { return c.st === 'planted'; }); }
   function weedFree() { var p = plantedCells(); return p.length >= N.C2.cells && p.every(function (x) { return x.weed === 0; }); }
   // the finished plot grows up: rebuild it as a mature forest, open the doorway east, and bring in the forest critters
+  // each morning in the grown forest, one of the plants you put in the ground may have grown into a tree you can shake for seed
+  function growGrove() {
+    var c = c2(); if (!c.transformed || !G.maps.plot) return;
+    c.grove = c.grove || [];
+    var have = {}; c.grove.forEach(function (t) { have[t.id] = true; });
+    var left = []; c.cells.forEach(function (cell) { if (cell.st === 'planted' && !have[cell.sp] && left.indexOf(cell.sp) < 0) left.push(cell.sp); });
+    if (!left.length || Math.random() > 0.7) return;
+    var m = G.maps.plot, id = left[Math.floor(Math.random() * left.length)], spot = null;
+    for (var tries = 0; tries < 200 && !spot; tries++) {
+      var tx = 3 + Math.floor(Math.random() * (m.w - 6)), ty = 2 + Math.floor(Math.random() * (m.h - 4));
+      if (ty >= 7 && ty <= 12) continue;
+      if (G.map && G.map.id === 'plot' && Math.abs(G.player.x - (tx * T + 16)) < 80 && Math.abs(G.player.y - (ty * T + 28)) < 80) continue;   // not on top of the player
+      if (m.occ[ty * m.w + tx] || m.wall[ty * m.w + tx]) continue;
+      if (c.grove.some(function (t) { return Math.abs(t.tx - tx) < 3 && Math.abs(t.ty - ty) < 2; })) continue;
+      spot = [tx, ty];
+    }
+    if (!spot) return;
+    c.grove.push({ id: id, tx: spot[0], ty: spot[1] });
+    var keep = G.map && G.map.id === 'plot'; G.maps.plot = N.buildPlot(); hookCritters(G.maps.plot);
+    if (keep) G.map = G.maps.plot;
+    refreshOcc(); placeCritters2();
+    c.growNote = N.seed[id].maori;
+  }
   function applyTransform() {
     var c = c2(); c.transformed = true; c.done = true;
     var wasHere = G.map && G.map.id === 'plot';
@@ -1407,7 +1431,7 @@
       ui.hud();
     });
   }
-  G.processNight = processNight; G.night = night; G.placeCritters = placeCritters; G.hitEnt = hitEnt; G.approach = approach; G.walkToCell = walkToCell; // used by the automated playthrough tests
+  G.processNight = processNight; G.night = night; G.newDay = newDay; G.placeCritters = placeCritters; G.hitEnt = hitEnt; G.approach = approach; G.walkToCell = walkToCell; // used by the automated playthrough tests
   var last = 0;
   function frame(ts) {
     requestAnimationFrame(frame);

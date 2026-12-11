@@ -1515,6 +1515,7 @@
     N.loadAssets(function (p) { $('loadbar').firstChild.style.width = Math.round(p * 100) + '%'; }).then(function () {
       N.makeGenSprites(); $('loadbar').classList.add('done'); btn.disabled = false; cont.disabled = false;
     });
+    var vt = $('version-tag'); if (vt && N.VERSION) { var vv = N.VERSION; vt.textContent = 'Version ' + vv.slice(0, 2) + '.' + vv.slice(2, 4) + '.' + vv.slice(4, 6) + ' build ' + vv.slice(6); }   // e.g. Version 26.12.11 build 2046
     var cont = $('continue-btn'), sv = N.peekSave();
     if (sv) { cont.hidden = false; cont.textContent = 'Continue: ' + sv.S.name + ', day ' + sv.S.day; }
     cont.disabled = true;

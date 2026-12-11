@@ -241,8 +241,8 @@ window.NQ = window.NQ || {};
       wrong: { spray_bottle: 'A spray just gives it a drink.', scare: 'The snail is not scared. The snail is never in a hurry.' } },
     myrtle_rust: { kind: 'pest', name: 'Myrtle rust', sprite: 'pests/myrtle_rust', hp: 3,
       menu: ['spray_bottle', 'baking_soda', 'hand'], labels: { hand: 'Rub it off' },
-      intro: 'Myrtle rust! Yellow powder on the leaves.', tool: 'spray bottle',
-      tip: 'Spray bottle. Baking soda slows it. Never rub it off.',
+      intro: 'Myrtle rust! Yellow powder on the new growth.', tool: 'spray bottle',
+      tip: 'Spray bottle. It only attacks myrtles (mānuka and kānuka), seedlings included. Baking soda slows it. Never rub it off.',
       acts: {
         spray_bottle: A(2, ['You spray it down carefully, no shaking.', 'The rust is gone. Wash your gear!']),
         baking_soda: A(1, 'A baking soda wash slows the rust a little.'),
@@ -255,6 +255,16 @@ window.NQ = window.NQ || {};
         spray_bottle: A(2, ['You spray the mildew. It starts to clear.', 'All clean. A bit more space between pots would not hurt.']),
         baking_soda: A(1, 'A baking soda spray is an old garden fix. It helps a bit.'),
         hand: SP('Wiping it just puffs spores onto the next pot. It spreads!') } },
+
+    sciarid_fly: { kind: 'pest', name: 'Sciarid fly', sprite: 'gen/sciarid', hp: 3,
+      menu: ['trap', 'spray_bottle', 'hand', 'scare'], labels: { trap: 'Hang a sticky trap', spray_bottle: 'Soapy spray', hand: 'Swat them', scare: 'Shoo them away' },
+      intro: 'Sciarid flies are hovering over soggy potting mix!', tool: 'sticky trap',
+      tip: 'Hang a sticky trap and water that pot less so the mix dries out. A soapy spray or swatting only helps a little.',
+      acts: {
+        trap: A(2, ['You hang a yellow sticky trap over the pot. Flies start landing on it.', 'The sticky trap is thick with flies. Let that soil dry out now.']),
+        spray_bottle: A(1, 'A soapy spray knocks a few down, but more hatch from the soil.', { cost: 0.5 }),
+        hand: A(1, 'You swat a cloud of them. Most just come straight back.', { cost: 1.5, fail: 0.5, failMsg: 'You swing and hit nothing but air. They are tiny and quick.' }) },
+      wrong: { scare: 'You wave your arms. The flies find this hilarious.' } },
 
     // ---- the boss ----
     rat_king: { kind: 'boss', name: 'Rat King', sprite: 'bosses/rat_king', hp: 30,

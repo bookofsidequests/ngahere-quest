@@ -678,7 +678,7 @@
     return out;
   }
   function spreadPots(slot, enemy, n) {
-    var nb = potNeighbours(slot).filter(function (s) { return !S.pots[s].prob; }), placed = 0;
+    var nb = potNeighbours(slot).filter(function (s) { return !S.pots[s].prob && (enemy !== 'myrtle_rust' || isMyrtle(S.pots[s])); }), placed = 0;
     while (nb.length && placed < n) { var s = nb.splice(Math.floor(Math.random() * nb.length), 1)[0]; S.pots[s].prob = enemy; placed++; }
     if (placed) ui.toast('It has spread to a neighbouring pot.', 2600);
   }
@@ -818,6 +818,8 @@
     var yes = await ui.confirm('Knock off work?', lines.join('\n\n'), 'Knock off', 'Not yet');
     if (yes) await night();
   }
+  var MYRTLES = ['manuka', 'kanuka'];                       // the only seeds myrtle rust can infect (Myrtaceae)
+  function isMyrtle(p) { return !!p.seed && MYRTLES.indexOf(p.seed) >= 0; }
   function problemCount() { return S.pots.filter(function (p) { return p.prob; }).length; }
   function processNight() {
     var rep = [], nu = G.maps.nursery, ng = G.maps.ngahere, i;
@@ -877,6 +879,13 @@
       }
     } else if (S.day === 1) rep.push('The first night is quiet.');
     S.traps = [false, false, false, false];
+    // myrtle rust eats the new growth of a mānuka or kānuka seedling that is up: a heart a night until sprayed
+    S.pots.forEach(function (p, i) {
+      if (p.prob !== 'myrtle_rust' || !p.seed || !p.germ) return;
+      var nm = N.seed[p.seed].maori; attacked[i] = true; p.hp--;
+      if (p.hp <= 0) { S.seeds.push(p.seed); p.seed = null; p.prog = 0; p.germ = false; p.prob = null; p.water = 0; p.fert = false; p.hp = 3; rep.push('Myrtle rust killed the ' + nm + ' seedling in pot ' + (i + 1) + '! You salvaged the seed. Replant it.'); }
+      else rep.push('Myrtle rust is eating the new growth on the ' + nm + ' in pot ' + (i + 1) + '. Health ' + p.hp + '/3. Spray it!');
+    });
     // chewed seedlings recover if they were left alone and are watered (or already up)
     var healed = 0;
     S.pots.forEach(function (p, i) { if (p.seed && !attacked[i] && p.hp < 3 && (p.germ || p.water > 0 || p.fert)) { p.hp++; healed++; } });
@@ -884,7 +893,7 @@
     // watering and overwatering
     S.pots.forEach(function (p, i) {
       p.water = Math.max(0, p.water - 1); p.fert = false;
-      if (p.over) { p.over = false; if (!p.prob) { p.prob = Math.random() < 0.5 ? 'liverwort' : 'moss'; rep.push('Overwatering grew ' + p.prob + ' in pot ' + (i + 1) + '.'); } }
+      if (p.over) { p.over = false; if (!p.prob) { p.prob = N.pick(['liverwort', 'moss', 'sciarid_fly']); rep.push('Soggy soil in pot ' + (i + 1) + ' brought ' + N.ENEMIES[p.prob].name.toLowerCase() + '.'); } }
     });
     // random trouble in the nursery
     if (S.day >= 2 && S.stage >= 8) {
@@ -894,18 +903,21 @@
         var nb = potNeighbours(i), r = Math.random();
         var nearMildew = nb.some(function (s) { return S.pots[s].prob === 'powdery_mildew'; });
         var nearRust = nb.some(function (s) { return S.pots[s].prob === 'myrtle_rust'; });
-        var planted = p.seed && !p.germ;
+        var nearFly = nb.some(function (s) { return S.pots[s].prob === 'sciarid_fly'; });
+        var planted = p.seed && !p.germ, myrtle = isMyrtle(p);
         if (planted && nearMildew && r < 0.4) p.prob = 'powdery_mildew';
-        else if (planted && nearRust && r < 0.35) p.prob = 'myrtle_rust';
+        else if (myrtle && nearRust && r < 0.5) p.prob = 'myrtle_rust';
+        else if (p.seed && nearFly && r < 0.25) p.prob = 'sciarid_fly';
+        else if (myrtle && r < 0.12) p.prob = 'myrtle_rust';          // only mānuka and kānuka, seedlings too
         else if (r < 0.07) p.prob = N.pick(N.NURSERY_WEEDS);
         else if (planted && r < 0.11) p.prob = 'powdery_mildew';
-        else if (planted && r < 0.14) p.prob = 'myrtle_rust';
+        else if (p.seed && r < 0.14) p.prob = 'sciarid_fly';
         else if (planted && !buff('duck') && r < 0.18) p.prob = 'snail';
       });
-      var missing = ['liverwort', 'moss', 'oxalis', 'powdery_mildew', 'myrtle_rust', 'snail'].filter(function (id) { return !S.learned[id] && !(id === 'snail' && buff('duck')); });
+      var missing = ['liverwort', 'moss', 'oxalis', 'powdery_mildew', 'myrtle_rust', 'snail', 'sciarid_fly'].filter(function (id) { return !S.learned[id] && !(id === 'snail' && buff('duck')); });
       if (S.day >= 3 && missing.length && problemCount() < 4 && Math.random() < 0.5) {
         var want = missing[Math.floor(Math.random() * missing.length)], isWeed = N.ENEMIES[want].kind === 'weed';
-        var cands = S.pots.map(function (p, i) { return i; }).filter(function (i) { var p = S.pots[i]; return potVisible(i) && !p.prob && (isWeed || (p.seed && !p.germ)); });
+        var cands = S.pots.map(function (p, i) { return i; }).filter(function (i) { var p = S.pots[i]; if (!potVisible(i) || p.prob) return false; if (isWeed) return true; if (want === 'myrtle_rust') return isMyrtle(p); if (want === 'sciarid_fly') return !!p.seed; return p.seed && !p.germ; });
         if (cands.length) S.pots[cands[Math.floor(Math.random() * cands.length)]].prob = want;
       }
       var added = S.pots.filter(function (p) { return p.prob; }).length;
@@ -1033,7 +1045,7 @@
       ui.hud();
     });
   }
-  G.placeCritters = placeCritters; G.hitEnt = hitEnt; G.approach = approach; G.walkToCell = walkToCell; // used by the automated playthrough tests
+  G.processNight = processNight; G.placeCritters = placeCritters; G.hitEnt = hitEnt; G.approach = approach; G.walkToCell = walkToCell; // used by the automated playthrough tests
   var last = 0;
   function frame(ts) {
     requestAnimationFrame(frame);

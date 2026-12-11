@@ -323,7 +323,7 @@
     g.drawImage(pl, px - pl.width * ps / 2 + pox, py - pl.height * ps + 2 * ps, pl.width * ps, pl.height * ps);
     // traps and fences you have put down in front of an ordinary pest
     if (b.def.kind === 'pest' && b.props.length) {
-      var ptr = N.IMG['gen/trap_set'], pfn = N.IMG['objects/fence'], tc = 0, fc = 0;
+      var ptr = N.IMG[b.id === 'sciarid_fly' ? 'gen/sticky' : 'gen/trap_set'], pfn = N.IMG['objects/fence'], tc = 0, fc = 0;
       b.props.forEach(function (k) {
         if (k === 'trap') { g.drawImage(ptr, Math.round(ex - 38 - tc * 36 - ptr.width / 2), Math.round(ey + 16 - ptr.height)); tc++; }
         else { g.drawImage(pfn, Math.round(ex - 56 - fc * 12 - pfn.width / 2), Math.round(ey + 16 - pfn.height)); fc++; }

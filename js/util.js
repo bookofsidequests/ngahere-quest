@@ -106,6 +106,39 @@
       R(g, '#2a1c24', 6, 2, 12, 10); R(g, '#2a1c24', 1, 4, 5, 6); R(g, '#2a1c24', 18, 4, 5, 6);
       R(g, '#f2b632', 7, 3, 10, 8); R(g, '#ffd86a', 8, 4, 4, 2); R(g, '#e07a2a', 12, 6, 2, 4); R(g, '#e8d9a8', 2, 5, 4, 4); R(g, '#e8d9a8', 18, 5, 4, 4);
     });
+    I['gen/sciarid'] = mk(46, 34, function (g) {   // a sciarid fly (fungus gnat), drawn pixel by pixel so it stays crisp when enlarged
+      var O = '#2a1c24';
+      function px(x, y, c) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), 1, 1); }
+      function ell(cx, cy, rx, ry, c, ang) {
+        var ca = Math.cos(ang || 0), sa = Math.sin(ang || 0), R = Math.ceil(Math.max(rx, ry)) + 1;
+        for (var y = -R; y <= R; y++) for (var x = -R; x <= R; x++) {
+          var u = x * ca + y * sa, v = -x * sa + y * ca;
+          if ((u * u) / (rx * rx) + (v * v) / (ry * ry) <= 1) px(cx + x, cy + y, c);
+        }
+      }
+      function line(x0, y0, x1, y1, c) { var dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, er = dx + dy; for (;;) { px(x0, y0, c); if (x0 === x1 && y0 === y1) break; var e2 = 2 * er; if (e2 >= dy) { er += dy; x0 += sx; } if (e2 <= dx) { er += dx; y0 += sy; } } }
+      // legs (long and thin)
+      [[16, 21, 11, 26, 9, 31], [20, 22, 18, 28, 17, 32], [24, 22, 26, 28, 28, 32], [28, 21, 32, 26, 35, 31]].forEach(function (L) { line(L[0], L[1], L[2], L[3], O); line(L[2], L[3], L[4], L[5], O); });
+      // antennae
+      line(8, 10, 5, 4, O); line(5, 4, 2, 3, O); line(11, 9, 11, 3, O); line(11, 3, 14, 1, O);
+      // outlines, then fills
+      ell(36, 17, 9.5, 5.5, O, 0.12); ell(22, 16, 8, 7, O); ell(10, 17, 6.5, 6.5, O);
+      ell(36, 17, 8.5, 4.5, '#3b3b4a', 0.12); ell(22, 16, 7, 6, '#46465a'); ell(10, 17, 5.5, 5.5, '#34343f');
+      ell(34, 16, 5, 1.6, '#55556b', 0.12); ell(20, 13, 4, 2, '#5f5f78');         // sheen on the abdomen and thorax
+      px(8, 15, '#e04a3a'); px(9, 15, '#e04a3a'); px(8, 16, '#e04a3a'); px(9, 16, '#a82a20'); px(7, 14, '#ffffff'); // eye
+      [[30, 17], [34, 18], [38, 18]].forEach(function (p) { px(p[0], p[1], O); });  // abdomen segments
+      // wings: two translucent, long and angled back
+      ell(28, 7, 14.5, 5.5, O, -0.3); ell(30, 9, 14, 5, O, -0.14);
+      ell(28, 7, 13.5, 4.5, '#cddae8', -0.3); ell(30, 9, 13, 4, '#e6eef6', -0.14);
+      line(19, 8, 38, 2, '#8da2b8'); line(20, 10, 41, 7, '#8da2b8');                  // wing veins
+      ell(24, 6, 4, 1, '#ffffff', -0.3);
+    });
+    I['gen/sticky'] = mk(20, 30, function (g) {      // yellow sticky card on a stick
+      var O = '#2a1c24';
+      R(g, O, 9, 14, 3, 15); R(g, '#8a5a2b', 10, 15, 1, 13);
+      R(g, O, 2, 1, 17, 15); R(g, '#f4d83a', 3, 2, 15, 13); R(g, '#fff08a', 4, 3, 5, 2);
+      R(g, '#2a1c24', 5, 6, 2, 1); R(g, '#2a1c24', 10, 5, 1, 2); R(g, '#2a1c24', 13, 9, 2, 1); R(g, '#2a1c24', 7, 11, 1, 2); R(g, '#2a1c24', 15, 5, 2, 1);
+    });
     I['gen/lantern'] = mk(8, 8, function (g) { R(g, '#ffffff', 3, 0, 2, 8); R(g, '#ffffff', 0, 3, 8, 2); });
   };
 

@@ -36,11 +36,19 @@
     var c = c2(); if (c.unlocked || !S.won || !S.ride) return false;   // an e-bike or a ute will do, but the e-bike only carries one plant a day
     c.unlocked = true; c2(); refreshOcc(); return true;
   }
+  function toggleRide() {
+    if (!S.ride) return;
+    if (G.riding) { G.riding = false; ui.toast('Hopped off. You can collect and fight again.', 2200); }
+    else if (G.map.id === 'shade') { ui.toast('Not inside the shade house. Hop on outside.', 2600); return; }
+    else if (G.battle || N.battleActive()) return;
+    else { G.riding = true; G.player.path = []; ui.toast('Riding the ' + (S.ride === 'ute' ? 'ute' : 'e-bike') + '. No collecting, fighting or planting until you hop off.', 3400); }
+    ui.hud();
+  }
   async function tapOrderBoard() {
     var m = S.money | 0;
-    var items = Object.keys(RIDES).map(function (k) { var r = RIDES[k]; return { value: k, label: r.name + ' ($' + r.cost + ')', sub: S.ride === k ? 'You own this one.' : r.sub, disabled: S.ride === k || m < r.cost || (k === 'ebike' && S.ride === 'ute') }; });
+    var items = Object.keys(RIDES).map(function (k) { var r = RIDES[k]; return { value: k, icon: 'vehicles/' + k + '_portrait', label: r.name + ' ($' + r.cost + ')', sub: S.ride === k ? 'You own this one.' : r.sub, disabled: S.ride === k || m < r.cost || (k === 'ebike' && S.ride === 'ute') }; });
     var ch = await ui.choose('Order board. You have $' + m, 'Sell grown plants to the nursery trade, then spend it here.', items);
-    if (!ch) return; var r = RIDES[ch]; S.money = m - r.cost; S.ride = ch; N.audio.play('good'); ui.hud(); await ui.say('You bought the ' + r.name.toLowerCase() + '. Off you go!');
+    if (!ch) return; var r = RIDES[ch]; S.money = m - r.cost; S.ride = ch; N.audio.play('good'); ui.hud(); await ui.say(['You bought the ' + r.name.toLowerCase() + '. Tap Ride to hop on.', 'It is quick, but you cannot collect, fight, plant or water while you ride. Hop off to get stuff done.']);
     if (ch === 'ute' && checkC2Unlock()) await ui.say(['The ute is loaded up and ready to haul plants.', 'Head out the east gate of the ngahere. The restoration zone is open, and the nursery has a new shade house.']);
     else if (ch === 'ute' && !S.won) await ui.say('A ute can haul a lot of plants. Finish restoring the ngahere and a bigger job opens up.');
     else if (ch === 'ebike' && checkC2Unlock()) await ui.say(['Wheels! The e-bike can carry one plant a day out to the restoration zone.', 'Head out the east gate of the ngahere. A ute would carry as many as you like.']);
@@ -283,7 +291,12 @@
     if (p.seed && p.hp < 3) { var hh = N.IMG['gen/heart']; for (var hi = 0; hi < p.hp; hi++) g.drawImage(hh, Math.round(e.x - p.hp * 6 + hi * 12 - G.cam.x), Math.round(e.y - 70 - G.cam.y)); }
   }
   function drawPlayer() {
-    var p = G.player, frames = { up: 'up', down: 'down', left: 'left', right: 'right' };
+    var p = G.player;
+    if (G.riding && S.ride) {   // the ute or e-bike replaces the walking sprite; front and back views have no frames
+      var vf = p.moving ? Math.floor(p.anim) % 4 : 0, vk = 'vehicles/' + S.ride + '_' + ((p.dir === 'up' || p.dir === 'down') ? p.dir : p.dir + '_' + vf);
+      if (N.IMG[vk]) { drawImg(vk, p.x, p.y, false); return; }
+    }
+    var frames = { up: 'up', down: 'down', left: 'left', right: 'right' };
     var f = p.moving ? Math.floor(p.anim) % 4 : 0;
     drawImg('characters/ranger/' + frames[p.dir] + '_walk_' + f, p.x, p.y, false);
   }
@@ -512,7 +525,7 @@
     // movement along path
     if (p.path.length && !G.busy && !ui.blocking) {
       var n = p.path[0], tx = n[0] * T + 16, ty = n[1] * T + 28, dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
-      var spd = 118 * (S.ride === 'ute' ? 1.7 : (S.ride === 'ebike' ? 1.35 : 1)) * (buff('piwakawaka') ? 1.15 : 1) * (S.energy <= 0.01 ? 0.6 : 1), st = spd * dt;
+      var spd = 118 * (G.riding ? (S.ride === 'ute' ? 1.7 : 1.35) : 1) * (buff('piwakawaka') ? 1.15 : 1) * (S.energy <= 0.01 ? 0.6 : 1), st = spd * dt;
       p.moving = true; p.anim += dt * 9;
       if (d <= st) {
         p.x = tx; p.y = ty; p.path.shift(); onCellEnter();
@@ -542,9 +555,9 @@
     if (!G.busy) {
       m.ents.forEach(function (e) {
         if (G.busy || isHidden(e)) return;
-        if (e.type === 'deco' && e.ambush && G.noEnc <= 0 && S.stage >= 3 && Math.hypot(e.x - p.x, e.y - p.y) < 36) { G.player.path = []; ambushFight(e); }
+        if (e.type === 'deco' && e.ambush && G.noEnc <= 0 && !G.riding && S.stage >= 3 && Math.hypot(e.x - p.x, e.y - p.y) < 36) { G.player.path = []; ambushFight(e); }
         else if (e.type === 'pickup' && Math.hypot(e.x - p.x, e.y - p.y) < 22) interact(e);
-        else if (e.type === 'wander' && G.noEnc <= 0 && Math.hypot(e.x - p.x, e.y - p.y) < 26 && S.stage >= 3) { G.player.path = []; interact(e); }
+        else if (e.type === 'wander' && G.noEnc <= 0 && !G.riding && Math.hypot(e.x - p.x, e.y - p.y) < 26 && S.stage >= 3) { G.player.path = []; interact(e); }
       });
     }
   }
@@ -580,6 +593,7 @@
     if (G.busy) return; G.busy = true; G.player.path = []; G.pending = null;
     var f = $('fade'); f.classList.add('quick'); f.firstChild.textContent = ''; f.classList.add('on');
     await N.sleep(260);
+    if (ex.to === 'shade') G.riding = false;
     G.map = G.maps[ex.to]; S.map = ex.to; if (ex.to === 'plot' || ex.to === 'shade' || ex.to === 'awa') c2().seen = true; ui.hud(); var p = G.player; N.audio.scene(ex.to === 'plot' ? 'ngahere' : (ex.to === 'shade' ? 'nursery' : (ex.to === 'awa' ? 'ngahere' : ex.to)));
     p.x = ex.spawn[0] * T + 16; p.y = ex.spawn[1] * T + 28; p.dir = ex.dir; G.noEnc = 3;
     G.follower.x = p.x; G.follower.y = p.y;
@@ -605,6 +619,7 @@
   };
   async function interact(e) {
     if (G.busy || ui.blocking) return;
+    if (G.riding && e.type !== 'shop' && e.type !== 'bench') { ui.toast('Hop off first. You cannot collect, fight, plant or water from the ' + (S.ride === 'ute' ? 'ute' : 'e-bike') + '.', 3000); return; }
     G.busy = true;
     try {
       switch (e.type) {
@@ -1453,6 +1468,7 @@
       db.onclick = debugMenu; $('hud').appendChild(db);
     }
     $('b-guide').onclick = function () { if (!ui.blocking && !G.busy) ui.guide(); };
+    $('b-ride').onclick = function () { if (!ui.blocking && !G.busy) toggleRide(); };
     $('b-pouch').onclick = function () { if (!ui.blocking && !G.busy) ui.pouch(); };
     $('b-knock').onclick = function () { knockOffRequest(); };
     function snd() { N.audio.toggle(); ui.hud(); if (S) ui.hud(); else { $('title-sound').textContent = N.audio.on ? 'Sound on' : 'Sound off'; } }

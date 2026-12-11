@@ -55,7 +55,19 @@ GitHub Pages, deployed from the root of `main`. Push to `main` and it is live.
 | `qr.png`, `share.html`, `tools/make_qr.py` | QR code for the link |
 | `tools/bump_version.py` | Cache-busting version stamp (run before each push) |
 | `tools/convert_rat_king.py` | Builds the Rat King battle sprite and dialogue portrait from the approved mock-up cut-out in `tools/rat_king_source/` |
-| `tools/make_conservationist.py` | Rebuilds the player sprites from `tools/original_ranger/` |
+| `tools/convert_critters.py` | The shared sprite converter: shrinks a cut-out, keeps a small palette, cleans outlines and stray pixels |
+| `tools/cut_*_sheet.py`, `tools/*_source/` | Cut-outs from the mock-up sheets (critters, weeds, pests, plants, scenery, icons, effects) and the scripts that made them |
+| `tools/convert_player.py`, `tools/fix_player_eyes.py`, `tools/convert_battle_player.py` | The conservationist: 16 walk frames, the front-view face, and the battle pose |
+| `tools/make_conservationist.py`, `tools/make_nz_possum.py`, `tools/fix_mockup_critters.py` | Older helpers, superseded by the mock-up conversions above (kept for history) |
+
+## Art pipeline
+
+The art started as a generated pack and was then replaced, piece by piece, with pixel-art mock-up sheets converted by the scripts in `tools/`. Each sheet is cut into single sprites (saved in a `tools/*_source/` folder), then `tools/convert_critters.py` shrinks them to game size. Run from the repo root.
+
+- **Map and battle pairs:** weeds and pests have a small sprite for the map (`name_small.png`) and a big one for battles and the Guide.
+- **Seed trees:** each has three frames, and the shake frames are the first frame with the canopy shifted a pixel each way.
+- **Item icons:** `assets/gen/*.png` override the little icons that used to be drawn in code (`js/util.js`). Rust, mildew and fly overlays for infected pots are `assets/gen/fx_*.png`.
+- After adding or renaming PNGs, regenerate `js/assetlist.js`, then run `python3 tools/bump_version.py`.
 
 ## Cache busting
 

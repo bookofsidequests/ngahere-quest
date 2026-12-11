@@ -595,7 +595,6 @@
     var f = $('fade'); f.classList.add('quick'); f.firstChild.textContent = ''; f.classList.add('on');
     await N.sleep(260);
     if (ex.to === 'shade' || ex.to === 'nursery') G.riding = false;
-    if (ex.to === 'plot' && S.c2 && S.c2.growNote) { var gn = S.c2.growNote; S.c2.growNote = null; setTimeout(function () { ui.toast('A ' + gn + ' has grown into a tree while you were away. Shake it for seeds.', 4200); }, 900); }   // no riding in the nursery or the shade house
     G.map = G.maps[ex.to]; S.map = ex.to; if (ex.to === 'plot' || ex.to === 'shade' || ex.to === 'awa') c2().seen = true; ui.hud(); var p = G.player; N.audio.scene(ex.to === 'plot' ? 'ngahere' : (ex.to === 'shade' ? 'nursery' : (ex.to === 'awa' ? 'ngahere' : ex.to)));
     p.x = ex.spawn[0] * T + 16; p.y = ex.spawn[1] * T + 28; p.dir = ex.dir; G.noEnc = 3;
     G.follower.x = p.x; G.follower.y = p.y;
@@ -1183,7 +1182,6 @@
     var keep = G.map && G.map.id === 'plot'; G.maps.plot = N.buildPlot(); hookCritters(G.maps.plot);
     if (keep) G.map = G.maps.plot;
     refreshOcc(); placeCritters2();
-    c.growNote = N.seed[id].maori;
   }
   function applyTransform() {
     var c = c2(); c.transformed = true; c.done = true;

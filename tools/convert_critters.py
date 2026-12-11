@@ -38,7 +38,7 @@ def kmeans(pts, k, iters=12):
     return cen
 
 
-def convert(name, scale, ref_size, src=SRC, all_green=False, k=K, fixed=None):
+def convert(name, scale, ref_size, src=SRC, all_green=False, k=K, fixed=None, plug=80):
     im = Image.open(f'{src}/{name}.png').convert('RGBA')
     tw, th = ref_size
     f = fixed if fixed else scale * (tw * th / (im.width * im.height)) ** 0.5   # same visual area as the current sprite, or a fixed scale
@@ -86,7 +86,7 @@ def convert(name, scale, ref_size, src=SRC, all_green=False, k=K, fixed=None):
     holes, nh = ndi.label(~mask)
     for i in range(1, nh + 1):
         hm = holes == i
-        if hm.sum() <= 80 and not (hm[0].any() or hm[-1].any() or hm[:, 0].any() or hm[:, -1].any()):
+        if hm.sum() <= plug and not (hm[0].any() or hm[-1].any() or hm[:, 0].any() or hm[:, -1].any()):
             src = mask & (key != ol0)
             _, (iy, ix) = ndi.distance_transform_edt(~src, return_indices=True)
             key = np.where(hm, key[iy, ix], key); mask = mask | hm

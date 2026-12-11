@@ -34,7 +34,7 @@
   }
   // chapter 2 opens once the Rat King is beaten AND you own the ute to haul plants out to the restoration zone
   function checkC2Unlock() {
-    var c = c2(); if (c.unlocked || !S.won || !S.ride) return false;   // an e-bike or a ute will do, but the e-bike only carries one plant a day
+    var c = c2(); if (c.unlocked || !S.won) return false;   // the plot and the shade house open once the Rat King is beaten; planting out needs wheels
     c.unlocked = true; c2(); refreshOcc(); return true;
   }
   function toggleRide() {
@@ -50,10 +50,8 @@
     var items = Object.keys(RIDES).map(function (k) { var r = RIDES[k]; return { value: k, icon: 'vehicles/' + k + '_right_0', wideIcon: true, label: r.name + ' ($' + r.cost + ')', sub: S.ride === k ? 'You own this one.' : r.sub, disabled: S.ride === k || m < r.cost || (k === 'ebike' && S.ride === 'ute') }; });
     var ch = await ui.choose('Order board. You have $' + m, 'Sell grown plants to the nursery trade, then spend it here.', items);
     if (!ch) return; var r = RIDES[ch]; S.money = m - r.cost; S.ride = ch; N.audio.play('good'); ui.hud(); await ui.say(['You bought the ' + r.name.toLowerCase() + '. Tap Ride to hop on.', 'It is quick, but you cannot collect, fight, plant or water while you ride. Hop off to get stuff done.']);
-    if (ch === 'ute' && checkC2Unlock()) await ui.say(['The ute is loaded up and ready to haul plants.', 'Head out the east gate of the ngahere. The restoration zone is open, and the nursery has a new shade house.']);
-    else if (ch === 'ute' && !S.won) await ui.say('A ute can haul a lot of plants. Finish restoring the ngahere and a bigger job opens up.');
-    else if (ch === 'ebike' && checkC2Unlock()) await ui.say(['Wheels! The e-bike can carry one plant a day out to the restoration zone.', 'Head out the east gate of the ngahere. A ute would carry as many as you like.']);
-    else if (ch === 'ebike' && S.ride === 'ebike' && S.won) await ui.say('Nice wheels. The restoration zone is open now.');
+    if (ch === 'ute') await ui.say(S.won ? 'The ute is loaded up and ready to haul plants. Carry as many out to the restoration plot as you like.' : 'A ute can haul a lot of plants. Finish restoring the ngahere and the restoration plot opens up.');
+    else if (ch === 'ebike') await ui.say(S.won ? 'Wheels! The e-bike can carry one plant a day out to the restoration plot. A ute would carry as many as you like.' : 'Nice wheels. Once the ngahere is restored you can haul one plant a day out to the restoration plot.');
   }
   function germCount() { var sold = Object.keys(S.soldIds || {}).filter(function (id) { return !N.seed[id].shade && !S.pots.some(function (p) { return p.seed === id && p.germ; }) && !(S.c2 && S.c2.cells.some(function (c) { return c.st === 'planted' && c.sp === id; })); }).length; return Math.min(12, sold + S.pots.filter(function (p) { return p.germ && !N.seed[p.seed].shade; }).length + (S.c2 ? S.c2.cells.filter(function (c) { return c.st === 'planted' && !N.seed[c.sp].shade; }).length : 0)); }   // planted-out seedlings still count
   // the chapter 2 critters reuse the effects of older buffs: korimako shows seeds like tui, kotare clears snails like the duck, weta gives pickups like moko, puriri speeds germination like pekapeka
@@ -431,9 +429,10 @@
   function objectiveBase() {
     var st = S.stage;
     if (S.won) {   // the banner goes once the player has found the restoration plot or shade house
-      var c = c2(); if (!c.unlocked) return 'Ngahere restored! A restoration job is waiting, but you need wheels to haul the plants. Sell plants and buy an e-bike (one plant a day) or a ute at the order board.';
+      var c = c2(); if (!c.unlocked) return 'Ngahere restored! Keep exploring if you like.';
       if (['plot', 'shade', 'awa'].indexOf(S.map) >= 0) c.seen = true;
-      if (c.seen) return c.transformed ? 'Explore the grown forest and the awa. New critters are about.' : (c.done ? 'The plot is planted. Get every patch to 0 weeds, then knock off.' : 'Restore the plot: four stages, weed free. The shade house helps.');
+      if (!c.seen && !S.ride) return 'Ngahere restored! The restoration plot is open at the east end of the mid path. Clear it, then sell plants to buy an e-bike or ute to haul plants out.';
+      if (c.seen) return c.transformed ? 'Explore the grown forest and the awa. New critters are about.' : (c.done ? 'The plot is planted. Get every patch to 0 weeds, then knock off.' : (S.ride ? 'Restore the plot: four stages, weed free. The shade house helps.' : 'Clear and prepare the plot. To plant you need an e-bike or ute: sell plants and buy one at the order board.'));
       return 'Ngahere restored! Keep exploring if you like.';
     }
     if (S.denOpen) return 'All 12 seedlings are up! Find the Rat King\'s den at the top of the ngahere.';
@@ -612,7 +611,7 @@
     G.busy = false; N.save();
     if (ex.to === 'awa') { await hintOnce('awa', ['The awa, a stream and wetland beyond your forest. New critters live here, and so do stoats and feral cats. They hunt the birds, so set traps and keep your wits about you.']); }
     else if (ex.to === 'shade') { await hintOnce('shade', ['The shade house. Shade plants (kawakawa, patē) only grow in here. Everything else can start here too, but must harden off in the open nursery for two nights before planting out.', 'It is humid in here, so flies and mildew love it. Check the pots every day.']); }
-    else if (ex.to === 'plot') { await hintOnce('plot', ['The restoration plot. This is where your seedlings go back into the ground for good.', 'First, beat the three nasty weeds round the edge. Then use the planning table to clear the whole plot. Plant the pioneers first: each stage unlocks the next.']); }
+    else if (ex.to === 'plot') { await hintOnce('plot', ['The restoration plot. This is where your seedlings go back into the ground for good.', 'First, beat the three nasty weeds round the edge. Then use the planning table to clear the whole plot. Plant the pioneers first: each stage unlocks the next.', 'To haul plants out here you need wheels. An e-bike takes one plant a day, a ute takes as many as you like. Sell plants and buy one at the order board by the nursery shed.']); }
     else if (ex.to === 'ngahere' && S.won) { await hintOnce('c2gate', ['The fence at the east end of the mid path has come down. The restoration plot is through there.']); }
     if (ex.to === 'ngahere') { setStage(3 > S.stage && S.stage === 2 ? 3 : S.stage); await hintOnce('ngahere', ['This is the ngahere, the forest. Seeds, critters and trouble all live here.', 'Glowing seeds lie on the ground. Some trees drop seeds when tapped. Pests wander about: tap them to fight, or keep away.']); }
     else if (S.stage === 4 || (S.stage >= 2 && S.got.mahoe && S.stage < 6 && S.stage !== 5)) { setStage(5); }
@@ -1254,7 +1253,7 @@
       if (pick === 'mulch') spreadMulch(cell);
       return;
     }
-    var ch = await ui.choose('Cleared patch', 'Bare soil, ready for a plant.', [{ value: 'plant', label: 'Plant a seedling', sub: 'Pick a grown seedling from the nursery pots.' }, mulchItem]);
+    var ch = await ui.choose('Cleared patch', 'Bare soil, ready for a plant.', [{ value: 'plant', label: 'Plant a seedling', sub: S.ride ? 'Pick a grown seedling from the nursery pots.' : 'Needs an e-bike or a ute to haul the plants out.' }, mulchItem]);
     if (ch === 'mulch') spreadMulch(cell); else if (ch === 'plant') await plantOut(cell);
   }
   function spreadMulch(cell) { var c = c2(); c.mulch--; cell.mulch = true; N.spend(0.25); N.audio.play('good'); ui.toast('Mulch down. Weeds will struggle here.'); }
@@ -1264,6 +1263,7 @@
     c.mulchTaken += 2; c.mulch += 2; N.spend(0.25); N.audio.play('good'); ui.toast('Two bags of mulch. You have ' + c.mulch + '.');
   }
   async function plantOut(cell) {
+    if (!S.ride) { ui.toast('You need an e-bike or a ute to haul plants out here. Sell plants and buy one at the order board by the nursery shed.', 4200); return; }
     if (S.ride !== 'ute' && S.outDay === S.day) { ui.toast('The e-bike only carries one plant a day. Back tomorrow, or save up for a ute.', 3600); return; }
     var ok = unlockedStage(), items = [];
     S.pots.forEach(function (p, i) {

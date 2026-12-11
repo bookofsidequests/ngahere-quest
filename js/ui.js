@@ -276,7 +276,7 @@
     [['Days worked', S.day], ['Critters spotted', N.spotCount() + '/11'], ['Weeds removed', S.stats.weeds], ['Pests and rats beaten', S.stats.pests], ['Rats trapped overnight', S.stats.trapped], ['Trees shaken', S.stats.shakes]]
       .forEach(function (r) { st.appendChild(h('span', null, r[0] + ': ' + r[1])); });
     c.appendChild(st);
-    c.appendChild(h('p', 'note', (N.S.c2 && N.S.c2.unlocked ? 'A fence has come down at the east end of the mid path. There is a restoration plot waiting beyond it.' : 'There is a restoration plot at the east end of the mid path. You will need an e-bike or a ute to haul the plants. Sell plants to save up.')));
+    c.appendChild(h('p', 'note', 'A fence has come down at the east end of the mid path. There is a restoration plot waiting beyond it. You can clear it, but you will need an e-bike or a ute to haul plants out. Sell plants to save up.'));
     var d = new Date(); c.appendChild(h('p', null, d.toLocaleDateString('en-NZ', { day: 'numeric', month: 'long', year: 'numeric' })));
     var bt = h('div', 'btns');
     var save = h('button', 'btn accent', 'Save certificate'); save.onclick = function () { N.saveCertificate(); }; bt.appendChild(save);

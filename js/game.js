@@ -17,7 +17,7 @@
   N.spotCount = function () { return N.CRITTERS.filter(function (c) { return S.spotted[c.id]; }).length; };   // chapter 1 critters only
   N.seedsFound = function () { return N.SEEDS.filter(function (s) { return S.got[s.id]; }).length; };   // the four chapter 2 shade seeds are not counted
   // selling: rarer plants pay more, and selling the same species again in one day pays less
-  var PRICE = { common: 6, rare: 14, ultra: 30 }, RIDES = { ebike: { name: 'E-bike', cost: 50, sub: 'You walk about a third faster.' }, ute: { name: 'Ute', cost: 150, sub: 'Nearly twice as fast, and it hauls plants for big restoration jobs.' } };
+  var PRICE = { common: 6, rare: 14, ultra: 30 }, RIDES = { ebike: { name: 'E-bike', cost: 50, sub: 'A third faster. Carries one plant a day to the restoration zone.' }, ute: { name: 'Ute', cost: 150, sub: 'Nearly twice as fast, and it hauls plants for big restoration jobs.' } };
   function priceOf(id) { var n = (S.soldToday && S.soldToday[id]) || 0; return Math.max(1, Math.round(PRICE[N.seed[id].tier] * Math.max(0.25, 1 - 0.25 * n))); }
   async function sellPlant(e, p) {
     var sd = N.seed[p.seed], pr = priceOf(sd.id);
@@ -33,7 +33,7 @@
   }
   // chapter 2 opens once the Rat King is beaten AND you own the ute to haul plants out to the restoration zone
   function checkC2Unlock() {
-    var c = c2(); if (c.unlocked || !S.won || S.ride !== 'ute') return false;
+    var c = c2(); if (c.unlocked || !S.won || !S.ride) return false;   // an e-bike or a ute will do, but the e-bike only carries one plant a day
     c.unlocked = true; c2(); refreshOcc(); return true;
   }
   async function tapOrderBoard() {
@@ -43,6 +43,8 @@
     if (!ch) return; var r = RIDES[ch]; S.money = m - r.cost; S.ride = ch; N.audio.play('good'); ui.hud(); await ui.say('You bought the ' + r.name.toLowerCase() + '. Off you go!');
     if (ch === 'ute' && checkC2Unlock()) await ui.say(['The ute is loaded up and ready to haul plants.', 'Head out the east gate of the ngahere. The restoration zone is open, and the nursery has a new shade house.']);
     else if (ch === 'ute' && !S.won) await ui.say('A ute can haul a lot of plants. Finish restoring the ngahere and a bigger job opens up.');
+    else if (ch === 'ebike' && checkC2Unlock()) await ui.say(['Wheels! The e-bike can carry one plant a day out to the restoration zone.', 'Head out the east gate of the ngahere. A ute would carry as many as you like.']);
+    else if (ch === 'ebike' && S.ride === 'ebike' && S.won) await ui.say('Nice wheels. The restoration zone is open now.');
   }
   function germCount() { var sold = Object.keys(S.soldIds || {}).filter(function (id) { return !N.seed[id].shade && !S.pots.some(function (p) { return p.seed === id && p.germ; }) && !(S.c2 && S.c2.cells.some(function (c) { return c.st === 'planted' && c.sp === id; })); }).length; return Math.min(12, sold + S.pots.filter(function (p) { return p.germ && !N.seed[p.seed].shade; }).length + (S.c2 ? S.c2.cells.filter(function (c) { return c.st === 'planted' && !N.seed[c.sp].shade; }).length : 0)); }   // planted-out seedlings still count
   // the chapter 2 critters reuse the effects of older buffs: korimako shows seeds like tui, kotare clears snails like the duck, weta gives pickups like moko, puriri speeds germination like pekapeka
@@ -415,7 +417,7 @@
   function objectiveBase() {
     var st = S.stage;
     if (S.won) {   // the banner goes once the player has found the restoration plot or shade house
-      var c = c2(); if (!c.unlocked) return 'Ngahere restored! A restoration job is waiting, but you need a ute to haul the plants. Sell plants and buy one at the order board.';
+      var c = c2(); if (!c.unlocked) return 'Ngahere restored! A restoration job is waiting, but you need wheels to haul the plants. Sell plants and buy an e-bike (one plant a day) or a ute at the order board.';
       if (['plot', 'shade', 'awa'].indexOf(S.map) >= 0) c.seen = true;
       if (c.seen) return c.transformed ? 'Explore the grown forest and the awa. New critters are about.' : (c.done ? 'The plot is planted. Get every patch to 0 weeds, then knock off.' : 'Restore the plot: four stages, weed free. The shade house helps.');
       return 'Ngahere restored! Keep exploring if you like.';
@@ -1208,6 +1210,7 @@
     c.mulchTaken += 2; c.mulch += 2; N.spend(0.25); N.audio.play('good'); ui.toast('Two bags of mulch. You have ' + c.mulch + '.');
   }
   async function plantOut(cell) {
+    if (S.ride !== 'ute' && S.outDay === S.day) { ui.toast('The e-bike only carries one plant a day. Back tomorrow, or save up for a ute.', 3600); return; }
     var ok = unlockedStage(), items = [];
     S.pots.forEach(function (p, i) {
       if (!p.seed || !p.germ) return;
@@ -1218,6 +1221,7 @@
     if (!items.length) { ui.toast('No grown seedlings yet. Check the pots in the nursery.', 3000); return; }
     var i = await ui.choose('Plant which seedling?', 'Only germinated seedlings can go out.', items);
     if (i == null) return;
+    if (S.ride !== 'ute') S.outDay = S.day;
     var p = S.pots[i]; cell.st = 'planted'; cell.sp = p.seed; cell.nights = 0; cell.weed = 0; cell.hp = p.hp || 3;
     S.pots[i] = { seed: null, prog: 0, germ: false, water: 0, over: false, fert: false, prob: null, hp: 3 };
     N.audio.play('seed'); N.spend(0.5); ui.toast(N.seed[cell.sp].maori + ' is in the ground. Keep the weeds off it!', 2800);
@@ -1338,6 +1342,7 @@
         G.map = G.maps.shade; S.map = 'shade'; N.audio.scene('nursery'); G.player.x = 10 * T + 16; G.player.y = 5 * T + 28; G.player.path = []; G.noEnc = 999;
         ui.toast('In the shade house. Plant the shade seeds here.', 3000);
       }
+      if (/^c2/.test(String(v))) S.ride = 'ute';   // debug shortcuts skip the one-plant-a-day limit
       if (v === 'c2grow' || v === 'c2awa' || v === 'c2crit') {
         ['spray_bottle', 'baking_soda', 'silky_saw', 'loppers', 'weed_eater', 'gel'].forEach(function (t) { S.tools[t] = true; });
         S.stage = 8; S.potsOut = true; S.energy = S.maxEnergy; S.won = true; var cg = c2(); cg.unlocked = true; c2(); cg.prepped = true;

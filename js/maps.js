@@ -129,6 +129,8 @@
     for (x = 0; x < W; x++) { m.wall[widx(x, 0)] = 1; m.wall[widx(x, H - 1)] = 1; }
     for (y = 0; y < H; y++) { m.wall[widx(0, y)] = 1; m.wall[widx(W - 1, y)] = 1; }
     m.wall[widx(19, H - 1)] = 0; m.wall[widx(20, H - 1)] = 0;
+    for (y = 20; y <= 23; y++) { m.wall[widx(W - 1, y)] = 0; for (x = 35; x < W; x++) { m.set(x, y, GRAVEL); keep[widx(x, y)] = 1; } }   // a wide doorway east, to the restoration plot
+    for (x = 37; x <= 39; x++) { m.wall[widx(x, 19)] = 1; m.wall[widx(x, 24)] = 1; }   // walls either side, so the gate can not be walked round
     for (y = 1; y <= 13; y++) { m.wall[widx(13, y)] = 1; m.wall[widx(27, y)] = 1; }
     for (x = 1; x <= 12; x++) if (x !== 6 && x !== 7) m.wall[widx(x, 12)] = 1;
     for (x = 28; x <= 38; x++) if (x !== 32 && x !== 33) m.wall[widx(x, 12)] = 1;
@@ -160,9 +162,10 @@
     m.start = [19, 29];
     // restoration gate (chapter 2): blocked by a fence until the Rat King is beaten
     var c2open = function () { return !!(N.S && N.S.c2 && N.S.c2.unlocked); };
-    key(37, 21); key(37, 22);
-    m.add(E('exit', null, 38, 21, { id: 'exit_plot', cells: [[38, 21], [38, 22]], to: 'plot', spawn: [2, 9], dir: 'right', hidden: function () { return !c2open(); } }));
-    m.add(E('deco', 'objects/fence', 38, 22, { id: 'plotblock', solid: true, cells: [[38, 21], [38, 22]], hidden: c2open }));
+    key(36, 21); key(36, 22);
+    var gateCells = []; for (var gy = 20; gy <= 23; gy++) for (var gx = 37; gx <= 39; gx++) gateCells.push([gx, gy]);
+    m.add(E('exit', null, 38, 21, { id: 'exit_plot', cells: gateCells, to: 'plot', spawn: [3, 9], dir: 'right', hidden: function () { return !c2open(); } }));
+    for (var gb = 20; gb <= 23; gb++) m.add(E('deco', 'objects/fence', 37, gb, { id: 'plotblock' + gb, solid: true, cells: [[37, gb]], hidden: c2open }));   // four fence panels shut the gate until the Rat King is beaten
     // the four shade seeds only show up once chapter 2 is open
     [['kawakawa', 11, 24], ['pate', 17, 18], ['whauwhaupaku', 28, 8], ['kotukutuku', 33, 25]].forEach(function (s) {
       key(s[1], s[2]);
@@ -312,6 +315,8 @@
     m.rect(GRAVEL, 1, 9, 7, 2);
     for (x = 0; x < W; x++) { m.wall[x] = 1; m.wall[(H - 1) * W + x] = 1; }
     for (y = 0; y < H; y++) { m.wall[y * W] = 1; m.wall[y * W + W - 1] = 1; }
+    for (y = 8; y <= 11; y++) m.wall[y * W] = 0;          // a wide doorway on the west side
+    m.rect(GRAVEL, 0, 8, 3, 4);                            // gravel apron so the door is easy to see
     var wallSprites = ['objects/tree_small', 'objects/hedge', 'objects/tree_fern', 'objects/tree_small'];
     for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
       if (!m.wall[y * W + x]) continue;
@@ -327,12 +332,12 @@
     m.add(E('weed', 'weeds/moth_plant_small', 6, 7, { id: 'c2w_moth', enemy: 'moth_plant', solid: true }));
     m.add(E('weed', 'weeds/climbing_asparagus_small', 20, 8, { id: 'c2w_asparagus', enemy: 'climbing_asparagus', solid: true }));
     m.add(E('weed', 'weeds/privet_small', 14, 17, { id: 'c2w_privet', enemy: 'privet', solid: true }));
-    m.add(E('exit', null, 0, 9, { id: 'exit_w', cells: [[1, 9], [1, 10]], to: 'ngahere', spawn: [37, 21], dir: 'left' }));
+    m.add(E('exit', null, 0, 9, { id: 'exit_w', cells: [[0, 8], [0, 9], [0, 10], [0, 11], [1, 8], [1, 9], [1, 10], [1, 11]], to: 'ngahere', spawn: [36, 21], dir: 'left' }));
     // a little scenery round the edges, kept off the bed and the lanes
     var decor = ['objects/fern', 'objects/carex', 'objects/tussock', 'objects/toetoe', 'objects/rock'];
     for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) {
       if (x >= X0 - 2 && x <= X0 + 12 && y >= Y0 - 2 && y <= Y0 + 12) continue;
-      if (y >= 8 && y <= 11 && x <= 8) continue;
+      if (y >= 7 && y <= 12 && x <= 8) continue;
       if (m.occ[y * W + x]) continue;
       var q = rnd();
       if (q < 0.06) m.add(E('deco', decor[Math.floor(rnd() * decor.length)], x, y));

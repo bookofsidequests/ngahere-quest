@@ -38,10 +38,10 @@ def kmeans(pts, k, iters=12):
     return cen
 
 
-def convert(name, scale, ref_size, src=SRC, all_green=False, k=K):
+def convert(name, scale, ref_size, src=SRC, all_green=False, k=K, fixed=None):
     im = Image.open(f'{src}/{name}.png').convert('RGBA')
     tw, th = ref_size
-    f = scale * (tw * th / (im.width * im.height)) ** 0.5   # keep the same visual area as the current sprite
+    f = fixed if fixed else scale * (tw * th / (im.width * im.height)) ** 0.5   # same visual area as the current sprite, or a fixed scale
     w, h = max(8, round(im.width * f)), max(8, round(im.height * f))
     a = np.array(im).astype(float)
     al = a[..., 3:4] / 255

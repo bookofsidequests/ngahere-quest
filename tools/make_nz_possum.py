@@ -5,6 +5,7 @@ from PIL import Image, ImageDraw
 import numpy as np, random
 
 PAD = 80
+TOP = 14   # room above for the pointed ear tips
 src = Image.open('tools/critter_source/possum_opossum_original.png').convert('RGBA')
 a = np.array(src).astype(float)
 H, W = a.shape[:2]
@@ -19,17 +20,31 @@ k = k[..., None]
 a[..., :3] = np.where(face[..., None], (1 - k) * a[..., :3] + k * grey, a[..., :3])
 # body fur: a touch greyer / cooler
 body = (al > 0) & ~face
-a[..., :3] = np.where(body[..., None], a[..., :3] * 0.94 + np.array([6, 6, 8]), a[..., :3])
+a[..., :3] = np.where(body[..., None], a[..., :3] * 0.62 + np.array([46, 44, 44]), a[..., :3])   # silvery grey-brown coat
 
-out = Image.new('RGBA', (W + PAD, H), (0, 0, 0, 0))
-out.alpha_composite(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA'), (PAD, 0))
+# 1b. bare pink ears and pink paws -> furry pale-grey ears and dark brushtail paws (the nose stays pink)
+pink = (al > 0) & (r > 150) & (g < 170) & (r - g > 38) & (np.arange(W)[None, :] < 140)
+ear = pink & (np.arange(H)[:, None] < 45)
+paw = pink & (np.arange(H)[:, None] > 90)
+l2 = (0.3 * r + 0.59 * g + 0.11 * b) / 255
+a[..., :3] = np.where(ear[..., None], np.stack([205 * l2 / 0.7, 180 * l2 / 0.7, 172 * l2 / 0.7], -1).clip(0, 255), a[..., :3])
+a[..., :3] = np.where(paw[..., None], np.stack([96 * l2 / 0.7, 78 * l2 / 0.7, 74 * l2 / 0.7], -1).clip(0, 255), a[..., :3])
+
+out = Image.new('RGBA', (W + PAD, H + TOP), (0, 0, 0, 0))
+out.alpha_composite(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA'), (PAD, TOP))
+dd = ImageDraw.Draw(out)
+for ox, tipx, base_y, hw in [(PAD + 96, PAD + 95, TOP + 10, 13), (PAD + 131, PAD + 134, TOP + 5, 6)]:   # front ear, far ear
+    tip = (tipx, base_y - 11 if hw > 8 else base_y - 7)
+    dd.polygon([(ox - hw, base_y + 6), tip, (ox + hw, base_y + 6)], fill=(108, 96, 94, 255))
+    dd.polygon([(ox - hw // 2, base_y + 6), (tip[0], tip[1] + 6), (ox + hw // 2, base_y + 6)], fill=(205, 178, 172, 255))
+    dd.line([(ox - hw, base_y + 6), tip, (ox + hw, base_y + 6)], fill=(32, 22, 26, 255), width=2)
 
 # 2. bushy tail drawn behind the body, resting on the ground and curling up at the tip
 from scipy import ndimage as ndi
 def bez(t, p):
     return tuple((1 - t) ** 3 * p[0][i] + 3 * (1 - t) ** 2 * t * p[1][i] + 3 * (1 - t) * t ** 2 * p[2][i] + t ** 3 * p[3][i] for i in (0, 1))
 
-P = [(PAD + 8, 84), (PAD - 22, 100), (16, 98), (12, 54)]
+P = [(PAD + 8, 84 + TOP), (PAD - 22, 100 + TOP), (16, 98 + TOP), (12, 54 + TOP)]
 tail = Image.new('F', out.size, -1.0); d = ImageDraw.Draw(tail)
 N = 160
 for i in range(N + 1):

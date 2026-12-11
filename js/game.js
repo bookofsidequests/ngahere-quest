@@ -386,7 +386,11 @@
   };
   function objectiveBase() {
     var st = S.stage;
-    if (S.won) return 'Ngahere restored! Keep exploring if you like.';
+    if (S.won) {   // the banner goes once the player has found the restoration plot or shade house
+      var c = c2(); if (['plot', 'shade', 'awa'].indexOf(S.map) >= 0) c.seen = true;
+      if (c.seen) return c.transformed ? 'Explore the grown forest and the awa. New critters are about.' : (c.done ? 'The plot is planted. Get every patch to 0 weeds, then knock off.' : 'Restore the plot: four stages, weed free. The shade house helps.');
+      return 'Ngahere restored! Keep exploring if you like.';
+    }
     if (S.denOpen) return 'All 12 seedlings are up! Find the Rat King\'s den at the top of the ngahere.';
     if (st === 0) return 'Walk to the chest by the shed and tap it.';
     if (st === 1) return 'Tap the mossy pot and deal with it. Use the spray bottle.';
@@ -545,7 +549,7 @@
     if (G.busy) return; G.busy = true; G.player.path = []; G.pending = null;
     var f = $('fade'); f.classList.add('quick'); f.firstChild.textContent = ''; f.classList.add('on');
     await N.sleep(260);
-    G.map = G.maps[ex.to]; S.map = ex.to; var p = G.player; N.audio.scene(ex.to === 'plot' ? 'ngahere' : (ex.to === 'shade' ? 'nursery' : (ex.to === 'awa' ? 'ngahere' : ex.to)));
+    G.map = G.maps[ex.to]; S.map = ex.to; if (ex.to === 'plot' || ex.to === 'shade' || ex.to === 'awa') c2().seen = true; ui.hud(); var p = G.player; N.audio.scene(ex.to === 'plot' ? 'ngahere' : (ex.to === 'shade' ? 'nursery' : (ex.to === 'awa' ? 'ngahere' : ex.to)));
     p.x = ex.spawn[0] * T + 16; p.y = ex.spawn[1] * T + 28; p.dir = ex.dir; G.noEnc = 3;
     G.follower.x = p.x; G.follower.y = p.y;
     ui.hud();

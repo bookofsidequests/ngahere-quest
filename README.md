@@ -113,3 +113,5 @@ All sound is generated in code with the Web Audio API (no audio files). It is of
 ### Part A art (Elliot)
 
 `tools/cut_partA_sheet.py` slices `tools/partA_source/sheet.png` into `assets/plot/`: plot tiles, growth stages, mulch, gates, shade house, shade pots, stage medals and the certificate. In the game now: plot tiles, young-stage growth pictures, mulch heap, the four shade seedling pots and the stage medals in the Guide. Cut but not wired yet: gates, shade house, mesh tiles, vines, mulch bag, certificate.
+
+`tools/cut_shade_parts.py` slices the shade house parts sheet into `assets/shade/`. The shade house map now uses its soil floor, cloth wall panels, posts, bench and props. Gates, the corner and the two whole-room pictures are cut but not used yet.

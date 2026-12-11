@@ -3,7 +3,7 @@
 (function (N) {
   var T = N.T;
   // tile ids -> sprite keys
-  var TILES = ['tiles/grass_a', 'tiles/grass_b', 'tiles/grass_flowers', 'tiles/dirt_path', 'tiles/gravel', 'tiles/mulch_floor', 'tiles/forest_floor', 'tiles/water_0'];
+  var TILES = ['tiles/grass_a', 'tiles/grass_b', 'tiles/grass_flowers', 'tiles/dirt_path', 'tiles/gravel', 'tiles/mulch_floor', 'tiles/forest_floor', 'tiles/water_0', 'shade/soil'];
   var G_A = 0, G_B = 1, G_F = 2, DIRT = 3, GRAVEL = 4, MULCH = 5, FOREST = 6, WATER = 7;
   N.TILES = TILES; N.TILE_WATER = WATER;
 
@@ -360,18 +360,20 @@
   // A small room under shade cloth with 8 pots (pot slots 12 to 19). Shade plants grow here; everything else can start here
   // but has to harden off in the open nursery pots before planting out. Humid, so flies and mildew are more likely.
   N.buildShade = function () {
-    var W = 14, H = 10, m = new MapObj('shade', W, H, MULCH), x, y;
+    var W = 14, H = 10, m = new MapObj('shade', W, H, 8), x, y;   // tile 8 is the shade house soil
     for (x = 0; x < W; x++) { m.wall[x] = 1; m.wall[(H - 1) * W + x] = 1; }
     for (y = 0; y < H; y++) { m.wall[y * W] = 1; m.wall[y * W + W - 1] = 1; }
     for (y = 4; y <= 6; y++) m.wall[y * W + W - 1] = 0;          // a wide doorway on the east side
     m.rect(GRAVEL, 11, 4, 3, 3);                                  // gravel apron so the door is easy to see
     for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
       if (!m.wall[y * W + x]) continue;
-      m.add(E('deco', (x + y) % 3 === 0 ? 'objects/tree_fern' : 'objects/hedge', x, y));
+      m.add(E('deco', 'shade/panel_short', x, y));   // shade cloth walls
     }
+    m.add(E('deco', 'shade/post_a', 13, 3)); m.add(E('deco', 'shade/post_b', 13, 7));   // posts either side of the wide doorway
+    m.add(E('deco', 'shade/watering_can', 2, 2)); m.add(E('deco', 'shade/hose', 1, 8)); m.add(E('deco', 'shade/pots_terracotta', 12, 8)); m.add(E('deco', 'shade/tray_seedlings', 5, 2)); m.add(E('deco', 'shade/tray_empty', 8, 2));
     var cols = [3, 5, 7, 9], rows = [4, 7], slot = 12;
     for (var rr = 0; rr < 2; rr++) for (var cc = 0; cc < 4; cc++) { m.add(E('pot', 'seedlings/pot_empty', cols[cc], rows[rr], { id: 'pot' + slot, slot: slot, solid: true })); slot++; }
-    m.add(E('deco', 'objects/bench', 11, 2, { solid: true, cells: [[10, 2], [11, 2]] }));
+    m.add(E('deco', 'shade/bench_long', 11, 2, { solid: true, cells: [[10, 2], [11, 2]] }));
     m.add(E('exit', null, 12, 5, { id: 'exit_n', cells: [[12, 4], [12, 5], [12, 6], [13, 4], [13, 5], [13, 6]], to: 'nursery', spawn: [2, 7], dir: 'right' }));
     m.start = [10, 5];
     return m;

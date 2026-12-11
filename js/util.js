@@ -83,7 +83,7 @@
     var I = N.IMG;
     // pictures drawn for the game (assets/gen/*.png) win over the little generated ones below
     var drawn = {};
-    ['fert', 'speed', 'drop', 'trap_spot', 'trap_set', 'lunch', 'snack', 'heart', 'whetstone', 'gloves', 'sweet'].forEach(function (k) { var im = I['gen/' + k]; if (im && im.naturalWidth) drawn['gen/' + k] = im; });
+    ['fert', 'speed', 'drop', 'trap_spot', 'trap_set', 'lunch', 'snack', 'heart', 'whetstone', 'gloves', 'sweet', 'mulch'].forEach(function (k) { var im = I['gen/' + k]; if (im && im.naturalWidth) drawn['gen/' + k] = im; });
     I['gen/fert'] = mk(20, 24, function (g) {
       R(g, '#3b2414', 3, 5, 14, 18); R(g, '#c9a15a', 4, 6, 12, 16); R(g, '#3b2414', 4, 2, 12, 4); R(g, '#8a5a2b', 5, 3, 10, 2);
       R(g, '#2f6b34', 6, 11, 8, 7); R(g, '#a6d36a', 9, 12, 2, 5); R(g, '#a6d36a', 8, 13, 4, 2);

@@ -109,3 +109,7 @@ All sound is generated in code with the Web Audio API (no audio files). It is of
 - New pests in the awa: stoats and a feral cat. They do not count towards the chapter 1 totals.
 - Debug menu: "finish the plot and grow the forest", "go to the awa", "spot the four new critters".
 - Art is placeholder for the new critters and pests (`tools/make_c2_placeholders.py`) until Elliot's sheets arrive.
+
+### Part A art (Elliot)
+
+`tools/cut_partA_sheet.py` slices `tools/partA_source/sheet.png` into `assets/plot/`: plot tiles, growth stages, mulch, gates, shade house, shade pots, stage medals and the certificate. In the game now: plot tiles, young-stage growth pictures, mulch heap, the four shade seedling pots and the stage medals in the Guide. Cut but not wired yet: gates, shade house, mesh tiles, vines, mulch bag, certificate.

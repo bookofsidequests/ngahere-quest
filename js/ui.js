@@ -148,6 +148,7 @@
           body.appendChild(h('p', 'note', pi.transformed ? 'The plot has grown into a forest, and the awa is open beyond it. Well done!' : (pi.done ? 'All four stages are done. Get every plant to zero weeds (' + pi.weedFree + '/' + pi.plantedCount + ' now), then knock off for the night.' : (pi.prepped ? 'Stage ' + pi.open + ' of 4 is open. Get enough plants in each stage established to unlock the next.' : 'Beat the three weeds, then clear the plot at the planning table.'))));
           pi.stages.forEach(function (si) {
             var locked = si.st.n > pi.open, card = h('div', 'card' + (locked ? ' locked' : ''));
+            if (N.IMG['plot/medal_' + si.st.n]) { var md = h('div', 'art'); md.appendChild(imgEl('plot/medal_' + si.st.n, 1)); if (!si.met) md.style.opacity = '0.45'; card.appendChild(md); }   // stage medal, bright once done
             card.appendChild(h('b', null, 'Stage ' + si.st.n + ': ' + si.st.name));
             card.appendChild(h('span', 'tag ' + (si.met ? 'common' : 'rare'), (si.met ? 'Done ' : (locked ? 'Locked ' : 'Open ')) + Math.min(si.est, si.need) + '/' + si.need + ' established'));
             card.appendChild(h('small', null, si.st.blurb));

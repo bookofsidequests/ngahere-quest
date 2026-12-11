@@ -1123,9 +1123,10 @@
     m.ents.forEach(function (e) {
       if (e.type !== 'cell') return;
       var cell = c.cells[e.slot], x = e.tx * T - cx, y = e.ty * T - cy, wild = !c.prepped || cell.st === 'weedy';
+      var art = N.IMG[wild ? 'plot/cell_weedy' : (cell.mulch ? 'plot/cell_mulch' : 'plot/cell_bare')];   // Elliot's tiles; the old drawn ones are the fallback
       var key = wild ? 'tiles/grass_b' : 'tiles/mulch_floor';
-      for (var j = 0; j < 2; j++) for (var i = 0; i < 2; i++) g.drawImage(N.IMG[key], x + i * T, y + j * T);
-      if (wild) {
+      if (art) g.drawImage(art, x, y, 2 * T, 2 * T); else for (var j = 0; j < 2; j++) for (var i = 0; i < 2; i++) g.drawImage(N.IMG[key], x + i * T, y + j * T);
+      if (art) { /* the tile already carries its weeds or mulch */ } else if (wild) {
         g.fillStyle = 'rgba(40,90,20,0.38)'; g.fillRect(x, y, 2 * T, 2 * T);
         var tu = N.IMG['objects/tussock'];
         [[16, 40], [46, 44], [30, 26], [54, 22], [14, 14]].forEach(function (p) { g.drawImage(tu, x + p[0] - 16, y + p[1] - 14, 32, 25); });
@@ -1136,10 +1137,14 @@
       g.strokeStyle = 'rgba(0,0,0,0.2)'; g.strokeRect(x + 0.5, y + 0.5, 2 * T - 1, 2 * T - 1);
     });
   }
+  var GROW_SET = { 1: 'shrub', 2: 'understorey', 3: 'canopy', 4: 'shade' };
   function drawCellPlant(e) {
     var c = c2(), cell = c.cells[e.slot]; if (cell.st !== 'planted') return;
     var look = c.transformed ? 3 : lookStage(cell), key, sc = 1;
     if (look === 0) key = 'seedlings/pot_sprout_ground';
+    else if (look < 3 && N.IMG['plot/grow_' + GROW_SET[stageOfSpecies(cell.sp)] + '_1']) {   // Elliot's growth pictures for the young stages
+      var set = GROW_SET[stageOfSpecies(cell.sp)], off = set === 'canopy' ? -1 : 0; key = 'plot/grow_' + set + '_' + (look + off);
+    }
     else { key = N.matureKey(cell.sp); var m0 = N.IMG[key]; if (m0) { sc = Math.min(1, 84 / m0.width) * (look === 1 ? 0.45 : (look === 2 ? 0.72 : 1)); } }   // the same plant, growing up
     var im = N.IMG[key]; if (!im) return;
     var w = Math.round(im.width * sc), h = Math.round(im.height * sc), ax = e.x - G.cam.x, ay = e.y - 6 - G.cam.y;

@@ -365,10 +365,12 @@
     for (y = 0; y < H; y++) { m.wall[y * W] = 1; m.wall[y * W + W - 1] = 1; }
     for (y = 4; y <= 6; y++) m.wall[y * W + W - 1] = 0;          // a wide doorway on the east side
     m.rect(GRAVEL, 11, 4, 3, 3);                                  // gravel apron so the door is easy to see
-    for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
-      if (!m.wall[y * W + x]) continue;
-      m.add(E('deco', 'shade/panel_short', x, y));   // shade cloth walls
-    }
+    // shade cloth frame: corners, then long panels (two cells each) along the top and bottom, side panels down the west and east
+    var PW = W * T, PH = H * T, dd = function (img, px, pyBottom) { m.add(E('deco', img, 0, 0, { x: px, y: pyBottom })); };
+    dd('shade/corner_tl', 18, 41); dd('shade/corner_tr', PW - 18, 41); dd('shade/corner_bl', 18, PH); dd('shade/corner_br', PW - 18, PH);
+    for (x = 1; x <= 11; x += 2) { dd('shade/wall_top', (x + 1) * T, 19); dd('shade/wall_bottom', (x + 1) * T, PH - 1); }
+    for (y = 1; y <= 7; y += 2) { dd('shade/wall_west', 8, (y + 1) * T + 33); }
+    dd('shade/wall_east', PW - 8, 2 * T + 33); dd('shade/wall_east_short', PW - 8, 8 * T + 32);   // the east side stops at the gate posts
     m.add(E('deco', 'shade/post_a', 13, 3)); m.add(E('deco', 'shade/post_b', 13, 7));   // posts either side of the wide doorway
     m.add(E('deco', 'shade/watering_can', 2, 2)); m.add(E('deco', 'shade/hose', 1, 8)); m.add(E('deco', 'shade/pots_terracotta', 12, 8)); m.add(E('deco', 'shade/tray_seedlings', 5, 2)); m.add(E('deco', 'shade/tray_empty', 8, 2));
     var cols = [3, 5, 7, 9], rows = [4, 7], slot = 12;

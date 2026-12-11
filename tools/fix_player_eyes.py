@@ -1,28 +1,29 @@
-"""Repaints the eyes on the four front-facing frames so they are clean, matching and symmetrical
-(the shrink step smeared them). Run from the repo root after convert_player.py."""
+"""Gives all four front-facing frames the same face: the eyes, cheeks and mouth of the original frame 3
+(the one that read best), copied in centred on each frame's face. Run from the repo root after convert_player.py."""
 from PIL import Image
 import numpy as np
 
+SRC = np.array(Image.open('tools/player_source/orig_down_walk_3.png').convert('RGBA')).astype(int)
+ROWS = (26, 33)                 # eye rows down to the mouth
+HALF = 6                        # columns either side of the face centre
+
+
+def face_centre(a):
+    r, g, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
+    skin = (al > 0) & (r > 230) & (g > 170) & (b > 100) & (r - b > 50)
+    ys, xs = np.nonzero(skin[29:33])
+    return int(round((xs.min() + xs.max()) / 2))
+
+
+c_src = face_centre(SRC)
+patch = SRC[ROWS[0]:ROWS[1], c_src - HALF:c_src + HALF + 1]
 for i in range(4):
     p = f'assets/characters/ranger/down_walk_{i}.png'
     a = np.array(Image.open(p).convert('RGBA')).astype(int)
-    r, g, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
-    skin = (al > 0) & (r > 230) & (g > 170) & (b > 100) & (r - b > 50)
-    ys, xs = np.nonzero(skin[29:33])                       # cheeks / chin give a reliable face centre
-    c = int(round((xs.min() + xs.max()) / 2))
-    tone = np.median(a[29:33][skin[29:33]][:, :3], axis=0)
-    for y in range(27, 30):                                # wipe the smeared eye area back to skin
-        for x in range(c - 6, c + 6):
-            if al[y, x] > 0: a[y, x, :3] = tone
-    for ex in (c - 4, c + 2):                              # two clean 2x3 eyes with a highlight
-        for y in range(27, 30):
-            for x in (ex, ex + 1):
-                a[y, x] = (24, 14, 14, 255)
-        a[27, ex] = (255, 255, 255, 255)
-    keep = {(27, c - 4), (27, c + 2)}
-    for y in range(25, 32):                                # stray white specks left from the old eyes
-        for x in range(a.shape[1]):
-            if (y, x) not in keep and a[y, x, 3] > 0 and a[y, x, 0] > 235 and a[y, x, 1] > 235 and a[y, x, 2] > 225:
-                a[y, x, :3] = tone
+    if i != 3:
+        c = face_centre(a)
+        a[ROWS[0]:ROWS[1], c - HALF:c + HALF + 1] = patch
+    else:
+        a = SRC.copy()
     Image.fromarray(a.astype(np.uint8), 'RGBA').save(p)
-    print(i, 'face centre', c)
+print('done')

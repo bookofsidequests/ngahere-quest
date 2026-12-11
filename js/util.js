@@ -106,6 +106,10 @@
       R(g, '#3b2414', 12, 13, 12, 10); R(g, '#1b110a', 13, 14, 10, 9);
       R(g, '#e04a3a', 28, 1, 2, 6); R(g, '#e04a3a', 24, 1, 6, 3);
     });
+    I['gen/shopsign'] = mk(30, 40, function (g) {   // the order board: a post, a board and a gold coin (placeholder art)
+      R(g, '#5a3a1c', 13, 14, 4, 26); R(g, '#2a1c10', 2, 2, 26, 20); R(g, '#c9a15b', 3, 3, 24, 18); R(g, '#a87c3c', 3, 11, 24, 2);
+      R(g, '#2a1c10', 11, 6, 8, 8); R(g, '#f1c232', 12, 7, 6, 6); R(g, '#b8860b', 14, 8, 2, 4);
+    });
     I['gen/glow'] = mk(64, 24, function (g) {
       var gr = g.createRadialGradient(32, 12, 2, 32, 12, 30); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
       g.save(); g.scale(1, 0.4); g.fillStyle = gr; g.fillRect(0, 0, 64, 60); g.restore();

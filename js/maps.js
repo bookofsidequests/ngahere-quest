@@ -83,6 +83,7 @@
       .forEach(function (t) { m.add(E('deco', t[2], t[0], t[1])); });
     // nursery furniture
     m.add(E('shed', 'objects/shed', 16, 6, { id: 'shed', solid: true, cells: [[15, 5], [16, 5], [17, 5], [15, 6], [16, 6], [17, 6]] }));
+    m.add(E('shop', 'gen/shopsign', 12, 5, { id: 'orderboard', solid: true }));
     m.add(E('chest', 'objects/chest_closed', 13, 7, { id: 'chestA', solid: true, tool: 'spray_bottle' }));
     m.add(E('chest', 'objects/chest_closed', 3, 3, { id: 'chestB', solid: true, tool: 'baking_soda' }));
     m.add(E('deco', 'objects/trough', 6, 3, { solid: true, cells: [[5, 3], [6, 3]] }));

@@ -117,3 +117,7 @@ All sound is generated in code with the Web Audio API (no audio files). It is of
 `tools/cut_shade_parts.py` slices the shade house parts sheet into `assets/shade/`. The shade house map now uses its soil floor, cloth wall panels, posts, bench and props. Gates, the corner and the two whole-room pictures are cut but not used yet.
 
 `tools/cut_partB_sheet.py` slices Elliot's Part B sheet: the four new critters and the stoat replace the placeholders, the stream water tiles are new, and the awa scenery lives in `assets/awa/`. Not used yet: bank tiles, bridge, gate, gravel, forest floor, the spread-wing moth. Still needs art: the feral cat.
+
+### Selling plants
+
+Tap a grown plant in a nursery or shade house pot and choose Sell. Common pays $6, rare $14, ultra rare $30; selling the same species again in one day pays less (down to a quarter). You get the seed back, and chapter 1 progress is kept. Spend money at the order board by the shed: e-bike ($60, about a third faster) or ute ($200, nearly twice as fast). Placeholder board art.

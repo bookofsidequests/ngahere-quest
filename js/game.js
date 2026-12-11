@@ -16,7 +16,28 @@
   }
   N.spotCount = function () { return N.CRITTERS.filter(function (c) { return S.spotted[c.id]; }).length; };   // chapter 1 critters only
   N.seedsFound = function () { return N.SEEDS.filter(function (s) { return S.got[s.id]; }).length; };   // the four chapter 2 shade seeds are not counted
-  function germCount() { return Math.min(12, S.pots.filter(function (p) { return p.germ && !N.seed[p.seed].shade; }).length + (S.c2 ? S.c2.cells.filter(function (c) { return c.st === 'planted' && !N.seed[c.sp].shade; }).length : 0)); }   // planted-out seedlings still count
+  // selling: rarer plants pay more, and selling the same species again in one day pays less
+  var PRICE = { common: 6, rare: 14, ultra: 30 }, RIDES = { ebike: { name: 'E-bike', cost: 60, sub: 'You walk about a third faster.' }, ute: { name: 'Ute', cost: 200, sub: 'Nearly twice as fast as walking.' } };
+  function priceOf(id) { var n = (S.soldToday && S.soldToday[id]) || 0; return Math.max(1, Math.round(PRICE[N.seed[id].tier] * Math.max(0.25, 1 - 0.25 * n))); }
+  async function sellPlant(e, p) {
+    var sd = N.seed[p.seed], pr = priceOf(sd.id);
+    var ch = await ui.choose(sd.maori + ' is up and thriving', 'Sell it, or keep growing it. You get the seed back either way.', [
+      { value: 'sell', label: 'Sell for $' + pr, sub: N.TIER[sd.tier].label + (S.soldToday && S.soldToday[sd.id] ? ', price down: you already sold one today' : ''), icon: sd.sprite },
+      { value: 'keep', label: 'Keep it', sub: 'Leave it in the pot.' }]);
+    if (ch !== 'sell') return;
+    S.money = (S.money | 0) + pr; S.soldIds = S.soldIds || {}; S.soldIds[sd.id] = true; S.soldToday = S.soldToday || {}; S.soldToday[sd.id] = (S.soldToday[sd.id] || 0) + 1;
+    S.seeds.push(sd.id); p.seed = null; p.prog = 0; p.germ = false; p.prob = null; p.water = 0; p.fert = false; p.hp = 3; p.shaded = false; p.hard = 0;
+    N.audio.play('good'); N.spend(0.25); ui.hud();
+    ui.toast('Sold ' + sd.maori + ' for $' + pr + '. The seed is back in your pouch.', 3200);
+    if (!S.hints.sold) { S.hints.sold = true; await ui.say(['Your first sale! Money builds up in the corner of the screen.', 'Spend it at the order board by the shed. An e-bike gets you around faster.']); }
+  }
+  async function tapOrderBoard() {
+    var m = S.money | 0;
+    var items = Object.keys(RIDES).map(function (k) { var r = RIDES[k]; return { value: k, label: r.name + ' ($' + r.cost + ')', sub: S.ride === k ? 'You own this one.' : r.sub, disabled: S.ride === k || m < r.cost || (k === 'ebike' && S.ride === 'ute') }; });
+    var ch = await ui.choose('Order board. You have $' + m, 'Sell grown plants to the nursery trade, then spend it here.', items);
+    if (!ch) return; var r = RIDES[ch]; S.money = m - r.cost; S.ride = ch; N.audio.play('good'); ui.hud(); await ui.say('You bought the ' + r.name.toLowerCase() + '. Off you go!');
+  }
+  function germCount() { var sold = Object.keys(S.soldIds || {}).filter(function (id) { return !N.seed[id].shade && !S.pots.some(function (p) { return p.seed === id && p.germ; }) && !(S.c2 && S.c2.cells.some(function (c) { return c.st === 'planted' && c.sp === id; })); }).length; return Math.min(12, sold + S.pots.filter(function (p) { return p.germ && !N.seed[p.seed].shade; }).length + (S.c2 ? S.c2.cells.filter(function (c) { return c.st === 'planted' && !N.seed[c.sp].shade; }).length : 0)); }   // planted-out seedlings still count
   // the chapter 2 critters reuse the effects of older buffs: korimako shows seeds like tui, kotare clears snails like the duck, weta gives pickups like moko, puriri speeds germination like pekapeka
   var ALIAS = { tui: ['korimako'], duck: ['kotare'], moko: ['weta'], pekapeka: ['puriri'] };
   function buff(id) { if (!S) return false; if (S.buffs[id] > 0) return true; var al = ALIAS[id]; return !!al && al.some(function (a) { return S.buffs[a] > 0; }); }
@@ -481,7 +502,7 @@
     // movement along path
     if (p.path.length && !G.busy && !ui.blocking) {
       var n = p.path[0], tx = n[0] * T + 16, ty = n[1] * T + 28, dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
-      var spd = 118 * (buff('piwakawaka') ? 1.15 : 1) * (S.energy <= 0.01 ? 0.6 : 1), st = spd * dt;
+      var spd = 118 * (S.ride === 'ute' ? 1.7 : (S.ride === 'ebike' ? 1.35 : 1)) * (buff('piwakawaka') ? 1.15 : 1) * (S.energy <= 0.01 ? 0.6 : 1), st = spd * dt;
       p.moving = true; p.anim += dt * 9;
       if (d <= st) {
         p.x = tx; p.y = ty; p.path.shift(); onCellEnter();
@@ -588,6 +609,7 @@
         case 'cell': await tapCell(e); break;
         case 'ptrap': toggleCellTrap(e); break;
         case 'plotsign': await tapPlanning(); break;
+        case 'shop': await tapOrderBoard(); break;
         case 'mulchpile': takeMulch(); break;
         case 'fence': mendFence(e); break;
         case 'shed': await tapShed(); break;
@@ -761,6 +783,7 @@
         }
         return;
       }
+      if (!(p.shaded && !gs.shade && e.slot < 12)) { await sellPlant(e, p); return; }   // grown plants can be sold
       var hardNote = (p.shaded && !gs.shade && e.slot < 12) ? ' Hardening off: ' + Math.min(2, p.hard || 0) + '/2 nights.' : '';
       ui.toast(gs.maori + (p.hp < 3 ? ' is up but chewed. Health ' + p.hp + '/3. It will recover.' : ' is up and thriving. Nice one!') + hardNote, 3000); return;
     }
@@ -1034,7 +1057,7 @@
   function newDay() {
     // trees can be shaken again
     G.maps.ngahere.ents.forEach(function (e) { if (e.type === 'tree') e.shaken = false; });
-    S.clock = DAY_START; G.warn30 = G.warn10 = false;
+    S.soldToday = {}; S.clock = DAY_START; G.warn30 = G.warn10 = false;
     S.energy = S.maxEnergy; S.snacks = Math.max(S.snacks, 3); placeCritters(); placeCritters2(); spawnDaily(false); applyBuffEffects();
   }
 

@@ -239,7 +239,7 @@ window.NQ = window.NQ || {};
         slug_bait: A(2, ['A pinch of slug bait and the snail slows to a stop.', 'The snail is finished. Seedlings safe.']),
         hand: A(1, 'You pick snails off one by one. Slow but safe.', { cost: 1.5 }) },
       wrong: { spray_bottle: 'A spray just gives it a drink.', scare: 'The snail is not scared. The snail is never in a hurry.' } },
-    myrtle_rust: { kind: 'pest', name: 'Myrtle rust', sprite: 'pests/myrtle_rust', guideSprite: 'gen/rustcard', hp: 3,
+    myrtle_rust: { kind: 'pest', name: 'Myrtle rust', sprite: 'pests/myrtle_rust', hp: 3,
       menu: ['spray_bottle', 'baking_soda', 'hand'], labels: { hand: 'Rub it off' },
       intro: 'Myrtle rust! Yellow powder on the new growth.', tool: 'spray bottle',
       tip: 'Spray bottle. It only attacks myrtles (mānuka and kānuka), seedlings included. Baking soda slows it. Never rub it off.',
@@ -256,7 +256,7 @@ window.NQ = window.NQ || {};
         baking_soda: A(1, 'A baking soda spray is an old garden fix. It helps a bit.'),
         hand: SP('Wiping it just puffs spores onto the next pot. It spreads!') } },
 
-    sciarid_fly: { kind: 'pest', name: 'Sciarid fly', sprite: 'gen/sciarid', swarm: true, hp: 3,
+    sciarid_fly: { kind: 'pest', name: 'Sciarid fly', sprite: 'gen/fx_flies_2', swarm: true, hp: 3,
       menu: ['trap', 'spray_bottle', 'hand', 'scare'], labels: { trap: 'Hang a sticky trap', spray_bottle: 'Soapy spray', hand: 'Swat them', scare: 'Shoo them away' },
       intro: 'Sciarid flies are hovering over soggy potting mix!', tool: 'sticky trap',
       tip: 'Hang a sticky trap and water that pot less so the mix dries out. A soapy spray or swatting only helps a little.',

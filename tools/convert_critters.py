@@ -38,7 +38,7 @@ def kmeans(pts, k, iters=12):
     return cen
 
 
-def convert(name, scale, ref_size, src=SRC, all_green=False, k=K, fixed=None, plug=80):
+def convert(name, scale, ref_size, src=SRC, all_green=False, k=K, fixed=None, plug=80, outline=True):
     im = Image.open(f'{src}/{name}.png').convert('RGBA')
     tw, th = ref_size
     f = fixed if fixed else scale * (tw * th / (im.width * im.height)) ** 0.5   # same visual area as the current sprite, or a fixed scale
@@ -105,7 +105,7 @@ def convert(name, scale, ref_size, src=SRC, all_green=False, k=K, fixed=None, pl
     ring = mask & ~ndi.binary_erosion(mask, structure=cross.astype(bool) | np.array([[0, 0, 0], [0, 1, 0], [0, 0, 0]], bool), border_value=0)
     if name == 'duck':                                       # leave the pond's soft edge alone
         ring &= ~((pal[key][..., 2] > pal[key][..., 0] + 40) & (pal[key][..., 2] > 150))
-    key = np.where(ring, ol, key)
+    if outline: key = np.where(ring, ol, key)
     out = pal[key].astype(np.uint8)
     return Image.fromarray(np.dstack([out, mask * 255]).astype(np.uint8), 'RGBA')
 

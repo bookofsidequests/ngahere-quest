@@ -220,13 +220,11 @@
   function drawPot(e) {
     var p = S.pots[e.slot], key = potKey(p);
     drawImg(key, e.x, e.y, false);
-    // pests that live on pots: rust shows as red and yellow spots on the leaves, flies as black specks in the air
-    if (p.prob === 'myrtle_rust') {
-      var rim = N.IMG[key], rdx = Math.round(e.x - rim.width / 2 - G.cam.x), rdy = Math.round(e.y - rim.height + 2 - G.cam.y);
-      N.fx.rustPoints(key, e.slot + 1, p.germ ? 11 : 5).forEach(function (pt) { g.fillStyle = pt.c; g.fillRect(rdx + pt.x, rdy + pt.y, 2, 2); });
-    } else if (p.prob === 'sciarid_fly') {
-      N.fx.specks(g, Math.round(e.x - G.cam.x), Math.round(e.y - 40 - G.cam.y), 22, 16, G.t + e.slot * 500, 11, 2);
-    } else if (p.prob && N.ENEMIES[p.prob].kind === 'pest') drawImg(N.ENEMIES[p.prob].sprite, e.x, e.y - 4, false);
+    // pests that live on pots: rust, mildew and flies grow with the plant (small seed pot, young plant, hurt plant)
+    var st = !p.germ ? 0 : (p.hp >= 3 ? 1 : 2), pyy = e.y - (p.germ ? 26 : 14);
+    if (p.prob === 'myrtle_rust') drawImg('gen/fx_rust_' + st, e.x, pyy, false);
+    else if (p.prob === 'powdery_mildew') drawImg('gen/fx_mildew_' + st, e.x, pyy, false);
+    else if (p.prob === 'sciarid_fly') { var jt = Math.floor(G.t / 140) + e.slot; drawImg('gen/fx_flies_' + st, e.x + ((jt * 7) % 5 - 2), e.y - 34 + ((jt * 3) % 3 - 1), false); }
     if (p.water > 0 && !p.germ) drawImg('gen/drop', e.x + 16, e.y - 36, false);
     if (p.seed && p.hp < 3) { var hh = N.IMG['gen/heart']; for (var hi = 0; hi < p.hp; hi++) g.drawImage(hh, Math.round(e.x - p.hp * 6 + hi * 12 - G.cam.x), Math.round(e.y - 70 - G.cam.y)); }
   }

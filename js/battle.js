@@ -291,7 +291,7 @@
     var gr = g.createLinearGradient(0, 0, 0, LH); gr.addColorStop(0, 'rgba(0,0,0,0.45)'); gr.addColorStop(0.5, 'rgba(0,0,0,0.12)'); gr.addColorStop(1, 'rgba(0,0,0,0.55)');
     g.fillStyle = gr; g.fillRect(0, 0, LW, LH);
 
-    var host = b.id === 'myrtle_rust' ? 'seedlings/' + (b.host || 'manuka') : null, swarm = !!b.def.swarm;
+    var host = null, swarm = !!b.def.swarm;
     var potKey = swarm ? (b.hostKey || 'seedlings/pot_sprout') : null;   // the pot the flies are hovering over
     var im = N.IMG[host || potKey || b.def.sprite], pl = N.IMG['characters/ranger/battle'];
     var hudTop = Math.max(40, (hr.bottom + 6) * dpr / Z); // keep sprites below the HUD cards
@@ -315,7 +315,10 @@
     var bob = b.def.kind === 'boss' ? 0 : idle;
     var edx = ex - im.width * es / 2 + ox, edy = ey - im.height * es + 2 * es + oy + bob;
     g.drawImage(im, edx, edy, im.width * es, im.height * es);
-    if (swarm) N.fx.specks(g, Math.round(ex + ox), Math.round(ey - im.height * es * 0.62 + oy), 22 * es, 16 * es, time + 1500, 28, Math.max(3, es + 1));
+    if (swarm) {   // the cloud of flies buzzes over the pot
+      var fl = N.IMG['gen/fx_flies_2'], jt = Math.floor(time / 140);
+      g.drawImage(fl, Math.round(ex + ox - fl.width * es / 2 + ((jt * 7) % 5 - 2) * es), Math.round(ey - im.height * es * 0.62 + oy - fl.height * es / 2 + ((jt * 3) % 3 - 1) * es), fl.width * es, fl.height * es);
+    }
     if (host) N.fx.rustPoints(host, 3, 14).forEach(function (pt) { g.fillStyle = pt.c; g.fillRect(Math.round(edx + pt.x * es), Math.round(edy + pt.y * es), 2 * es, 2 * es); });   // red and yellow spots on the leaves
     if (f.flash > 0 && !swarm) {
       f.flash -= dt * 2.5;

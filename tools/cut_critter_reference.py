@@ -2,7 +2,7 @@ from PIL import Image
 import numpy as np
 from scipy import ndimage as ndi
 BOX={'moko':(48,280,322,495),'pepeketua':(338,290,598,495),'tui':(612,280,858,495),'kereru':(872,270,1162,495),'pekapeka':(1175,270,1515,500),
-'karearea':(1190,270,1515,500),'kahu':(284,630,508,880),'duck':(524,690,748,880),'tuna':(764,650,1032,880),'piwakawaka':(1044,640,1296,880),'ruru':(1308,630,1518,880)}
+'karearea':(1190,270,1515,500),'kahu':(284,630,508,880),'duck':(524,630,748,880),'tuna':(764,650,1032,880),'piwakawaka':(1044,640,1296,880),'ruru':(1308,630,1518,880)}
 BOX['karearea']=(24,630,268,880)
 a0=np.array(Image.open('ref.png').convert('RGB')).astype(int)
 def cut(n):

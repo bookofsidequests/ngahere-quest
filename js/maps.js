@@ -308,15 +308,17 @@
   // 16 planting cells (2x2 tiles each) in a 4x4 bed with one-tile lanes between them, a planning table, a mulch pile,
   // four trap spots, and three nasty weeds that have to be beaten before the plot can be cleared.
   N.buildPlot = function () {
-    var W = 26, H = 20, m = new MapObj('plot', W, H, G_A), rnd = N.rng(8812), x, y;
-    for (y = 0; y < H; y++) for (x = 0; x < W; x++) { var r = rnd(); m.set(x, y, r < 0.12 ? G_F : (r < 0.55 ? G_B : G_A)); }
+    var tf = !!(N.S && N.S.c2 && N.S.c2.transformed);   // after the restoration is finished the plot grows into a forest
+    var W = 26, H = 20, m = new MapObj('plot', W, H, tf ? FOREST : G_A), rnd = N.rng(8812), x, y;
+    if (!tf) for (y = 0; y < H; y++) for (x = 0; x < W; x++) { var r = rnd(); m.set(x, y, r < 0.12 ? G_F : (r < 0.55 ? G_B : G_A)); }
     var X0 = 8, Y0 = 4;
-    m.rect(DIRT, X0 - 1, Y0 - 1, 12, 12);
+    if (!tf) m.rect(DIRT, X0 - 1, Y0 - 1, 12, 12);
     m.rect(GRAVEL, 1, 9, 7, 2);
     for (x = 0; x < W; x++) { m.wall[x] = 1; m.wall[(H - 1) * W + x] = 1; }
     for (y = 0; y < H; y++) { m.wall[y * W] = 1; m.wall[y * W + W - 1] = 1; }
     for (y = 8; y <= 11; y++) m.wall[y * W] = 0;          // a wide doorway on the west side
     m.rect(GRAVEL, 0, 8, 3, 4);                            // gravel apron so the door is easy to see
+    if (tf) { for (y = 8; y <= 11; y++) m.wall[y * W + W - 1] = 0; m.rect(GRAVEL, W - 3, 8, 3, 4); }   // grown forest: a second doorway east, to the awa
     var wallSprites = ['objects/tree_small', 'objects/hedge', 'objects/tree_fern', 'objects/tree_small'];
     for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
       if (!m.wall[y * W + x]) continue;
@@ -326,21 +328,29 @@
       var cr = Math.floor(k / 4), cc = k % 4, tx = X0 + cc * 3, ty = Y0 + cr * 3;
       m.add(E('cell', null, tx, ty, { id: 'cell' + k, slot: k, solid: true, cells: [[tx, ty], [tx + 1, ty], [tx, ty + 1], [tx + 1, ty + 1]], x: (tx + 1) * T, y: (ty + 2) * T - 2 }));
     }
-    m.add(E('plotsign', 'objects/bench', 3, 12, { id: 'plan', solid: true, cells: [[2, 12], [3, 12]] }));
-    m.add(E('mulchpile', 'gen/mulch', 3, 6, { id: 'mulch', solid: true }));
-    [[6, 4], [6, 15], [20, 4], [20, 15]].forEach(function (p, i) { m.add(E('ptrap', 'gen/trap_spot', p[0], p[1], { id: 'ptrap' + i, slot: i })); });
-    m.add(E('weed', 'weeds/moth_plant_small', 6, 7, { id: 'c2w_moth', enemy: 'moth_plant', solid: true }));
-    m.add(E('weed', 'weeds/climbing_asparagus_small', 20, 8, { id: 'c2w_asparagus', enemy: 'climbing_asparagus', solid: true }));
-    m.add(E('weed', 'weeds/privet_small', 14, 17, { id: 'c2w_privet', enemy: 'privet', solid: true }));
+    if (!tf) {
+      m.add(E('plotsign', 'objects/bench', 3, 12, { id: 'plan', solid: true, cells: [[2, 12], [3, 12]] }));
+      m.add(E('mulchpile', 'gen/mulch', 3, 6, { id: 'mulch', solid: true }));
+      [[6, 4], [6, 15], [20, 4], [20, 15]].forEach(function (p, i) { m.add(E('ptrap', 'gen/trap_spot', p[0], p[1], { id: 'ptrap' + i, slot: i })); });
+      m.add(E('weed', 'weeds/moth_plant_small', 6, 7, { id: 'c2w_moth', enemy: 'moth_plant', solid: true }));
+      m.add(E('weed', 'weeds/climbing_asparagus_small', 20, 8, { id: 'c2w_asparagus', enemy: 'climbing_asparagus', solid: true }));
+      m.add(E('weed', 'weeds/privet_small', 14, 17, { id: 'c2w_privet', enemy: 'privet', solid: true }));
+    } else {
+      m.add(E('exit', null, 24, 9, { id: 'exit_e', cells: [[24, 8], [24, 9], [24, 10], [24, 11], [25, 8], [25, 9], [25, 10], [25, 11]], to: 'awa', spawn: [3, 16], dir: 'right' }));
+      // the two forest critters (they hide until you are close, like the ngahere ones)
+      m.add(E('critter', 'critters/korimako', 5, 5, { id: 'cr_korimako', critter: 'korimako', spots: [[5, 5], [21, 6], [12, 16], [4, 14]] }));
+      m.add(E('critter', 'critters/puriri', 10, 6, { id: 'cr_puriri', critter: 'puriri', spots: [[10, 6], [13, 9], [16, 12], [13, 15]] }));
+    }
     m.add(E('exit', null, 0, 9, { id: 'exit_w', cells: [[0, 8], [0, 9], [0, 10], [0, 11], [1, 8], [1, 9], [1, 10], [1, 11]], to: 'ngahere', spawn: [36, 21], dir: 'left' }));
     // a little scenery round the edges, kept off the bed and the lanes
-    var decor = ['objects/fern', 'objects/carex', 'objects/tussock', 'objects/toetoe', 'objects/rock'];
+    var decor = tf ? ['objects/fern', 'objects/fern', 'objects/carex', 'objects/tree_fern', 'objects/log', 'objects/rock', 'objects/toetoe'] : ['objects/fern', 'objects/carex', 'objects/tussock', 'objects/toetoe', 'objects/rock'];
     for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) {
       if (x >= X0 - 2 && x <= X0 + 12 && y >= Y0 - 2 && y <= Y0 + 12) continue;
       if (y >= 7 && y <= 12 && x <= 8) continue;
+      if (tf && y >= 7 && y <= 12 && x >= W - 5) continue;
       if (m.occ[y * W + x]) continue;
       var q = rnd();
-      if (q < 0.06) m.add(E('deco', decor[Math.floor(rnd() * decor.length)], x, y));
+      if (q < (tf ? 0.11 : 0.06)) m.add(E('deco', decor[Math.floor(rnd() * decor.length)], x, y));
     }
     m.start = [3, 9];
     return m;
@@ -364,6 +374,51 @@
     m.add(E('deco', 'objects/bench', 11, 2, { solid: true, cells: [[10, 2], [11, 2]] }));
     m.add(E('exit', null, 12, 5, { id: 'exit_n', cells: [[12, 4], [12, 5], [12, 6], [13, 4], [13, 5], [13, 6]], to: 'nursery', spawn: [2, 7], dir: 'right' }));
     m.start = [10, 5];
+    return m;
+  };
+
+  // ================= THE AWA (chapter 2, opens once the plot has grown into a forest) =================
+  // A stream and wetland map: a south bank (where you arrive), a wooden bridge, and a north bank. Two critters live here
+  // (kotare by the water, weta under the logs) and stoats and feral cats wander the banks.
+  N.buildAwa = function () {
+    var W = 32, H = 22, m = new MapObj('awa', W, H, FOREST), rnd = N.rng(5517), x, y;
+    m.rect(WATER, 1, 8, W - 2, 4);                                  // the stream
+    m.rect(DIRT, 14, 8, 3, 4);                                      // the bridge
+    m.rect(GRAVEL, 0, 15, 3, 4);                                    // apron by the west door
+    for (x = 0; x < W; x++) { m.wall[x] = 1; m.wall[(H - 1) * W + x] = 1; }
+    for (y = 0; y < H; y++) { m.wall[y * W] = 1; m.wall[y * W + W - 1] = 1; }
+    for (y = 15; y <= 18; y++) m.wall[y * W] = 0;                   // a wide doorway on the west side
+    var wallSprites = ['objects/tree_small', 'objects/hedge', 'objects/tree_fern', 'objects/tree_small'];
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+      if (!m.wall[y * W + x]) continue;
+      m.add(E('deco', wallSprites[(x * 5 + y * 3) % wallSprites.length], x, y));
+    }
+    // reeds along both banks (not on the bridge or the doorway)
+    for (x = 2; x < W - 2; x += 2) {
+      if (x >= 13 && x <= 17) continue;
+      m.add(E('deco', 'objects/carex_edge', x, 7, { y: 7 * T + 34, x: x * T + 16 }));
+      m.add(E('deco', 'objects/carex_edge', x + 1, 12, { y: 12 * T + 30, x: (x + 1) * T + 16 }));
+    }
+    // logs and rocks for the weta, driftwood, mossy boulders
+    m.add(E('deco', 'objects/log', 7, 4, { solid: true, cells: [[6, 4], [7, 4]] }));
+    m.add(E('deco', 'objects/log', 24, 3, { solid: true, cells: [[23, 3], [24, 3]] }));
+    m.add(E('deco', 'objects/log', 10, 18, { solid: true, cells: [[9, 18], [10, 18]] }));
+    [[5, 14], [20, 15], [27, 17], [12, 5], [28, 6]].forEach(function (p) { m.add(E('deco', 'objects/rock', p[0], p[1], { solid: true })); });
+    // scenery
+    var decor = ['objects/fern', 'objects/carex', 'objects/toetoe', 'objects/tree_fern', 'objects/tussock', 'objects/tree_small'];
+    for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) {
+      if (y >= 8 && y <= 11) continue;
+      if (x >= 12 && x <= 18) continue;
+      if (x <= 4 && y >= 14 && y <= 19) continue;
+      if (rnd() < 0.07) m.add(E('deco', decor[Math.floor(rnd() * decor.length)], x, y));
+    }
+    m.add(E('exit', null, 0, 16, { id: 'exit_w', cells: [[0, 15], [0, 16], [0, 17], [0, 18], [1, 15], [1, 16], [1, 17], [1, 18]], to: 'plot', spawn: [22, 9], dir: 'left' }));
+    // the two awa critters
+    m.add(E('critter', 'critters/kotare', 9, 13, { id: 'cr_kotare', critter: 'kotare', spots: [[9, 13], [21, 13], [10, 6], [25, 6]] }));
+    m.add(E('critter', 'critters/weta', 8, 5, { id: 'cr_weta', critter: 'weta', spots: [[8, 5], [25, 4], [11, 19], [20, 19]] }));
+    m.start = [3, 16];
+    // cells wanderers (stoats, feral cats) may start from: open ground on both banks
+    for (y = 2; y < H - 2; y++) for (x = 3; x < W - 3; x++) { if (y >= 8 && y <= 11) continue; m.spawnCells.push([x, y]); }
     return m;
   };
 })(window.NQ);

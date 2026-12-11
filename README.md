@@ -100,3 +100,12 @@ Add `?debug` to the link (for example `.../ngahere-quest/?debug`) and a yellow D
 ## Sound
 
 All sound is generated in code with the Web Audio API (no audio files). It is off until the player taps Sound. Music volume is `bus.gain` and ambience is `ambBus.gain` near the top of `setup()` in `js/music.js`; the tunes are the `TRACKS` tables in the same file.
+
+### Chapter 2, phase 3: the grown forest and the awa
+
+- Finish all four stages and get every patch to 0 weeds, then knock off for the night. The plot transforms in place into mature forest.
+- The east edge of the grown forest opens onto the awa (stream and wetland map).
+- Four new critters: korimako, kotare (common), weta (rare), puriri moth (ultra rare). They reuse older buff effects.
+- New pests in the awa: stoats and a feral cat. They do not count towards the chapter 1 totals.
+- Debug menu: "finish the plot and grow the forest", "go to the awa", "spot the four new critters".
+- Art is placeholder for the new critters and pests (`tools/make_c2_placeholders.py`) until Elliot's sheets arrive.

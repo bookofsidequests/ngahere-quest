@@ -74,6 +74,17 @@ window.NQ = window.NQ || {};
   N.critterName = function (c) { return c.common && c.common !== c.maori ? c.maori + ' (' + c.common + ')' : c.maori; };
   N.critter = {};
   N.CRITTERS.forEach(function (c) { c.sprite = 'critters/' + c.id; N.critter[c.id] = c; });
+  // Chapter 2 critters, found after the plot transforms. Kept out of N.CRITTERS so the chapter 1 count of 11 does not change.
+  // Their buffs reuse existing buff effects (see ALIAS in game.js). Placeholder pictures for now.
+  N.CRITTERS2 = [
+    { id: 'korimako', maori: 'Korimako', common: 'Bellbird', tier: 'common', where: 'forest', buff: 'Its song shows nearby seeds and seed trees.', text: 'The korimako sings the whole forest awake. Your forest.' },
+    { id: 'kotare', maori: 'Kōtare', common: 'Kingfisher', tier: 'common', where: 'awa', buff: 'Snails are cleared from the nursery.', text: 'A flash of blue on a branch over the water. The kōtare is not here to chat.' },
+    { id: 'weta', maori: 'Wētā', common: 'Tree wētā', tier: 'rare', where: 'awa', buff: 'More fertiliser and speed grow pickups.', text: 'A wētā lowers its spiky legs and stares at you. It is bigger than your thumb and not at all sorry.',
+      dayJoke: ['A wētā in daylight? They are nocturnal. This one is clearly on the wrong shift.', 'The wētā blinks sleepily. It would like you to come back after dark.'] },
+    { id: 'puriri', maori: 'Pūriri moth', common: '', tier: 'ultra', where: 'forest', buff: 'Seedlings germinate overnight a bit faster.', text: 'A huge green moth, the biggest in Aotearoa, resting on a trunk like a leaf with ambitions.',
+      dayJoke: ['A pūriri moth in daylight. They fly at night. Somebody is not getting much sleep.', 'The pūriri moth folds its wings and pretends to be a leaf. It is very bad at pretending in daytime.'] }
+  ];
+  N.CRITTERS2.forEach(function (c) { c.sprite = 'critters/' + c.id; N.critter[c.id] = c; });
 
   // Actions the player can pick in a battle
   N.ACTIONS = {
@@ -295,6 +306,26 @@ window.NQ = window.NQ || {};
       menu: ['trap', 'barrage', 'fence', 'spray_bottle', 'boot', 'cuppa'], labels: { spray_bottle: 'Spray It' },
       intro: 'The Rat King squares up, bandaged tail stub twitching!', tip: 'Read his next move, then answer it. Set traps at his feet and spring them together.' }
   };
+  // Chapter 2 pests, wandering in the awa. c2: true keeps them out of the Rat King unlock count.
+  N.ENEMIES.stoat = { kind: 'pest', c2: true, name: 'Stoat', sprite: 'pests/stoat', hp: 4,
+    menu: ['trap', 'scare', 'hand', 'fence'], labels: { scare: 'Wave and shout', hand: 'Grab it' },
+    intro: 'A stoat! Fast, hungry and after the birds.', tool: 'trap',
+    tip: 'Set Trap. Stoats are fast and slip through fences. Grabbing one is a bad idea.',
+    acts: {
+      trap: A(2, ['You set a trap baited with an egg. The stoat circles it, then goes in.', 'SNAP! Stoat trapped. The birds just got safer.']),
+      scare: A(1, 'You wave and shout. The stoat bounds off, then looks back at you.', { cost: 1 }),
+      hand: A(1, 'You lunge. Stoats are quick, and they bite.', { cost: 1.5, fail: 0.6, failMsg: 'It twists out of your hands and bites your glove.' }) },
+    wrong: { fence: 'A stoat slips through a fence like water.' } };
+  N.ENEMIES.feral_cat = { kind: 'pest', c2: true, name: 'Feral cat', sprite: 'pests/feral_cat', hp: 4,
+    menu: ['trap', 'scare', 'spray_bottle', 'fence'], labels: { scare: 'Hiss and stamp', spray_bottle: 'Squirt it' },
+    intro: 'A feral cat, stalking the birds!', tool: 'trap',
+    tip: 'Set Trap (a cage trap and some tuna). Scaring it only works for a bit.',
+    acts: {
+      trap: A(2, ['You set a cage trap with a tin of tuna. The cat stalks it for a long time.', 'Click! The feral cat is caught. Cats are a real danger to our native birds.']),
+      scare: A(1, 'You hiss, wave and stamp. The cat narrows its eyes and leaves, for now.', { cost: 1, fail: 0.35, failMsg: 'The cat just yawns and licks a paw.' }),
+      spray_bottle: A(1, 'A squirt of water makes it flinch. It sulks off to a safe distance.', { cost: 0.5 }) },
+    wrong: { fence: 'Cats climb. A fence is a ladder with extra steps.' } };
+
   // Seed ids for weeds that grow in pots in the nursery
   N.NURSERY_WEEDS = ['liverwort', 'moss', 'oxalis'];
 

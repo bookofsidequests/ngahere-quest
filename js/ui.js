@@ -100,7 +100,7 @@
     var S = N.S; if (!S) return;
     $('hud-day').textContent = 'Day ' + S.day + '  ' + N.clockText(); $('hud-day').classList.toggle('late', S.clock >= 930);
     $('hud-seeds').textContent = 'Seeds ' + N.seedsFound() + '/12';
-    $('hud-crit').textContent = 'Critters ' + Object.keys(S.spotted).length + '/11';
+    $('hud-crit').textContent = 'Critters ' + N.spotCount() + '/11';
     var en = $('hud-energy'); en.textContent = 'Energy ';
     var bar = h('span', 'ebar' + (S.energy / S.maxEnergy < 0.25 ? ' low' : '')), fill = h('i'); fill.style.width = Math.round(S.energy / S.maxEnergy * 100) + '%'; bar.appendChild(fill); en.appendChild(bar);
     $('hud-obj').textContent = N.objectiveText ? N.objectiveText() : '';
@@ -145,7 +145,7 @@
         var grid = h('div', 'grid');
         if (cur === 'restoration') {
           var pi = N.plotInfo();
-          body.appendChild(h('p', 'note', pi.done ? 'The plot is fully restored. Well done!' : (pi.prepped ? 'Stage ' + pi.open + ' of 4 is open. Get enough plants in each stage established to unlock the next.' : 'Beat the three weeds, then clear the plot at the planning table.')));
+          body.appendChild(h('p', 'note', pi.transformed ? 'The plot has grown into a forest, and the awa is open beyond it. Well done!' : (pi.done ? 'All four stages are done. Get every plant to zero weeds (' + pi.weedFree + '/' + pi.plantedCount + ' now), then knock off for the night.' : (pi.prepped ? 'Stage ' + pi.open + ' of 4 is open. Get enough plants in each stage established to unlock the next.' : 'Beat the three weeds, then clear the plot at the planning table.'))));
           pi.stages.forEach(function (si) {
             var locked = si.st.n > pi.open, card = h('div', 'card' + (locked ? ' locked' : ''));
             card.appendChild(h('b', null, 'Stage ' + si.st.n + ': ' + si.st.name));
@@ -167,6 +167,19 @@
             card.appendChild(h('small', null, got ? c.buff : 'Spot it in the ngahere to find out.'));
             grid.appendChild(card);
           });
+          if (N.S.c2 && N.S.c2.transformed) {   // chapter 2: the four new critters
+            var got2 = N.CRITTERS2.filter(function (c) { return N.S.spotted[c.id]; }).length;
+            grid.appendChild(h('p', 'note', 'New critters, from the grown forest and the awa: ' + got2 + '/4'));
+            N.CRITTERS2.forEach(function (c) {
+              var got = N.S.spotted[c.id], card = h('div', 'card' + (got ? '' : ' locked'));
+              var art = h('div', 'art'); art.appendChild(imgEl(c.sprite, 1)); card.appendChild(art);
+              card.appendChild(h('b', null, got ? c.maori : '???'));
+              if (got && c.common && c.common !== c.maori) card.appendChild(h('small', null, c.common));
+              card.appendChild(h('span', 'tag ' + c.tier, N.TIER[c.tier].label + ' (' + N.TIER[c.tier].buff + 'd buff)'));
+              card.appendChild(h('small', null, got ? c.buff : 'Spot it in the ' + (c.where === 'awa' ? 'awa' : 'grown forest') + ' to find out.'));
+              grid.appendChild(card);
+            });
+          }
         } else if (cur === 'seeds') {
           N.SEEDS.forEach(function (s) {
             var st = seedStatus(s.id), got = st !== 'Not found yet', card = h('div', 'card' + (got ? '' : ' locked'));
@@ -257,7 +270,7 @@
     c.appendChild(h('p', null, 'grew twelve Aotearoa native seedlings, saw off the weeds and pests, and sent the Rat King packing. The forest says kia ora.'));
     var row = h('div', 'seedrow'); N.SEEDS.forEach(function (s) { row.appendChild(imgEl(s.sprite, 1)); }); c.appendChild(row);
     var st = h('div', 'stats');
-    [['Days worked', S.day], ['Critters spotted', Object.keys(S.spotted).length + '/11'], ['Weeds removed', S.stats.weeds], ['Pests and rats beaten', S.stats.pests], ['Rats trapped overnight', S.stats.trapped], ['Trees shaken', S.stats.shakes]]
+    [['Days worked', S.day], ['Critters spotted', N.spotCount() + '/11'], ['Weeds removed', S.stats.weeds], ['Pests and rats beaten', S.stats.pests], ['Rats trapped overnight', S.stats.trapped], ['Trees shaken', S.stats.shakes]]
       .forEach(function (r) { st.appendChild(h('span', null, r[0] + ': ' + r[1])); });
     c.appendChild(st);
     c.appendChild(h('p', 'note', 'A fence has come down at the east end of the mid path. There is a restoration plot waiting beyond it.'));
@@ -283,7 +296,7 @@
     var x0 = (W - N.SEEDS.length * 48) / 2;
     N.SEEDS.forEach(function (s, i) { var im = N.IMG[s.sprite]; g.drawImage(im, x0 + i * 48, 240, 48, 62); });
     g.font = 'bold 15px monospace';
-    g.fillText('Days ' + S.day + '   Critters ' + Object.keys(S.spotted).length + '/11   Weeds ' + S.stats.weeds + '   Pests ' + S.stats.pests, W / 2, 345);
+    g.fillText('Days ' + S.day + '   Critters ' + N.spotCount() + '/11   Weeds ' + S.stats.weeds + '   Pests ' + S.stats.pests, W / 2, 345);
     g.fillText(new Date().toLocaleDateString('en-NZ', { day: 'numeric', month: 'long', year: 'numeric' }), W / 2, 385);
     try {
       cv.toBlob(function (b) {

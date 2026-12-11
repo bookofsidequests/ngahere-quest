@@ -1022,7 +1022,7 @@
         else if (myrtle && r < 0.12) p.prob = 'myrtle_rust';          // only mānuka and kānuka, seedlings too
         else if (r < 0.07) p.prob = N.pick(N.NURSERY_WEEDS);
         else if (humid && r < (planted ? 0.11 : 0.105)) p.prob = 'powdery_mildew';   // young seedlings about 4% a night, grown ones about 3.5%
-        else if (damp && r < 0.14) p.prob = 'sciarid_fly';
+        else if (damp && r < 0.15) p.prob = 'sciarid_fly';   // flies about 4% a night on damp pots
         else if (planted && !buff('duck') && r < 0.18) p.prob = 'snail';
       });
       var missing = ['liverwort', 'moss', 'oxalis', 'powdery_mildew', 'myrtle_rust', 'snail', 'sciarid_fly'].filter(function (id) { return !S.learned[id] && !(id === 'snail' && buff('duck')); });

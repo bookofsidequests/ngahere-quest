@@ -169,19 +169,12 @@ html, body { margin: 0; height: 100%; height: 100dvh; background: var(--bg); ove
   .chip { font-size: 10.5px; padding: 3px 5px; }
 }
 
-/* the Stoat Queen herding puzzle */
-.pz-overlay { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(10,16,12,.7); padding: 8px; }
-.pz-card { width: 100%; max-width: 520px; max-height: 96dvh; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
-.pz-head { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 8px; }
-.pz-info { font-weight: 800; font-size: 14px; }
-.pz-grid { display: grid; gap: 1px; background: #1c2a1c; border: 3px solid var(--edge); padding: 1px; touch-action: manipulation; }
-.pz-cell { position: relative; padding: 0; border: 0; background: #3d5a32; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-.pz-cell.alt { background: #46663a; }
-.pz-sprite { position: absolute; max-width: 96%; max-height: 96%; width: auto; height: auto; image-rendering: pixelated; pointer-events: none; }
-.pz-lure { max-width: 60%; max-height: 60%; }
-.pz-tools, .pz-acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
-.pz-tool { display: flex; align-items: center; gap: 6px; padding: 4px 8px; min-height: 40px; }
-.pz-tool.on { background: var(--green); color: #fff; }
-.pz-tool.off { opacity: .5; }
-.pz-ti { position: static; max-width: 26px; max-height: 26px; }
-.pz-msg { min-height: 40px; font-size: 14px; font-weight: 700; text-align: center; line-height: 1.3; }
+/* the Stoat Queen hunt: a small panel over the wetland map */
+.hunt-ui { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(76px + var(--safe-b, 0px)); z-index: 12; width: min(94vw, 480px); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.hunt-title { font-weight: 900; font-size: 14px; }
+.hunt-info { font-weight: 800; font-size: 13px; }
+.hunt-tools, .hunt-acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.hunt-tools .btn.on { background: var(--green); color: #fff; }
+.hunt-tools .btn.off { opacity: .5; }
+.hunt-ico { max-width: 22px; max-height: 22px; width: auto; height: auto; vertical-align: middle; margin-right: 4px; image-rendering: pixelated; }
+.hunt-msg { min-height: 34px; font-size: 13px; font-weight: 700; text-align: center; line-height: 1.3; }

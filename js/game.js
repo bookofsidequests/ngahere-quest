@@ -338,7 +338,9 @@
     list.push({ y: p.y, player: true });
     if (buff('piwakawaka')) list.push({ y: G.follower.y + 1, follower: true });
     list.sort(function (a, b) { return a.y - b.y; });
+    var _huntDt = (G.t - (G._huntT || G.t)) / 1000; G._huntT = G.t;
     list.forEach(function (it) { if (it.player) drawPlayer(); else if (it.follower) drawFollower(); else drawEnt(it.e); });
+    huntDraw(cx, cy, Math.min(0.1, _huntDt));
     if (m.id === 'shade') { g.fillStyle = 'rgba(10,50,30,0.30)'; g.fillRect(0, 0, LW, LH); }   // shade cloth overhead
     drawOverlays(m);
     // light: cool early on, warming up through the afternoon
@@ -494,7 +496,9 @@
   function onTap(w) {
     G.marker = { x: w.x, y: w.y, t: G.t }; G.lastTap = w;
     N.audio.play('tap');
+    if (HUNT && huntTap(w)) return;
     var e = hitEnt(w);
+    if (HUNT && (!e || e.type !== 'exit')) e = null;   // during the hunt a tap only walks, apart from the way out
     if (e) { approach(e); return; }
     if (!walkToCell(Math.floor(w.x / T), Math.floor(w.y / T))) ui.toast('You cannot get there.');
   }
@@ -589,6 +593,7 @@
   }
   function onCellEnter() {
     var pc = pcell(), m = G.map;
+    if (HUNT) huntStep();
     S.energy = Math.max(0, S.energy - (m.id === 'ngahere' ? 0.045 : 0.025));
     checkTired();
     for (var i = 0; i < m.ents.length; i++) {
@@ -606,6 +611,7 @@
     if (G.busy) return; G.busy = true; G.player.path = []; G.pending = null;
     var f = $('fade'); f.classList.add('quick'); f.firstChild.textContent = ''; f.classList.add('on');
     await N.sleep(260);
+    endHunt();
     if (ex.to === 'shade' || ex.to === 'nursery') G.riding = false;
     G.map = G.maps[ex.to]; S.map = ex.to; if (ex.to === 'plot' || ex.to === 'shade' || ex.to === 'awa') c2().seen = true; ui.hud(); var p = G.player; N.audio.scene((ex.to === 'plot' || ex.to === 'wet') ? 'ngahere' : (ex.to === 'shade' ? 'nursery' : (ex.to === 'awa' ? 'ngahere' : ex.to)));
     p.x = ex.spawn[0] * T + 16; p.y = ex.spawn[1] * T + 28; p.dir = ex.dir; G.noEnc = 3;
@@ -865,25 +871,104 @@
   }
 
   // ---- the Rat King ----
-  // the level 2 boss: the Stoat Queen, once the wetland zone is fully restored. It is a herding puzzle on three boards (see puzzle.js).
+  // the level 2 boss: the Stoat Queen, once the wetland zone is fully restored. It is a hunt on the wetland map itself (rules in puzzle.js):
+  // creatures take a step each time you do, and you lay lures, fences and tunnel traps beside you to herd them into the tunnels.
+  var HUNT = null;
   async function tapQueen() {
     var c = c3(); if (!c.done) return;
     if (c.bossDone) { await ui.say(['The lair is quiet. A very small, very tired voice mutters from the reeds.', '"Go away. I am recovering my strength."']); return; }
+    if (HUNT) { ui.toast('The hunt is on! Finish it or tap Leave first.', 2600); return; }
     var bi = c.boards || 0;
     var intros = [
-      ['The reeds rustle. Stoats, a whole pack of them, slinking along the bank towards the nests.', 'You cannot fight a pack like that. But stoats follow their noses. Lead them into the tunnel traps with lures.'],
-      ['The pack is back, and the feral cat has come for the eggs too.', 'The cat ignores lures and climbs fences. Use the dog to push her where you want her.'],
-      ['The Stoat Queen steps out of the reeds. Crown of twigs, red cape, sharp eyes.', '"You planted my swamp. You pulled my willows. Now you will leave."', 'She is clever and wary. She will not walk into a tunnel while her pack is free, and she is suspicious of any lure beside one. Catch the pack first.']
+      ['The reeds rustle. Stoats, a whole pack of them, slinking out along the bank.', 'You cannot fight a pack like that. But stoats follow their noses. Lay tunnel traps and lure them in.'],
+      ['The pack is back, and the feral cat has come with them.', 'The cat follows lures too, and she climbs fences. Use the tunnels, and the dog if you need to push her.'],
+      ['The Stoat Queen steps out of the reeds. Crown of twigs, red cape, sharp eyes.', '"You planted my swamp. You pulled my willows. Now you will leave."', 'She is clever and wary. She will not walk into a tunnel while her pack is free. Catch the pack first.']
     ];
     await ui.say(intros[bi], bi === 2 ? { pic: 'bosses/stoat_queen_portrait' } : undefined);
-    var r = await N.startPuzzle(bi);
-    if (r !== 'win') return;
-    c.boards = bi + 1; N.audio.play('good');
-    if (c.boards < 3) { await ui.say(bi === 0 ? 'Every stoat in the pack is caught. But something bigger is stirring in the reeds. Tap the lair again.' : 'Pack and cat are both dealt with. One more to go: the Stoat Queen herself. Tap the lair again.'); N.save(); return; }
-    c.bossDone = true; N.audio.scene('ngahere'); N.audio.play('win'); ui.hud();
-    await ui.fade('The wetland is quiet.\nThen the korimako starts up.', function () { return N.sleep(600); });
-    await ui.say(['The Stoat Queen is caught, and the stoats are gone. The birds have the wetland to themselves again.', 'Level two of the restoration is done. Well done, ' + S.name + '. The ngahere has never looked better.']);
-    N.save();
+    startHunt(bi);
+  }
+  function startHunt(bi) {
+    var m = G.maps.wet, r = N.Puzzle.ROUNDS[bi], used = {};
+    function spot(a) {
+      for (var rad = 0; rad < 8; rad++) for (var dy = -rad; dy <= rad; dy++) for (var dx = -rad; dx <= rad; dx++) {
+        var x = a[0] + dx, y = a[1] + dy; if (Math.max(Math.abs(dx), Math.abs(dy)) !== rad || used[x + ',' + y] || !m.walk(x, y)) continue;
+        used[x + ',' + y] = true; return [x, y];
+      }
+      return a;
+    }
+    var cfg = { w: m.w, h: m.h, blocked: function (x, y) { return !m.walk(x, y); }, stoats: r.stoats.map(spot), queen: r.queen ? spot(r.queen) : null, cat: r.cat ? spot(r.cat) : null, inv: r.inv };
+    HUNT = { bi: bi, cfg: cfg, state: N.Puzzle.init(cfg), tool: 'walk', last: pcell(), start: pcell(), ui: null, vis: {}, msg: r.hint };
+    G.noEnc = 9999; buildHuntUI(); huntRender();
+  }
+  function endHunt() { if (HUNT && HUNT.ui && HUNT.ui.parentNode) HUNT.ui.parentNode.removeChild(HUNT.ui); HUNT = null; }
+  function huntRestart() { var h = HUNT; h.state = N.Puzzle.init(h.cfg); h.vis = {}; h.tool = 'walk'; h.msg = ''; var s0 = h.start; G.player.x = s0[0] * T + 16; G.player.y = s0[1] * T + 28; G.player.path = []; h.last = s0; huntRender(); }
+  function buildHuntUI() {
+    var h = N.h, root = h('div', 'hunt-ui panel'), P = N.Puzzle;
+    root.appendChild(h('div', 'hunt-title', 'Hunt ' + (HUNT.bi + 1) + ': ' + P.ROUNDS[HUNT.bi].name));
+    HUNT.info = h('div', 'hunt-info'); root.appendChild(HUNT.info);
+    var tools = h('div', 'hunt-tools'); HUNT.btn = {};
+    [['walk', 'Walk', null], ['lure', 'Lure', 'gen/lure'], ['fence', 'Fence', 'objects/fence'], ['tunnel', 'Tunnel', 'gen/tunnel'], ['bark', 'Dog', 'gen/dog']].forEach(function (t) {
+      if (t[0] !== 'walk' && !P.ROUNDS[HUNT.bi].inv[t[0]]) return;
+      var b = h('button', 'btn small'); if (t[2]) { var im = ui.imgEl(t[2], 0); im.className = 'px hunt-ico'; b.appendChild(im); }
+      var lb = h('span', null, t[1]); b.appendChild(lb);
+      b.onclick = function () { if (t[0] === 'bark') { huntBark(); return; } HUNT.tool = t[0]; HUNT.msg = t[0] === 'walk' ? '' : 'Tap a tile right next to you.'; huntRender(); };
+      HUNT.btn[t[0]] = { b: b, lb: lb, name: t[1] }; tools.appendChild(b);
+    });
+    root.appendChild(tools);
+    var acts = h('div', 'hunt-acts');
+    [['Wait a turn', function () { huntAct({ t: 'wait' }); }], ['Restart', huntRestart], ['Leave', function () { endHunt(); G.noEnc = 3; }]].forEach(function (a) { var b = h('button', 'btn small', a[0]); b.onclick = a[1]; acts.appendChild(b); });
+    root.appendChild(acts); HUNT.msgEl = h('div', 'hunt-msg'); root.appendChild(HUNT.msgEl);
+    document.body.appendChild(root); HUNT.ui = root;
+  }
+  function huntRender() {
+    var h = HUNT; if (!h) return; var s = h.state, left = s.units.filter(function (u) { return u.alive; }).length;
+    h.info.textContent = 'Caught ' + (s.units.length - left) + ' of ' + s.units.length + '   Step ' + s.turn;
+    for (var k in h.btn) { var n = s.inv[k], b = h.btn[k]; b.lb.textContent = b.name + (k === 'walk' ? '' : ' x' + n); b.b.className = 'btn small' + (h.tool === k ? ' on' : '') + (k !== 'walk' && n < 1 ? ' off' : ''); }
+    var st = N.Puzzle.status(s);
+    h.msgEl.textContent = st === 'lost' ? 'Out of lures. Tap Restart to try again.' : (h.msg || '');
+  }
+  function huntAct(a) {
+    var h = HUNT; if (!h) return false; var before = h.state.caught, ns = N.Puzzle.act(h.state, a);
+    if (!ns) { h.msg = 'You cannot do that there.'; huntRender(); return false; }
+    h.state = ns; h.msg = ns.caught > before ? (ns.caught - before) + ' caught!' : '';
+    huntRender();
+    if (N.Puzzle.status(ns) === 'win') { var hh = h; setTimeout(function () { if (HUNT === hh) huntWin(); }, 700); }
+    return true;
+  }
+  function huntBark() { var pc = pcell(); huntAct({ t: 'bark', x: pc[0], y: pc[1] }); }
+  function huntStep() { if (HUNT && N.Puzzle.status(HUNT.state) === 'play') huntAct({ t: 'wait' }); }     // a step of yours is a step of theirs
+  function huntTap(w) {   // returns true when the tap was used for placing something
+    var h = HUNT; if (h.tool === 'walk') return false;
+    var tx = Math.floor(w.x / T), ty = Math.floor(w.y / T), pc = pcell();
+    if (Math.max(Math.abs(tx - pc[0]), Math.abs(ty - pc[1])) > 1 || (tx === pc[0] && ty === pc[1])) { h.msg = 'Stand right next to the spot, then tap it.'; huntRender(); return true; }
+    if (huntAct({ t: h.tool, x: tx, y: ty })) { N.audio.play('good'); h.tool = 'walk'; huntRender(); }
+    return true;
+  }
+  async function huntWin() {
+    var h = HUNT, bi = h.bi, c = c3(); endHunt(); G.busy = true;
+    try {
+      c.boards = bi + 1; N.audio.play('good');
+      if (c.boards < 3) { await ui.say(bi === 0 ? 'Every stoat in the pack is caught. But something bigger is stirring in the reeds. Tap the lair again.' : 'Pack and cat are both dealt with. One more to go: the Stoat Queen herself. Tap the lair again.'); N.save(); return; }
+      c.bossDone = true; N.audio.scene('ngahere'); N.audio.play('win'); ui.hud();
+      await ui.fade('The wetland is quiet.\nThen the korimako starts up.', function () { return N.sleep(600); });
+      await ui.say(['The Stoat Queen is caught, and the stoats are gone. The birds have the wetland to themselves again.', 'Level two of the restoration is done. Well done, ' + S.name + '. The ngahere has never looked better.']);
+      N.save();
+    } finally { G.busy = false; }
+  }
+  var HUNT_SPR = { stoat: ['pests/stoat_small', 46], queen: ['bosses/stoat_queen', 60], cat: ['pests/feral_cat_small', 46] };
+  function huntDraw(cx, cy, dt) {
+    var h = HUNT; if (!h || G.map.id !== 'wet') return; var s = h.state;
+    function at(x, y) { return [x * T - cx, y * T - cy]; }
+    s.fences.forEach(function (f) { var p = at(f[0], f[1]), im = N.IMG['objects/fence']; g.drawImage(im, Math.round(p[0] - 2), Math.round(p[1] + 6), 36, Math.round(36 * im.height / im.width)); });
+    s.traps.forEach(function (t) { var p = at(t[0], t[1]); g.drawImage(N.IMG['gen/tunnel'], Math.round(p[0]), Math.round(p[1])); });
+    s.lures.forEach(function (l) { var p = at(l[0], l[1]); g.drawImage(N.IMG['gen/lure'], Math.round(p[0] + 4), Math.round(p[1] + 4), 22, 22); });
+    s.units.forEach(function (u, i) {
+      var v = h.vis[i] || (h.vis[i] = { x: u.x, y: u.y, flip: false }), k = Math.min(1, dt * 9);
+      if (u.alive) { if (u.x > v.x + 0.05) v.flip = true; else if (u.x < v.x - 0.05) v.flip = false; v.x += (u.x - v.x) * k; v.y += (u.y - v.y) * k; } else { v.x = u.x; v.y = u.y; return; }
+      var spr = HUNT_SPR[u.kind], im = N.IMG[spr[0]], w = spr[1], hh = Math.round(w * im.height / im.width), p = at(v.x, v.y);
+      g.save(); g.translate(Math.round(p[0] + T / 2), Math.round(p[1] + T - 2)); if (v.flip) g.scale(-1, 1);
+      g.drawImage(im, -w / 2, -hh, w, hh); g.restore();
+    });
   }
   async function tapDen() {
     if (!S.denOpen) return;

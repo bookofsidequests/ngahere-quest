@@ -443,6 +443,19 @@
     return m;
   };
 
+  // the three Stoat Queen hunts: small maps of reeds, rocks and trees built from the layouts in puzzle.js
+  N.buildHunt = function (bi) {
+    var info = N.Puzzle.parse(bi), W = info.w, H = info.h, m = new MapObj('hunt', W, H, FOREST), rnd = N.rng(300 + bi), x, y;
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+      var c = info.rows[y][x];
+      if (c === '#') { m.wall[y * W + x] = 1; m.add(E('deco', ((x + y) % 5 === 0 && (x === 0 || y === 0 || x === W - 1 || y === H - 1)) ? 'objects/tree_small' : 'objects/hedge', x, y)); }   // low hedges so you can see along the lanes; only the outer edge gets a few trees
+      else if (c === 'R') m.add(E('deco', 'awa/rocks_moss', x, y, { solid: true }));
+      else { if (rnd() < 0.1) m.set(x, y, DIRT); else if (rnd() < 0.06 && c === '.') m.add(E('deco', ['awa/cattail_small', 'awa/fern_small', 'awa/mushrooms'][Math.floor(rnd() * 3)], x, y)); }
+    }
+    m.start = info.start; m.huntInfo = info;
+    return m;
+  };
+
   N.buildAwa = function () {
     var W = 32, H = 22, m = new MapObj('awa', W, H, FOREST), rnd = N.rng(5517), x, y;
     m.rect(WATER, 1, 8, W - 2, 4);                                  // the stream

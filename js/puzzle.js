@@ -10,14 +10,56 @@
   var DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];   // up, right, down, left: also the tie break order
   function key(x, y) { return x + ',' + y; }
 
-  // the three hunts, played on the wetland zone. Anchors are tiles near where each creature starts; game.js finds a free tile beside each.
+  // the three hunts, each on its own small map of reeds, rocks and trees. # tree wall, R rock, ~ water, T tunnel trap (fixed),
+  // S stoat, Q the Queen, C the cat, P where you start. Lead the creatures along the lanes with lures, into a tunnel.
+  P.LAYOUTS = [
+    ['################',
+     '#T.....#.......#',
+     '#.####.#.#####.#',
+     '#.#....#.#...#.#',
+     '#.#.####.#.#.#.#',
+     '#.#......#.#...#',
+     '#.########.#####',
+     '#..........#.SS#',
+     '#.######.###...#',
+     '#P.....R.......#',
+     '################'],
+    ['################',
+     '#T..R......R..T#',
+     '#.#.####.##.#..#',
+     '#.#......#..#..#',
+     '#.####.#.#.##.##',
+     '#......#...S...#',
+     '#.####.##.####.#',
+     '#.#..#..C..#S..#',
+     '#.#..####.##.#.#',
+     '#P.............#',
+     '################'],
+    ['################',
+     '#T.R....R.....T#',
+     '#..#.####.###..#',
+     '#.##.#..#.#....#',
+     '#....#.##.#.##.#',
+     '#.####.#..#.#..#',
+     '#......#.##.#.##',
+     '#.####.#.Q#.S..#',
+     '#.#..#...##.S#.#',
+     '#P.....R.......#',
+     '################']
+  ];
+  P.parse = function (i) {
+    var rows = P.LAYOUTS[i], h = rows.length, w = rows[0].length, info = { w: w, h: h, stoats: [], queen: null, cat: null, traps: [], start: [1, 1], rows: rows };
+    rows.forEach(function (r, y) { for (var x = 0; x < r.length; x++) { var c = r[x]; if (c === 'S') info.stoats.push([x, y]); else if (c === 'Q') info.queen = [x, y]; else if (c === 'C') info.cat = [x, y]; else if (c === 'T') info.traps.push([x, y]); else if (c === 'P') info.start = [x, y]; } });
+    info.blocked = function (x, y) { if (x < 0 || y < 0 || x >= w || y >= h) return true; var c = rows[y][x]; return c === '#' || c === 'R' || c === '~'; };
+    return info;
+  };
   P.ROUNDS = [
-    { name: 'The pack', hint: 'Stoats smell a lure from about five tiles and walk to it. Lay a tunnel trap beside you, then put a lure on it. Each step you take, they take one too.',
-      stoats: [[22, 4], [21, 6]], queen: null, cat: null, inv: { lure: 5, fence: 0, tunnel: 3, bark: 0 } },
-    { name: 'The pack and the cat', hint: 'The cat follows lures too, but she climbs fences, so a fence will not stop her. A tunnel with a lure in it still will. The dog beside you barks things one step away.',
-      stoats: [[22, 4], [21, 6]], queen: null, cat: [21, 2], inv: { lure: 6, fence: 3, tunnel: 3, bark: 2 } },
-    { name: 'The Stoat Queen', hint: 'The Queen will not step into a tunnel while any of her pack is free, and she ignores lures right beside a tunnel. Catch the pack first, then bait her in.',
-      stoats: [[22, 5], [21, 7]], queen: [22, 3], cat: null, inv: { lure: 7, fence: 3, tunnel: 3, bark: 2 } }
+    { name: 'The reed maze', hint: 'The tunnel is fixed. Stoats smell a lure from about five tiles, walk to it and eat it. Walk ahead of them laying lures to lead them along the lanes, round the bends and into the tunnel.',
+      inv: { lure: 12, fence: 0, tunnel: 0, bark: 0 } },
+    { name: 'The pack and the cat', hint: 'Two tunnels. The cat follows lures too, and she climbs fences, but fences stop the stoats, so use them to close the lane you do not want them to take. The dog barks things one step away.',
+      inv: { lure: 10, fence: 2, tunnel: 0, bark: 2 } },
+    { name: 'The Stoat Queen', hint: 'The Queen will not enter a tunnel while any of her pack is free, and she ignores lures right beside a tunnel. Lead the pack in first, then walk her down the same lanes.',
+      inv: { lure: 10, fence: 2, tunnel: 0, bark: 2 } }
   ];
 
   // cfg: { w, h, blocked(x,y), stoats:[[x,y]], queen:[x,y]|null, cat:[x,y]|null, inv:{lure,fence,tunnel,bark} }

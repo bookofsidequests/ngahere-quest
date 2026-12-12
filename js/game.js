@@ -880,35 +880,39 @@
     if (HUNT) { ui.toast('The hunt is on! Finish it or tap Leave first.', 2600); return; }
     var bi = c.boards || 0;
     var intros = [
-      ['The reeds rustle. Stoats, a whole pack of them, slinking out along the bank.', 'You cannot fight a pack like that. But stoats follow their noses. Lay tunnel traps and lure them in.'],
-      ['The pack is back, and the feral cat has come with them.', 'The cat follows lures too, and she climbs fences. Use the tunnels, and the dog if you need to push her.'],
+      ['The reeds rustle. Stoats, a whole pack of them, slinking out along the bank.', 'You cannot fight a pack like that. But stoats follow their noses. There is a tunnel trap by the river. Lead them to it with lures.'],
+      ['The pack is back, and the feral cat has come with them.', 'The cat follows lures too, and she climbs fences. There are two tunnels now. Use fences to steer the stoats, and the dog if you need to push her.'],
       ['The Stoat Queen steps out of the reeds. Crown of twigs, red cape, sharp eyes.', '"You planted my swamp. You pulled my willows. Now you will leave."', 'She is clever and wary. She will not walk into a tunnel while her pack is free. Catch the pack first.']
     ];
     await ui.say(intros[bi], bi === 2 ? { pic: 'bosses/stoat_queen_portrait' } : undefined);
-    startHunt(bi);
+    await enterHunt(bi);
+  }
+  async function enterHunt(bi) {
+    var f = $('fade'); f.classList.add('quick'); f.firstChild.textContent = ''; f.classList.add('on'); await N.sleep(260);
+    G.maps.hunt = N.buildHunt(bi); G.map = G.maps.hunt; var info = G.map.huntInfo;
+    G.player.x = info.start[0] * T + 16; G.player.y = info.start[1] * T + 28; G.player.path = []; G.player.dir = 'right'; G.riding = false;
+    G.follower.x = G.player.x; G.follower.y = G.player.y; G.noEnc = 9999; refreshOcc(); ui.hud();
+    startHunt(bi); await N.sleep(120); f.classList.remove('on'); await N.sleep(300); f.classList.remove('quick');
+  }
+  async function leaveHunt() {   // back out to the wetland, standing in front of the lair
+    var wasBusy = G.busy; G.busy = true; endHunt();
+    var f = $('fade'); f.classList.add('quick'); f.firstChild.textContent = ''; f.classList.add('on'); await N.sleep(260);
+    G.map = G.maps.wet; S.map = 'wet'; G.player.x = 22 * T + 16; G.player.y = 4 * T + 28; G.player.path = []; G.player.dir = 'down'; G.follower.x = G.player.x; G.follower.y = G.player.y; G.noEnc = 3; refreshOcc(); ui.hud();
+    await N.sleep(120); f.classList.remove('on'); await N.sleep(300); f.classList.remove('quick'); G.busy = wasBusy;
   }
   function startHunt(bi) {
-    var m = G.maps.wet, r = N.Puzzle.ROUNDS[bi], used = {};
-    function spot(a) {
-      for (var rad = 0; rad < 8; rad++) for (var dy = -rad; dy <= rad; dy++) for (var dx = -rad; dx <= rad; dx++) {
-        var x = a[0] + dx, y = a[1] + dy; if (Math.max(Math.abs(dx), Math.abs(dy)) !== rad || used[x + ',' + y] || !m.walk(x, y)) continue;
-        used[x + ',' + y] = true; return [x, y];
-      }
-      return a;
-    }
-    var cfg = { w: m.w, h: m.h, blocked: function (x, y) { return !m.walk(x, y); }, stoats: r.stoats.map(spot), queen: r.queen ? spot(r.queen) : null, cat: r.cat ? spot(r.cat) : null, inv: r.inv };
-    HUNT = { bi: bi, cfg: cfg, state: N.Puzzle.init(cfg), tool: 'walk', last: pcell(), start: pcell(), ui: null, vis: {}, msg: r.hint };
-    HUNT.msg = r.hint;
-    G.noEnc = 9999; buildHuntUI(); huntRender();
+    var r = N.Puzzle.ROUNDS[bi], info = G.map.huntInfo;
+    var cfg = { w: info.w, h: info.h, blocked: info.blocked, traps: info.traps, stoats: info.stoats, queen: info.queen, cat: info.cat, inv: r.inv };
+    HUNT = { bi: bi, cfg: cfg, state: N.Puzzle.init(cfg), tool: 'walk', last: pcell(), start: pcell(), ui: null, vis: {}, msg: 'Tap Hint if you are not sure what to do.' };
+    buildHuntUI(); huntRender();
   }
   function endHunt() { if (HUNT && HUNT.ui && HUNT.ui.parentNode) HUNT.ui.parentNode.removeChild(HUNT.ui); HUNT = null; }
   function huntRestart() { var h = HUNT; h.state = N.Puzzle.init(h.cfg); h.vis = {}; h.tool = 'walk'; h.msg = ''; var s0 = h.start; G.player.x = s0[0] * T + 16; G.player.y = s0[1] * T + 28; G.player.path = []; h.last = s0; huntRender(); }
   function buildHuntUI() {
     var h = N.h, root = h('div', 'hunt-ui panel'), P = N.Puzzle;
-    root.appendChild(h('div', 'hunt-title', 'Hunt ' + (HUNT.bi + 1) + ': ' + P.ROUNDS[HUNT.bi].name));
     HUNT.info = h('div', 'hunt-info'); root.appendChild(HUNT.info);
     var tools = h('div', 'hunt-tools'); HUNT.btn = {};
-    [['walk', 'Walk', null], ['lure', 'Lure', 'gen/lure'], ['fence', 'Fence', 'objects/fence'], ['tunnel', 'Tunnel', 'gen/tunnel'], ['bark', 'Dog', 'gen/dog']].forEach(function (t) {
+    [['walk', 'Walk', null], ['lure', 'Lure', 'gen/lure'], ['fence', 'Fence', 'objects/fence'], ['bark', 'Dog', 'gen/dog']].forEach(function (t) {
       if (t[0] !== 'walk' && !P.ROUNDS[HUNT.bi].inv[t[0]]) return;
       var b = h('button', 'btn small'); if (t[2]) { var im = ui.imgEl(t[2], 0); im.className = 'px hunt-ico'; b.appendChild(im); }
       var lb = h('span', null, t[1]); b.appendChild(lb);
@@ -917,13 +921,13 @@
     });
     root.appendChild(tools);
     var acts = h('div', 'hunt-acts');
-    [['Wait a turn', function () { huntAct({ t: 'wait' }); }], ['Restart', huntRestart], ['Leave', function () { endHunt(); G.noEnc = 3; }]].forEach(function (a) { var b = h('button', 'btn small', a[0]); b.onclick = a[1]; acts.appendChild(b); });
+    [['Wait', function () { huntAct({ t: 'wait' }); }], ['Hint', function () { HUNT.msg = P.ROUNDS[HUNT.bi].hint; huntRender(); }], ['Restart', huntRestart], ['Leave', function () { leaveHunt(); }]].forEach(function (a) { var b = h('button', 'btn small', a[0]); b.onclick = a[1]; acts.appendChild(b); });
     root.appendChild(acts); HUNT.msgEl = h('div', 'hunt-msg'); root.appendChild(HUNT.msgEl);
     document.body.appendChild(root); HUNT.ui = root;
   }
   function huntRender() {
     var h = HUNT; if (!h) return; var s = h.state, left = s.units.filter(function (u) { return u.alive; }).length;
-    h.info.textContent = 'Caught ' + (s.units.length - left) + ' of ' + s.units.length + '   Step ' + s.turn;
+    h.info.textContent = 'Hunt ' + (h.bi + 1) + ': ' + N.Puzzle.ROUNDS[h.bi].name + '   Caught ' + (s.units.length - left) + '/' + s.units.length + '   Step ' + s.turn;
     for (var k in h.btn) { var n = s.inv[k], b = h.btn[k]; b.lb.textContent = b.name + (k === 'walk' ? '' : ' x' + n); b.b.className = 'btn small' + (h.tool === k ? ' on' : '') + (k !== 'walk' && n < 1 ? ' off' : ''); }
     var st = N.Puzzle.status(s);
     h.msgEl.textContent = st === 'lost' ? 'Out of lures. Tap Restart to try again.' : (h.msg || '');
@@ -946,8 +950,9 @@
     return true;
   }
   async function huntWin() {
-    var h = HUNT, bi = h.bi, c = c3(); endHunt(); G.busy = true;
+    var h = HUNT, bi = h.bi, c = c3(); G.busy = true;
     try {
+      await leaveHunt();
       c.boards = bi + 1; N.audio.play('good');
       if (c.boards < 3) { await ui.say(bi === 0 ? 'Every stoat in the pack is caught. But something bigger is stirring in the reeds. Tap the lair again.' : 'Pack and cat are both dealt with. One more to go: the Stoat Queen herself. Tap the lair again.'); N.save(); return; }
       c.bossDone = true; N.audio.scene('ngahere'); N.audio.play('win'); ui.hud();
@@ -958,7 +963,7 @@
   }
   var HUNT_SPR = { stoat: ['pests/stoat_small', 46], queen: ['bosses/stoat_queen', 60], cat: ['pests/feral_cat_small', 46] };
   function huntDraw(cx, cy, dt) {
-    var h = HUNT; if (!h || G.map.id !== 'wet') return; var s = h.state;
+    var h = HUNT; if (!h || G.map.id !== 'hunt') return; var s = h.state;
     function at(x, y) { return [x * T - cx, y * T - cy]; }
     s.fences.forEach(function (f) { var p = at(f[0], f[1]), im = N.IMG['objects/fence']; g.drawImage(im, Math.round(p[0] - 2), Math.round(p[1] + 6), 36, Math.round(36 * im.height / im.width)); });
     s.traps.forEach(function (t) { var p = at(t[0], t[1]); g.drawImage(N.IMG['gen/tunnel'], Math.round(p[0]), Math.round(p[1])); });
@@ -1618,7 +1623,7 @@
   N.clearSave = function () { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} };
   N.debugMode = /[?&]debug\b/.test(location.search);
   N.save = function () {
-    if (!S || G.mode !== 'play' || N.debugMode) return false;
+    if (!S || G.mode !== 'play' || N.debugMode || (G.map && G.map.id === 'hunt')) return false;   // no saving on a hunt map: its tiles mean nothing on the wetland map
     var w = { dead: [], open: [], shaken: [], broken: [], extra: [] };
     ['nursery', 'ngahere', 'plot', 'shade', 'awa', 'wet'].forEach(function (mid) {
       G.maps[mid].ents.forEach(function (e) {

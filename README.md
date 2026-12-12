@@ -142,15 +142,15 @@ Four wetland seeds are collectable in the awa (placeholder art): pūrei and tī 
 
 A second restoration zone off the north-east of the awa, over the river by the wooden bridge, behind a fence that comes down when all four wetland seeds have germinated (or been sold or planted), all four chapter 2 critters are spotted, and the stoat and feral cat are in the field guide. It runs on the same rules as the dry plot (`zoneDefaults`, `ZONES` in game.js, state in `S.c3`): clear it, mulch, traps, release, planting out needs the e-bike or ute. The zone has a river running west to east through the middle, a bridge near the door and six patches on each bank (twelve in all). Three stages: edge and shelter (pūrei, tī kōuka, harakeke, mānuka, need 3), damp understorey (swamp astelia, hukihuki, need 2), swamp canopy (kahikatea, pukatea, need 2). The three nasty weeds are two crack willows and a blackberry (placeholder art, the pole snips work on willow). Wetland species cannot go in the dry plot and the other way round for the dry only species. The Guide has a Wetland tab. Debug menu: "Wetland: go to the wetland zone". The boss is not built yet.
 
-### The Stoat Queen (level 2 boss): a hunt on the wetland map
+### The Stoat Queen (level 2 boss): three hunts on their own maps
 
-When every stage of the wetland zone is established (`S.c3.done`) a lair appears at the north-east with a `!`. Tapping it starts a hunt played on the wetland map itself, three rounds (progress in `S.c3.boards`): the pack, the pack and the feral cat, then the Queen. The rules are in `js/puzzle.js` (pure functions) and the map side is in game.js (`startHunt`, `huntAct`, `huntDraw`).
+When every stage of the wetland zone is established (`S.c3.done`) a lair appears at the north-east with a `!`. Tapping it takes you to the first of three small hunt maps (progress in `S.c3.boards`): the reed maze, the pack and the cat, then the Queen. The layouts are ASCII in `P.LAYOUTS` (`js/puzzle.js`): `#` hedge, `R` rock, `T` fixed tunnel trap, `S` stoat, `Q` Queen, `C` cat, `P` your start. `N.buildHunt` builds the map, and `enterHunt`, `startHunt`, `huntAct`, `huntDraw` in game.js run it. The rules are pure functions in puzzle.js. No saving happens on a hunt map.
 
-- It is step based: the creatures take one step each time you take a step (or press Wait). There is no timer.
-- You carry limited lures, fence panels and tunnel traps, and a dog that barks things one step away. Pick one from the hunt panel and tap a tile right next to you.
-- Stoats smell a lure from five tiles and walk to it. With nothing to smell the pack nose about, taking a random wander step now and then. A creature that steps on a tunnel is caught (a lure can sit inside a tunnel to draw them in). Fences block stoats, not the cat.
-- The Queen will not enter a tunnel while any of her pack is free and ignores lures beside a tunnel, so catch the pack first.
-- Restart resets the round. Leave (or walking out of the zone) ends the hunt.
-- After the third round she is recovering and cannot be fought again (`S.c3.bossDone`).
+- Step based: the creatures take one step each time you take a step (or press Wait). No timer.
+- The tunnels are fixed. You carry limited lures, fence panels and a dog that barks things one step away. Pick one from the panel and tap a tile right next to you.
+- Stoats smell a lure from five tiles, walk to it and eat it (then need the next lure in range). With nothing to smell the pack nose about with the odd wander step. A creature that steps on a tunnel is caught.
+- Fences block stoats, not the cat. The Queen will not enter a tunnel while any of her pack is free and ignores lures beside a tunnel, so lead the pack in first.
+- Every layout was checked with a simple bot (lay lures along the shortest path to the tunnel) and wins with 5 to 9 lures.
+- Restart resets the round, Hint shows the tip, Leave goes back to the wetland. After the third hunt she is recovering and cannot be fought again (`S.c3.bossDone`).
 
-Debug menu: "Wetland: finish the zone and face the Stoat Queen puzzle". Placeholder pictures for the lure, tunnel and dog (drawn in code).
+Debug menu: "Wetland: finish the zone and face the Stoat Queen puzzle".

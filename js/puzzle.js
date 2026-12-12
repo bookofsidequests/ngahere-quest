@@ -5,6 +5,7 @@
   'use strict';
   var P = N.Puzzle = {};
 
+  P.rng = Math.random;       // replaceable, so a test can make the wandering predictable
   var SIGHT = P.SIGHT = 5;   // how far a stoat can smell a lure, in tiles
   var DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];   // up, right, down, left: also the tie break order
   function key(x, y) { return x + ',' + y; }
@@ -88,7 +89,10 @@
       if (lureAt(s, u.x, u.y)) return;   // eating
       var targets = s.lures.filter(function (l) { return Math.abs(l[0] - u.x) + Math.abs(l[1] - u.y) <= SIGHT && (u.kind !== 'queen' || !packFree(s) || !nearTrap(s, l[0], l[1])); });
       var step = stepToward(s, u, targets);
-      if (step) enter(s, u, step[0], step[1]);
+      if (step) { enter(s, u, step[0], step[1]); return; }
+      if (u.kind === 'queen' || P.rng() > 0.6) return;     // with nothing to smell, the pack nose about: a wander step now and then so they look alive
+      var opts = DIRS.map(function (d) { return [u.x + d[0], u.y + d[1]]; }).filter(function (c) { return walkable(s, u, c[0], c[1]) && !unitAt(s, c[0], c[1]) && !isTrap(s, c[0], c[1]); });
+      if (opts.length) { var c = opts[Math.floor(P.rng() * opts.length)]; u.x = c[0]; u.y = c[1]; }
     });
     s.lures = s.lures.filter(function (l, i) { return eating.indexOf(i) < 0; });
   }

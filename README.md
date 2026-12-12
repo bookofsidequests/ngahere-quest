@@ -148,7 +148,7 @@ When every stage of the wetland zone is established (`S.c3.done`) a lair appears
 
 - It is step based: the creatures take one step each time you take a step (or press Wait). There is no timer.
 - You carry limited lures, fence panels and tunnel traps, and a dog that barks things one step away. Pick one from the hunt panel and tap a tile right next to you.
-- Stoats smell a lure from five tiles and walk to it. A creature that steps on a tunnel is caught (a lure can sit inside a tunnel to draw them in). Fences block stoats, not the cat.
+- Stoats smell a lure from five tiles and walk to it. With nothing to smell the pack nose about, taking a random wander step now and then. A creature that steps on a tunnel is caught (a lure can sit inside a tunnel to draw them in). Fences block stoats, not the cat.
 - The Queen will not enter a tunnel while any of her pack is free and ignores lures beside a tunnel, so catch the pack first.
 - Restart resets the round. Leave (or walking out of the zone) ends the hunt.
 - After the third round she is recovering and cannot be fought again (`S.c3.bossDone`).

@@ -898,6 +898,7 @@
     }
     var cfg = { w: m.w, h: m.h, blocked: function (x, y) { return !m.walk(x, y); }, stoats: r.stoats.map(spot), queen: r.queen ? spot(r.queen) : null, cat: r.cat ? spot(r.cat) : null, inv: r.inv };
     HUNT = { bi: bi, cfg: cfg, state: N.Puzzle.init(cfg), tool: 'walk', last: pcell(), start: pcell(), ui: null, vis: {}, msg: r.hint };
+    HUNT.msg = r.hint;
     G.noEnc = 9999; buildHuntUI(); huntRender();
   }
   function endHunt() { if (HUNT && HUNT.ui && HUNT.ui.parentNode) HUNT.ui.parentNode.removeChild(HUNT.ui); HUNT = null; }
@@ -966,7 +967,8 @@
       var v = h.vis[i] || (h.vis[i] = { x: u.x, y: u.y, flip: false }), k = Math.min(1, dt * 9);
       if (u.alive) { if (u.x > v.x + 0.05) v.flip = true; else if (u.x < v.x - 0.05) v.flip = false; v.x += (u.x - v.x) * k; v.y += (u.y - v.y) * k; } else { v.x = u.x; v.y = u.y; return; }
       var spr = HUNT_SPR[u.kind], im = N.IMG[spr[0]], w = spr[1], hh = Math.round(w * im.height / im.width), p = at(v.x, v.y);
-      g.save(); g.translate(Math.round(p[0] + T / 2), Math.round(p[1] + T - 2)); if (v.flip) g.scale(-1, 1);
+      var bob = Math.round(Math.abs(Math.sin(G.t / 220 + i * 1.7)) * 2);   // a little hop so they never look frozen
+      g.save(); g.translate(Math.round(p[0] + T / 2), Math.round(p[1] + T - 2 - bob)); if (v.flip) g.scale(-1, 1);
       g.drawImage(im, -w / 2, -hh, w, hh); g.restore();
     });
   }
@@ -1599,7 +1601,7 @@
       ui.hud();
     });
   }
-  G.processNight = processNight; G.night = night; G.newDay = newDay; G.placeCritters = placeCritters; G.hitEnt = hitEnt; G.approach = approach; G.walkToCell = walkToCell; // used by the automated playthrough tests
+  G.processNight = processNight; G.night = night; G.newDay = newDay; G.getHunt = function () { return HUNT; }; G.placeCritters = placeCritters; G.hitEnt = hitEnt; G.approach = approach; G.walkToCell = walkToCell; // used by the automated playthrough tests
   var last = 0;
   function frame(ts) {
     requestAnimationFrame(frame);

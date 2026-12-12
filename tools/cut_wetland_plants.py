@@ -1,4 +1,5 @@
-"""Cut Elliot's wetland plant mock-up (magenta background) into game sprites. Run from the repo root.
+"""NOTE: astelia, tikouka and kahikatea are now cut by tools/cut_wetland_plants_v2.py (colour to alpha, sharper). This older script is kept for reference.
+Cut Elliot's wetland plant mock-up (magenta background) into game sprites. Run from the repo root.
 Rows: pūrei, swamp astelia, tī kōuka, kahikatea. Columns: sprout, young, potted small, potted grown, mature, shake frame 1, shake frame 2."""
 import sys, numpy as np
 from PIL import Image

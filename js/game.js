@@ -382,7 +382,8 @@
       if (e.type === 'critter' && !S.spotted[e.critter]) {
         g.globalAlpha = 0.5 + 0.5 * Math.sin(t * 5 + e.tx); g.drawImage(N.IMG['gen/lantern'], Math.round(e.x + 14 - cx), Math.round(e.y - 44 - cy)); g.globalAlpha = 1;
       }
-      if (e.type === 'den' && S.won) drawImg2('ui/bubble_alert', e.x - 17, e.y - 80 + bob);   // only the arrow before the fight; the ! comes after
+      if (e.type === 'den' && S.won) drawImg2('ui/bubble_alert', e.x - 17, e.y - 80 + bob);
+      if (e.type === 'queenden' && S.c3 && S.c3.done && !S.c3.bossDone) drawImg2('ui/bubble_alert', e.x - 17, e.y - 80 + bob);   // only the arrow before the fight; the ! comes after
       if (e.type === 'fence' && e.broken) drawImg2('ui/bubble_alert', e.x - 17, (e.ty <= 2 ? e.y + 6 : e.y - 78) + bob);
       if (e.type === 'pot' && S.pots[e.slot].prob) { var im2 = N.IMG[sprKey(e)]; drawImg2('ui/bubble_alert', e.x - 17, e.y - im2.height - 30 + bob); }
     });
@@ -428,6 +429,7 @@
   };
   function objectiveBase() {
     var st = S.stage;
+    if (S.won && S.c3 && S.c3.done && !S.c3.bossDone) return 'The wetland is restored! Something stirs in the reeds at the north end. Find the Stoat Queen\'s lair.';
     if (S.won) {   // the banner goes once the player has found the restoration plot or shade house
       var c = c2(); if (!c.unlocked) return 'Ngahere restored! Keep exploring if you like.';
       if (['plot', 'shade', 'awa'].indexOf(S.map) >= 0) c.seen = true;
@@ -651,6 +653,7 @@
         case 'shed': await tapShed(); break;
         case 'bench': G.busy = false; await knockOffRequest(); break;
         case 'den': await tapDen(); break;
+        case 'queenden': await tapQueen(); break;
       }
     } finally { G.busy = false; ui.hud(); if (!N.battleActive()) N.save(); }
   }
@@ -860,6 +863,18 @@
   }
 
   // ---- the Rat King ----
+  // the level 2 boss: the Stoat Queen, once the wetland zone is fully restored
+  async function tapQueen() {
+    var c = c3(); if (!c.done) return;
+    if (c.bossDone) { await ui.say(['The lair is quiet. A very small, very tired voice mutters from the reeds.', '"Go away. I am recovering my strength."']); return; }
+    await ui.say(['The reeds part. Something long, sleek and extremely unimpressed steps out.', 'The Stoat Queen. Crown of twigs, red cape, a pack of stoats at her heels. She has been eating the birds of this wetland for years.', '"You planted my swamp. You pulled my willows. Now you will leave."'], { pic: 'bosses/stoat_queen_portrait' });
+    var res = await N.startBattle('stoat_queen', { bg: 'tiles/forest_floor' });
+    if (res.result !== 'win') return;
+    c.bossDone = true; N.audio.scene('ngahere'); N.audio.play('win'); ui.hud();
+    await ui.fade('The wetland is quiet.\nThen the korimako starts up.', function () { return N.sleep(600); });
+    await ui.say(['Level two of the restoration is done. The wetland is back, the birds are safe, and the Stoat Queen is recovering somewhere far from here.', 'Well done, ' + S.name + '. The ngahere has never looked better.']);
+    N.save();
+  }
   async function tapDen() {
     if (!S.denOpen) return;
     if (S.won) { await ui.say(['The log is quiet. A very small, very tired voice mutters from inside.', '"Go away. I am recovering my strength."']); return; }   // he cannot be fought twice
@@ -1388,6 +1403,7 @@
       { value: 'c2awa', label: 'Chapter 2: go to the awa', sub: 'Transforms the plot if needed and walks you into the awa.' },
       { value: 'c2crit', label: 'Chapter 2: spot the four new critters' },
       { value: 'wetland', label: 'Wetland: go to the wetland zone', sub: 'Opens it, gives you the ute and the wetland seeds, and takes you there.' },
+      { value: 'queen', label: 'Wetland: finish the zone and face the Stoat Queen', sub: 'Marks the wetland restored and puts you by her lair.' },
       { value: 'money', label: 'Selling: give $1000', sub: 'For testing the order board.' },
       { value: 'sellplants', label: 'Selling: fill the nursery with grown plants', sub: 'Twelve germinated seedlings, mixed rarity, ready to sell.' },
       { value: 'ebike', label: 'Vehicles: get the e-bike', sub: 'Adds the Ride button. Opens chapter 2 if the Rat King is beaten.' },
@@ -1438,6 +1454,12 @@
         ['weed_eater', 'spray_bottle', 'silky_saw', 'loppers', 'pole_snips'].forEach(function (t) { S.tools[t] = true; }); S.energy = S.maxEnergy;
         G.map = G.maps.wet; S.map = 'wet'; N.audio.scene('ngahere'); G.player.x = 3 * T + 16; G.player.y = 9 * T + 28; G.player.path = []; G.noEnc = 999; ui.hud();
         ui.toast('At the wetland zone. Beat the three weeds, then use the planning table.', 3500);
+      }
+      if (v === 'queen') {
+        S.won = true; S.stage = Math.max(S.stage, 8); S.potsOut = true; S.ride = 'ute'; var cq = c2(); cq.unlocked = true; if (!cq.transformed) applyTransform(); var c3q = c3(); c3q.unlocked = true; c3q.done = true; c3q.bossDone = false;
+        ['weed_eater', 'spray_bottle', 'silky_saw', 'loppers', 'pole_snips'].forEach(function (t) { S.tools[t] = true; }); S.energy = S.maxEnergy; S.snacks = 3; refreshOcc();
+        G.map = G.maps.wet; S.map = 'wet'; N.audio.scene('ngahere'); G.player.x = 20 * T + 16; G.player.y = 6 * T + 28; G.player.path = []; G.noEnc = 999; ui.hud();
+        ui.toast('The wetland is done. Tap the lair at the top right to face the Stoat Queen.', 3800);
       }
       if (v === 'money') { S.money = (S.money | 0) + 1000; ui.hud(); ui.toast('+$1000', 1800); }
       if (v === 'sellplants') {

@@ -326,6 +326,10 @@ window.NQ = window.NQ || {};
       intro: 'The Rat King squares up, bandaged tail stub twitching!', tip: 'Read his next move, then answer it. Set traps at his feet and spring them together.' }
   };
   // Chapter 2 pests, wandering in the awa. c2: true keeps them out of the Rat King unlock count.
+  // the level 2 boss, waiting in the wetland once the zone is fully restored (c2: true keeps her out of the field guide counts)
+  N.ENEMIES.stoat_queen = { kind: 'boss', c2: true, name: 'Stoat Queen', sprite: 'bosses/stoat_queen_battle', hp: 40,
+    menu: ['trap', 'barrage', 'fence', 'spray_bottle', 'boot', 'cuppa'], labels: { spray_bottle: 'Spray It', boot: 'Shoo a stoat back' },
+    intro: 'The Stoat Queen rears up, her crown of twigs askew!', tip: 'Read her next move, then answer it. Stoats slip through fences, so use traps on the pack. A fence only stops her screech.' };
   // wetland weeds (chapter 3, placeholder pictures): they reuse the privet and barberry fights, and the pole snips work on the willow
   N.ENEMIES.crack_willow = Object.assign({}, N.ENEMIES.privet, { c2: true, name: 'Crack willow', sprite: 'weeds/crack_willow', zone: 'wet', menu: ['pole_snips', 'silky_saw', 'loppers', 'hand'],
     intro: 'A crack willow is spreading through the wetland. Even a snapped twig takes root.', tool: 'Pole snips',

@@ -196,7 +196,7 @@
             grid.appendChild(card);
           });
         } else {
-          var ids = Object.keys(N.ENEMIES).filter(function (k) { return k !== 'rat_king'; });
+          var ids = Object.keys(N.ENEMIES).filter(function (k) { return k !== 'rat_king' && k !== 'stoat_queen'; });
           ids.forEach(function (id) {
             var d = N.ENEMIES[id], seen = N.S.seen[id], learned = N.S.learned[id];
             var card = h('div', 'card' + (seen ? '' : ' locked'));

@@ -424,6 +424,7 @@
     m.add(E('weed', 'weeds/crack_willow_small', 6, 7, { id: 'c3w_willow', enemy: 'crack_willow', solid: true }));
     m.add(E('weed', 'weeds/blackberry_small', 22, 9, { id: 'c3w_blackberry', enemy: 'blackberry', solid: true }));
     m.add(E('weed', 'weeds/crack_willow_small', 13, 16, { id: 'c3w_willow2', enemy: 'crack_willow', solid: true }));
+    m.add(E('queenden', 'awa/log', 22, 4, { id: 'queenden', solid: true, hidden: function () { return !(N.S && N.S.c3 && N.S.c3.done); } }));   // the Stoat Queen's lair, found once the wetland is fully restored
     m.add(E('exit', null, 0, 9, { id: 'exit_w', cells: [[0, 8], [0, 9], [0, 10], [0, 11], [1, 8], [1, 9], [1, 10], [1, 11]], to: 'awa', spawn: [29, 16], dir: 'left' }));
     var decor = ['awa/cattail', 'awa/cattail_small', 'awa/fern_big', 'awa/rocks_moss', 'objects/carex', 'awa/mushrooms', 'awa/driftwood'];
     for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) {

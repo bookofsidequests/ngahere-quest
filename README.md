@@ -149,3 +149,5 @@ When every stage of the wetland zone is established (`S.c3.done`) a lair appears
 `tools/cut_wetland_plants.py` cuts Elliot's wetland plant mock-up (magenta background) into `assets/plot/g_<id>_0/1.png` (sprout and young), `assets/seedlings/<id>.png` (potted grown), `assets/seedlings/<id>_ground.png` and `assets/objects/tree_<id>_0/1/2.png` (mature and two shake frames) for pūrei, astelia, tikouka and kahikatea. The wetland plot cells use the sprout and young pictures while the plants grow.
 
 `tools/cut_wetland_weeds.py` cuts Elliot's pole snips, crack willow and blackberry sheet (magenta background) into `assets/ui/tool_pole_snips.png`, `assets/weeds/crack_willow*.png` and `assets/weeds/blackberry*.png`.
+
+`tools/cut_purei_v2.py [sheet]` cuts the pūrei row of Elliot's second wetland sheet (default `tools/partA_source/purei_v3.webp`, the version with a black outline) over the first pūrei art.

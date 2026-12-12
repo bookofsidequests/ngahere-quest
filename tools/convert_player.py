@@ -1,4 +1,7 @@
-"""Builds the 16 walk frames (4 directions x 4 frames) of the conservationist from the mock-up sheet in
+"""NOTE: superseded by the game-sprite skill route (8 frames per direction, one shared scale, head aligned):
+  cutout the sheet, then  sprite.py convert cut.png --size 62 --grid auto --uniform  (see README, Art pipeline).
+  This script is kept for the old 4-frame build.
+Builds the 16 walk frames (4 directions x 4 frames) of the conservationist from the mock-up sheet in
 tools/player_source/sheet.png (3 rows: front, side facing right, back; 8 frames each).
 All frames share one palette so colours never flicker. Frame 0 doubles as the standing pose.
 Run from the repo root:  python3 tools/convert_player.py   (Pillow, numpy, scipy)"""

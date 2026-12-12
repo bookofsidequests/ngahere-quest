@@ -296,7 +296,7 @@
       if (N.IMG[vk]) { drawImg(vk, p.x, p.y, false); return; }
     }
     var frames = { up: 'up', down: 'down', left: 'left', right: 'right' };
-    var f = p.moving ? Math.floor(p.anim) % 4 : 0;
+    var f = p.moving ? Math.floor(p.anim * 2) % 8 : 0;   // 8-frame walk cycle, same pace as the old 4 frames
     drawImg('characters/ranger/' + frames[p.dir] + '_walk_' + f, p.x, p.y, false);
   }
   function drawFollower() {

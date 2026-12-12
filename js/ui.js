@@ -20,6 +20,10 @@
   var toastTimer = null;
   ui.toast = function (text, ms) {
     var t = $('toast'); t.textContent = text; t.hidden = false;
+    // sit just under the top banner (the objective bar, or the status chips when there is none) so it never covers the action
+    var ob = $('hud-obj'), orc = ob ? ob.getBoundingClientRect() : null, en = $('hud-energy'), erc = en ? en.getBoundingClientRect() : null;
+    var below = Math.max(orc && orc.height > 0 ? orc.bottom : 0, erc && erc.height > 0 ? erc.bottom : 0, 60);
+    t.style.top = Math.round(below + 6) + 'px';
     t.style.animation = 'none'; void t.offsetWidth; t.style.animation = '';
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, ms || 2200);
   };

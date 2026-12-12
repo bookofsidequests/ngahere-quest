@@ -424,7 +424,7 @@
     }
     m.add(E('plotsign', 'objects/bench', 3, 7, { id: 'plan', solid: true, cells: [[2, 7], [3, 7]] }));
     m.add(E('mulchpile', 'gen/mulch', 3, 2, { id: 'mulch', solid: true }));
-    [[6, 1], [18, 1], [6, 17], [18, 17]].forEach(function (p, i) { m.add(E('ptrap', 'gen/trap_spot', p[0], p[1], { id: 'ptrap' + i, slot: i })); });
+    [[6, 1], [18, 1], [6, 15], [18, 15]].forEach(function (p, i) { m.add(E('ptrap', 'gen/trap_spot', p[0], p[1], { id: 'ptrap' + i, slot: i })); });
     m.add(E('weed', 'weeds/crack_willow_small', 20, 5, { id: 'c3w_willow', enemy: 'crack_willow', solid: true }));
     m.add(E('weed', 'weeds/blackberry_small', 21, 14, { id: 'c3w_blackberry', enemy: 'blackberry', solid: true }));
     m.add(E('weed', 'weeds/crack_willow_small', 5, 14, { id: 'c3w_willow2', enemy: 'crack_willow', solid: true }));

@@ -153,4 +153,4 @@ When every stage of the wetland zone is established (`S.c3.done`) a lair appears
 - Every layout was checked with a simple bot (lay lures along the shortest path to the tunnel) and wins with 5 to 9 lures.
 - Restart resets the round, Hint shows the tip, Leave goes back to the wetland. After the third hunt she is recovering and cannot be fought again (`S.c3.bossDone`).
 
-Debug menu: "Wetland: finish the zone and face the Stoat Queen puzzle".
+Debug menu: "Wetland: finish the zone and face the Stoat Queen puzzle", or jump straight into any hunt with "Stoat Queen: hunt 1 / 2 / 3".

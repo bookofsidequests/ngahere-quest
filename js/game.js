@@ -1525,6 +1525,9 @@
       { value: 'c2crit', label: 'Chapter 2: spot the four new critters' },
       { value: 'wetland', label: 'Wetland: go to the wetland zone', sub: 'Opens it, gives you the ute and the wetland seeds, and takes you there.' },
       { value: 'queen', label: 'Wetland: finish the zone and face the Stoat Queen puzzle', sub: 'Marks the wetland restored and puts you by her lair, for the puzzle boards.' },
+      { value: 'hunt0', label: 'Stoat Queen: hunt 1, the reed maze', sub: 'Jumps straight into the first hunt.' },
+      { value: 'hunt1', label: 'Stoat Queen: hunt 2, the pack and the cat', sub: 'Jumps straight into the second hunt.' },
+      { value: 'hunt2', label: 'Stoat Queen: hunt 3, the Queen herself', sub: 'Jumps straight into the third hunt. Winning it finishes level 2.' },
       { value: 'money', label: 'Selling: give $1000', sub: 'For testing the order board.' },
       { value: 'sellplants', label: 'Selling: fill the nursery with grown plants', sub: 'Twelve germinated seedlings, mixed rarity, ready to sell.' },
       { value: 'ebike', label: 'Vehicles: get the e-bike', sub: 'Adds the Ride button. Opens chapter 2 if the Rat King is beaten.' },
@@ -1581,6 +1584,12 @@
         ['weed_eater', 'spray_bottle', 'silky_saw', 'loppers', 'pole_snips'].forEach(function (t) { S.tools[t] = true; }); S.energy = S.maxEnergy; S.snacks = 3; refreshOcc();
         G.map = G.maps.wet; S.map = 'wet'; N.audio.scene('ngahere'); G.player.x = 22 * T + 16; G.player.y = 4 * T + 28; G.player.path = []; G.noEnc = 999; ui.hud();
         ui.toast('The wetland is done. Tap the lair at the top right to face the Stoat Queen.', 3800);
+      }
+      if (/^hunt[012]$/.test(String(v))) {
+        var hb = +String(v).charAt(4);
+        S.won = true; S.stage = Math.max(S.stage, 8); S.potsOut = true; var chh = c2(); chh.unlocked = true; if (!chh.transformed) applyTransform();
+        var c3h = c3(); c3h.unlocked = true; c3h.done = true; c3h.bossDone = false; c3h.boards = hb; refreshOcc(); endHunt();
+        enterHunt(hb);
       }
       if (v === 'money') { S.money = (S.money | 0) + 1000; ui.hud(); ui.toast('+$1000', 1800); }
       if (v === 'sellplants') {

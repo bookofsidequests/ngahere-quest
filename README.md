@@ -144,7 +144,7 @@ A second restoration zone off the north-east of the awa, over the river by the w
 
 ### The Stoat Queen (level 2 boss): three hunts on their own maps
 
-When every stage of the wetland zone is established (`S.c3.done`) a lair appears at the north-east with a `!`. Tapping it takes you to the first of three small hunt maps (progress in `S.c3.boards`): the reed maze, the pack and the cat, then the Queen. The layouts are ASCII in `P.LAYOUTS` (`js/puzzle.js`): `#` hedge, `R` rock, `T` fixed tunnel trap, `S` stoat, `Q` Queen, `C` cat, `P` your start. `N.buildHunt` builds the map, and `enterHunt`, `startHunt`, `huntAct`, `huntDraw` in game.js run it. The rules are pure functions in puzzle.js. No saving happens on a hunt map.
+When every stage of the wetland zone is established (`S.c3.done`) a lair appears at the north-east with a `!`. Tapping it takes you to the first of three small hunt maps (progress in `S.c3.boards`): the reed maze, the pack and the cat, then the Queen. The layouts are ASCII in `P.LAYOUTS` (`js/puzzle.js`): `#` hedge, `R` rock, `T` fixed tunnel trap, `S` stoat, `Q` Queen, `C` cat, `P` your start. `N.buildHunt` builds the map, and `enterHunt`, `startHunt`, `huntAct`, `huntDraw` in game.js run it. The rules are pure functions in puzzle.js. No saving happens on a hunt map, walking a hunt map costs no energy, and passing out, clocking out or knocking off ends the hunt first.
 
 - Step based: the creatures take one step each time you take a step (or press Wait). No timer.
 - The tunnels are fixed. You carry limited lures, fence panels and a dog that barks things one step away. Pick one from the panel and tap a tile right next to you.

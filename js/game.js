@@ -594,8 +594,7 @@
   function onCellEnter() {
     var pc = pcell(), m = G.map;
     if (HUNT) huntStep();
-    S.energy = Math.max(0, S.energy - (m.id === 'ngahere' ? 0.045 : 0.025));
-    checkTired();
+    if (m.id !== 'hunt') { S.energy = Math.max(0, S.energy - (m.id === 'ngahere' ? 0.045 : 0.025)); checkTired(); }   // walking the hunt maps is free: the hunt is a puzzle, not a chore
     for (var i = 0; i < m.ents.length; i++) {
       var e = m.ents[i];
       if (e.type === 'exit' && !isHidden(e) && e.cells.some(function (c) { return c[0] === pc[0] && c[1] === pc[1]; })) { changeMap(e); return; }
@@ -989,7 +988,13 @@
   }
 
   // ---- 4pm: the day ends whether you are ready or not ----
+  // if the day ends in the middle of a hunt (pass out, clock out, knock off), the hunt ends and you are back on the wetland map first
+  function abortHunt() {
+    var wasHunt = G.map && G.map.id === 'hunt'; endHunt();
+    if (wasHunt) { G.map = G.maps.wet; S.map = 'wet'; G.player.x = 22 * T + 16; G.player.y = 4 * T + 28; G.player.path = []; refreshOcc(); }
+  }
   async function clockOut() {
+    abortHunt();
     if (G.busy || ui.blocking) return;
     G.busy = true; G.player.path = []; G.pending = null;
     await ui.say(['4:00pm. Time to knock off work!', S.map === 'nursery' ? 'Pack up the tools. The day is done.' : 'You trudge back to the nursery with your tools.']);
@@ -1005,6 +1010,7 @@
 
   // ---- running out of energy: you pass out and wake at the shed, minus some loot and all buffs ----
   async function passOut() {
+    abortHunt();
     S.faint = false; G.busy = true; G.player.path = []; G.pending = null;
     var inNg = G.map.id === 'ngahere', lost = [], dropped = [];
     if (inNg) {
@@ -1171,6 +1177,7 @@
     return rep;
   }
   async function night() {
+    abortHunt();
     G.busy = true; var rep = [], grow = c2().done && !c2().transformed && weedFree();   // finished and weed free when you knock off: the plot grows up
     await ui.fade('Knocking off for the night...', function () { rep = processNight(); S.day++; newDay(); ui.hud(); });
     var pages = ['Day ' + S.day + ' begins.'], cur = [];

@@ -154,3 +154,5 @@ When every stage of the wetland zone is established (`S.c3.done`) a lair appears
 - Restart resets the round, Hint shows the tip, Leave goes back to the wetland. After the third hunt she is recovering and cannot be fought again (`S.c3.bossDone`).
 
 Debug menu: "Wetland: finish the zone and face the Stoat Queen puzzle", or jump straight into any hunt with "Stoat Queen: hunt 1 / 2 / 3".
+
+The debug menu (`?debug`) is grouped by stage: Chapter 1, Selling and vehicles, Chapter 2 restoration plot and shade house, Chapter 2 forest and awa, Level 2 wetland zone, and the three Stoat Queen hunts. Headings are `{ header: ... }` items in `debugMenu` (game.js).

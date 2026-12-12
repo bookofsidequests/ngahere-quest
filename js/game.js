@@ -1510,7 +1510,8 @@
   // ---- test shortcuts, only available with ?debug on the link ----
   function debugMenu() {
     if (ui.blocking || G.busy || N.battleActive()) return;
-    ui.choose('Debug (not saved)', 'Shortcuts for testing. Debug games never overwrite your real save.', [
+    ui.choose('Debug (not saved)', 'Shortcuts for testing, grouped by stage. Debug games never overwrite your real save.', [
+      { header: 'Chapter 1: nursery and ngahere' },
       { value: 'king', label: 'Jump to the Rat King', sub: 'All seedlings up, tools found, standing at his den.' },
       { value: 'tools', label: 'Give all tools', sub: 'Plus fertiliser, speed grow and snacks.' },
       { value: 'seeds', label: 'Give all 12 seeds', sub: 'Into your pouch, ready to plant.' },
@@ -1518,23 +1519,28 @@
       { value: 'energy', label: 'Refill energy' },
       { value: 'critters', label: 'Spot every critter' },
       { value: 'time', label: 'Skip to 3:55pm', sub: 'Test the forced knock-off.' },
-      { value: 'c2', label: 'Chapter 2: go to the restoration plot', sub: 'Marks the game as won, 12 grown seedlings in the pots, mulch and all tools.' },
-      { value: 'c2shade', label: 'Chapter 2: go to the shade house', sub: 'Unlocks chapter 2 and walks you into the shade house.' },
-      { value: 'c2grow', label: 'Chapter 2: finish the plot and grow the forest', sub: 'Fills the plot, makes it weed free, then knock off to see the transformation.' },
-      { value: 'c2awa', label: 'Chapter 2: go to the awa', sub: 'Transforms the plot if needed and walks you into the awa.' },
-      { value: 'c2crit', label: 'Chapter 2: spot the four new critters' },
-      { value: 'wetland', label: 'Wetland: go to the wetland zone', sub: 'Opens it, gives you the ute and the wetland seeds, and takes you there.' },
-      { value: 'queen', label: 'Wetland: finish the zone and face the Stoat Queen puzzle', sub: 'Marks the wetland restored and puts you by her lair, for the puzzle boards.' },
-      { value: 'hunt0', label: 'Stoat Queen: hunt 1, the reed maze', sub: 'Jumps straight into the first hunt.' },
-      { value: 'hunt1', label: 'Stoat Queen: hunt 2, the pack and the cat', sub: 'Jumps straight into the second hunt.' },
-      { value: 'hunt2', label: 'Stoat Queen: hunt 3, the Queen herself', sub: 'Jumps straight into the third hunt. Winning it finishes level 2.' },
+      { header: 'Selling and vehicles' },
       { value: 'money', label: 'Selling: give $1000', sub: 'For testing the order board.' },
       { value: 'sellplants', label: 'Selling: fill the nursery with grown plants', sub: 'Twelve germinated seedlings, mixed rarity, ready to sell.' },
       { value: 'ebike', label: 'Vehicles: get the e-bike', sub: 'Adds the Ride button. Opens chapter 2 if the Rat King is beaten.' },
       { value: 'ute', label: 'Vehicles: get the ute', sub: 'Adds the Ride button, no plant limit.' },
+      { header: 'Chapter 2: restoration plot and shade house' },
+      { value: 'c2', label: 'Chapter 2: go to the restoration plot', sub: 'Marks the game as won, 12 grown seedlings in the pots, mulch and all tools.' },
       { value: 'c2seeds', label: 'Chapter 2: grow the shade seeds', sub: 'Four germinated shade seedlings in the shade house pots.' },
       { value: 'c2night', label: 'Chapter 2: run a night on the plot', sub: 'Weeds creep, plants grow, rats raid. Report shows as a toast.' },
-      { value: 'c2fill', label: 'Chapter 2: fill and finish the plot', sub: 'All 16 cells planted and grown. Shows the finished look.' }
+      { value: 'c2fill', label: 'Chapter 2: fill and finish the plot', sub: 'All 16 cells planted and grown. Shows the finished look.' },
+      { value: 'c2shade', label: 'Chapter 2: go to the shade house', sub: 'Unlocks chapter 2 and walks you into the shade house.' },
+      { header: 'Chapter 2: the forest and the awa' },
+      { value: 'c2grow', label: 'Chapter 2: finish the plot and grow the forest', sub: 'Fills the plot, makes it weed free, then knock off to see the transformation.' },
+      { value: 'c2awa', label: 'Chapter 2: go to the awa', sub: 'Transforms the plot if needed and walks you into the awa.' },
+      { value: 'c2crit', label: 'Chapter 2: spot the four new critters' },
+      { header: 'Level 2: the wetland zone' },
+      { value: 'wetland', label: 'Wetland: go to the wetland zone', sub: 'Opens it, gives you the ute and the wetland seeds, and takes you there.' },
+      { value: 'queen', label: 'Wetland: finish the zone and face the Stoat Queen puzzle', sub: 'Marks the wetland restored and puts you by her lair, for the puzzle boards.' },
+      { header: 'Level 2: the Stoat Queen hunts' },
+      { value: 'hunt0', label: 'Stoat Queen: hunt 1, the reed maze', sub: 'Jumps straight into the first hunt.' },
+      { value: 'hunt1', label: 'Stoat Queen: hunt 2, the pack and the cat', sub: 'Jumps straight into the second hunt.' },
+      { value: 'hunt2', label: 'Stoat Queen: hunt 3, the Queen herself', sub: 'Jumps straight into the third hunt. Winning it finishes level 2.' }
     ]).then(function (v) {
       if (!v) return;
       if (v === 'tools' || v === 'king') {

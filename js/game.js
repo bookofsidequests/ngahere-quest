@@ -66,7 +66,14 @@
   // while its pot still has moisture. So every zone has one best interval, which is 3 divided by how fast it dries (dry 3 days, wet 1 day, shade 2 days).
   // Too far apart and pots go thirsty. Too close and the soil is still damp when the water comes again, which invites pests. The player works it out.
   var CAP = 3, IRR = { dry: { name: 'Dry zone', evap: 1 }, wet: { name: 'Wet zone', evap: 3 }, shade: { name: 'Shade house', evap: 1.5 } };
-  var TANK_COST = 120, PIPES_COST = 250, SPRAY_COST = 8, SPRAY_HIGH = 3;
+  var TANK_COST = 120, PIPES_COST = 250, SPRAY_COST = 8, SPRAY_HIGH = 3, HAND_GOAL = N.HAND_GOAL = 30;
+  // the spray ticket: an achievement. Beat enough weeds with hand tools only (by hand, loppers, silky saw, pole snips) and the zone spray unlocks.
+  async function countHand(res) {
+    if (!res || !res.hand) return; var st = S.stats; st.hand = (st.hand || 0) + 1;
+    if (S.sprayTicket) return;
+    if (st.hand >= HAND_GOAL) { S.sprayTicket = true; N.audio.play('win'); await ui.say(['Spray ticket earned! ' + HAND_GOAL + ' weeds beaten with hand tools.', 'You have shown you can handle a site the careful way, so you can use the zone spray in the nursery now. Tap the water tank once the irrigation is in.']); }
+    else if (st.hand % 10 === 0) ui.toast('Hand weeding: ' + st.hand + ' of ' + HAND_GOAL + '. Keep going for your spray ticket.', 3000);
+  }
   function irrDefaults() { return { tank: false, pipes: false, every: { dry: 0, wet: 0, shade: 0 }, cnt: { dry: 0, wet: 0, shade: 0 }, last: {} }; }
   function irrState() { return S.irr || (S.irr = irrDefaults()); }
   function potZone(i) { return i < 6 ? 'dry' : (i < 12 ? 'wet' : 'shade'); }   // slots 0 to 5 the left bench, 6 to 11 the right bench, 12 to 19 the shade house
@@ -102,7 +109,7 @@
     var items = [{ header: 'Water each zone every...' }];
     zones.forEach(function (z) { var ev = q.every[z]; items.push({ value: 'set:' + z, label: IRR[z].name + ': ' + (ev ? 'every ' + (ev > 1 ? ev + ' days' : 'day') : 'off'), sub: readingText(z), icon: 'gen/drop' }); });
     items.push({ header: 'Spray the whole zone ($' + SPRAY_COST + ')' });
-    here.forEach(function (z) { var n = sickPots(z).length; items.push({ value: 'spray:' + z, label: IRR[z].name + (n ? ': ' + n + ' sick' : ': nothing to treat'), sub: n ? 'One go clears mildew and flies and keeps them off for a few nights.' : 'No mildew or flies in this zone.', icon: 'ui/tool_spray_bottle', disabled: !n || (S.money | 0) < SPRAY_COST }); });
+    here.forEach(function (z) { var n = sickPots(z).length; items.push({ value: 'spray:' + z, label: IRR[z].name + (n ? ': ' + n + ' sick' : ': nothing to treat'), sub: !S.sprayTicket ? 'Locked. Beat ' + HAND_GOAL + ' weeds with hand tools to earn your spray ticket (' + Math.min(HAND_GOAL, S.stats.hand || 0) + ' so far).' : (n ? 'One go clears mildew and flies and keeps them off for a few nights.' : 'No mildew or flies in this zone.'), icon: 'ui/tool_spray_bottle', disabled: !S.sprayTicket || !n || (S.money | 0) < SPRAY_COST }); });
     var ch = await ui.choose('Irrigation controller', 'Each zone dries out at its own speed. Watch what the pots do and find the best gap.', items);
     if (!ch) return;
     var z = ch.split(':')[1];
@@ -831,7 +838,7 @@
     var res = await N.startBattle(e.enemy, { bg: bgFor() });
     if (res.result === 'faint') return; // you collapse; the pass-out takes over
     if (res.result === 'flee') { G.noEnc = 3; if (res.spread) spreadWeed(e, res.spread); return; }   // run away and it still spreads
-    e.dead = true; S.stats.weeds++; refreshOcc(); N.audio.play('good');
+    e.dead = true; S.stats.weeds++; refreshOcc(); N.audio.play('good'); await countHand(res);
     if (e.id === 'tutWeed') { setStage(2); await ui.say(['Nice work! Now head through the gate at the top of the nursery.', 'Somewhere in the ngahere a seed is waiting. Find it and bring it back.']); }
     if (res.spread) spreadWeed(e, res.spread);
   }
@@ -904,7 +911,7 @@
       var en = N.ENEMIES[p.prob], res = await N.startBattle(p.prob, { bg: bgFor(), host: p.seed, hostKey: potKey(p) });
       if (res.result === 'faint' || res.result === 'flee') return;
       var was = p.prob; p.prob = null; if (en.kind === 'weed') S.stats.weeds++; else S.stats.pests++;
-      N.audio.play('good');
+      N.audio.play('good'); await countHand(res);
       if (res.spread) spreadPots(e.slot, was, res.spread);
       return;
     }
@@ -1761,7 +1768,7 @@
         enterHunt(hb);
       }
       if (v === 'money') { S.money = (S.money | 0) + 1000; ui.hud(); ui.toast('+$1000', 1800); }
-      if (v === 'irr') { var iq = irrState(); iq.tank = iq.pipes = true; iq.every = { dry: 3, wet: 1, shade: 2 }; iq.cnt = { dry: 0, wet: 0, shade: 0 }; refreshOcc(); ui.toast('Tank and irrigation in. Dials: dry 3, wet 1, shade 2.', 2400); return; }
+      if (v === 'irr') { var iq = irrState(); iq.tank = iq.pipes = true; S.sprayTicket = true; iq.every = { dry: 3, wet: 1, shade: 2 }; iq.cnt = { dry: 0, wet: 0, shade: 0 }; refreshOcc(); ui.toast('Tank and irrigation in. Dials: dry 3, wet 1, shade 2.', 2400); return; }
       if (v === 'irrsick') { S.pots.forEach(function (p, i) { if (potVisible(i) && !p.seed) { p.seed = 'manuka'; p.prog = 0; p.germ = false; } if (potVisible(i) && p.seed && !p.prob) p.prob = (i % 2 ? 'powdery_mildew' : 'sciarid_fly'); }); ui.toast('Pots are sick.', 1800); return; }
       if (v === 'irrnight') { var rr = processNight(); ui.say(rr.length ? rr.join('\n\n') : 'A quiet night.'); return; }
       if (v === 'sellplants') {
@@ -1794,7 +1801,7 @@
       ui.hud();
     });
   }
-  G.processNight = processNight; G.night = night; G.newDay = newDay; G.getHunt = function () { return HUNT; }; G.placeCritters = placeCritters; G.hitEnt = hitEnt; G.approach = approach; G.walkToCell = walkToCell; // used by the automated playthrough tests
+  G.processNight = processNight; G.countHand = countHand; G.night = night; G.newDay = newDay; G.getHunt = function () { return HUNT; }; G.placeCritters = placeCritters; G.hitEnt = hitEnt; G.approach = approach; G.walkToCell = walkToCell; // used by the automated playthrough tests
   var last = 0;
   function frame(ts) {
     requestAnimationFrame(frame);

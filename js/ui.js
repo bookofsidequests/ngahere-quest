@@ -149,6 +149,7 @@
         });
         body.appendChild(tabs);
         var kp = N.kingProgress();
+        if (cur !== 'restoration' && cur !== 'wetland' && N.S.won) body.appendChild(h('p', 'note', N.S.sprayTicket ? 'Spray ticket earned. You can use the zone spray at the water tank.' : 'Spray ticket: beat weeds with hand tools only (by hand, loppers, silky saw, pole snips). ' + Math.min(N.HAND_GOAL || 30, N.S.stats.hand || 0) + ' of ' + (N.HAND_GOAL || 30) + '.'));
         if (cur !== 'restoration' && cur !== 'wetland') body.appendChild(h('p', 'note', 'Restoring the ngahere: seedlings ' + kp.germ + '/12, critters ' + kp.crit + '/11, pests and weeds beaten ' + kp.foes + '/' + kp.foesTotal + '. Finish all three to draw out whatever is lurking.'));
         var grid = h('div', 'grid');
         if (cur === 'restoration' || cur === 'wetland') {

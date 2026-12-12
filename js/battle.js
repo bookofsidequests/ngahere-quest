@@ -297,7 +297,8 @@
         else await msg('The ' + d.name.toLowerCase() + ' is dealt with.');
         if (d.kind !== 'boss') { var loot = rollLoot(d); if (loot) await msg(loot); }
         if (!S.learned[id] && d.kind !== 'boss') { S.learned[id] = true; await msg('Field guide updated. Right tool: ' + d.tip); }
-        out.spread = b.spread; break;
+        out.spread = b.spread; out.hand = d.kind === 'weed' && !(b.uses.spray_bottle || b.uses.weed_eater || b.uses.gel);   // beaten with hand tools only (counts towards the spray ticket)
+        break;
       }
       if (d.kind !== 'boss' && S.faint) {
         N.audio.play('bad');

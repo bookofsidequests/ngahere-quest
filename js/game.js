@@ -1662,6 +1662,10 @@
       { value: 'money', label: 'Selling: give $1000', sub: 'For testing the order board.' },
       { value: 'irr', label: 'Nursery: buy the tank and irrigation', sub: 'Sets the dials to dry 3, wet 1, shade 2 days.' },
       { value: 'irrsick', label: 'Nursery: give every zone mildew and flies', sub: 'For testing the zone spray.' },
+      { value: 'ticketreset', label: 'Spray ticket: take it away (see it locked)', sub: 'Resets the hand weed count to 0 and locks the zone spray.' },
+      { value: 'ticket29', label: 'Spray ticket: set to 29 of 30', sub: 'Locked, and the next hand tool weed earns it.' },
+      { value: 'ticketgive', label: 'Spray ticket: give it', sub: 'Unlocks the zone spray straight away.' },
+      { value: 'weedpots', label: 'Nursery: put weeds on a few pots', sub: 'Moss on up to 4 pots, to beat by hand and watch the count.' },
       { value: 'irrnight', label: 'Nursery: run a night now', sub: 'Shows the morning report. Skips the day clock.' },
       { value: 'sellplants', label: 'Selling: fill the nursery with grown plants', sub: 'Twelve germinated seedlings, mixed rarity, ready to sell.' },
       { value: 'ebike', label: 'Vehicles: get the e-bike', sub: 'Adds the Ride button. Opens chapter 2 if the Rat King is beaten.' },
@@ -1768,7 +1772,11 @@
         enterHunt(hb);
       }
       if (v === 'money') { S.money = (S.money | 0) + 1000; ui.hud(); ui.toast('+$1000', 1800); }
-      if (v === 'irr') { var iq = irrState(); iq.tank = iq.pipes = true; S.sprayTicket = true; iq.every = { dry: 3, wet: 1, shade: 2 }; iq.cnt = { dry: 0, wet: 0, shade: 0 }; refreshOcc(); ui.toast('Tank and irrigation in. Dials: dry 3, wet 1, shade 2.', 2400); return; }
+      if (v === 'irr') { var iq = irrState(); iq.tank = iq.pipes = true; iq.every = { dry: 3, wet: 1, shade: 2 }; iq.cnt = { dry: 0, wet: 0, shade: 0 }; refreshOcc(); ui.toast('Tank and irrigation in. Dials: dry 3, wet 1, shade 2.', 2400); return; }
+      if (v === 'ticketreset') { S.sprayTicket = false; S.stats.hand = 0; ui.toast('Spray ticket removed. Hand weeds: 0 of ' + HAND_GOAL + '. The zone spray is locked.', 2600); return; }
+      if (v === 'ticket29') { S.sprayTicket = false; S.stats.hand = HAND_GOAL - 1; ui.toast('Hand weeds: ' + (HAND_GOAL - 1) + ' of ' + HAND_GOAL + '. Beat one more with a hand tool.', 2600); return; }
+      if (v === 'ticketgive') { S.sprayTicket = true; S.stats.hand = Math.max(S.stats.hand || 0, HAND_GOAL); ui.toast('Spray ticket given. The zone spray is unlocked.', 2400); return; }
+      if (v === 'weedpots') { var wn = 0; S.pots.forEach(function (p, i) { if (wn >= 4 || !potVisible(i) || i >= 12 || p.prob) return; if (!p.seed) { p.seed = 'manuka'; p.prog = 0; p.germ = false; p.hp = 3; } p.prob = 'moss'; wn++; }); ui.toast(wn + ' pots have moss now. Tap one and pick Peel by hand.', 2800); return; }
       if (v === 'irrsick') { S.pots.forEach(function (p, i) { if (potVisible(i) && !p.seed) { p.seed = 'manuka'; p.prog = 0; p.germ = false; } if (potVisible(i) && p.seed && !p.prob) p.prob = (i % 2 ? 'powdery_mildew' : 'sciarid_fly'); }); ui.toast('Pots are sick.', 1800); return; }
       if (v === 'irrnight') { var rr = processNight(); ui.say(rr.length ? rr.join('\n\n') : 'A quiet night.'); return; }
       if (v === 'sellplants') {

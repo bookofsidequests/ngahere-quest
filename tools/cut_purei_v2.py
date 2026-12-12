@@ -59,7 +59,13 @@ if __name__ == '__main__':
         dil = ndi.binary_dilation(l2 == big, iterations=2)          # keep the main plant and anything touching it (thin blade tips)
         A[~dil & (A[..., 3] > 0) & ~np.isin(l2, [i+1 for i, v in enumerate(sz) if v >= minpx])] = 0
         Image.fromarray(A).save(path)
+    def outline(path, col=(24, 17, 12)):
+        """1 px dark outline around the whole silhouette (the canvas grows by 1 px each side), like the other wetland plants."""
+        A = np.array(Image.open(path).convert('RGBA')); A = np.pad(A, ((1, 1), (1, 1), (0, 0))); op = A[..., 3] > 0
+        ring = ndi.binary_dilation(op, structure=ndi.generate_binary_structure(2, 1)) & ~op
+        A[ring] = (*col, 255); Image.fromarray(A).save(path)
     for name, S in out.items():
         S.save(f'assets/{name}.png'); defringe(f'assets/{name}.png'); fill_specks.fix(f'assets/{name}.png')
         if '--tame' in sys.argv and name != 'plot/g_purei_0': tame(f'assets/{name}.png')   # sprout is clean already
+        if '--outline' in sys.argv: outline(f'assets/{name}.png')
         print(name, S.size)

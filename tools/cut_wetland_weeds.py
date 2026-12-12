@@ -1,4 +1,5 @@
-"""Cut Elliot's pole snips, crack willow and blackberry sheet (magenta background). Run from the repo root."""
+"""NOTE: crack willow and blackberry are now cut by tools/cut_wetland_weeds_v2.py (colour to alpha, sharper). This script still builds the pole snips icon.
+Cut Elliot's pole snips, crack willow and blackberry sheet (magenta background). Run from the repo root."""
 import sys, numpy as np
 from PIL import Image
 from scipy import ndimage as ndi

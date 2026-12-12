@@ -106,6 +106,17 @@
       R(g, '#3b2414', 12, 13, 12, 10); R(g, '#1b110a', 13, 14, 10, 9);
       R(g, '#e04a3a', 28, 1, 2, 6); R(g, '#e04a3a', 24, 1, 6, 3);
     });
+    I['gen/watertank'] = mk(34, 48, function (g) {   // a green plastic water tank on a stand (placeholder art)
+      R(g, '#2a2a2a', 3, 43, 28, 4); R(g, '#1d3a2b', 3, 8, 28, 36); R(g, '#2f6b4a', 4, 9, 26, 34); R(g, '#4a9a6c', 6, 10, 6, 32); R(g, '#245238', 22, 9, 6, 34);
+      R(g, '#1d3a2b', 3, 5, 28, 5); R(g, '#2f6b4a', 4, 6, 26, 3); R(g, '#9aa0a8', 14, 1, 6, 5);
+      R(g, '#1d3a2b', 5, 16, 24, 1); R(g, '#1d3a2b', 5, 30, 24, 1); R(g, '#c9a15b', 13, 38, 8, 4); R(g, '#8a6a3a', 14, 39, 6, 2);
+    });
+    I['gen/valve'] = mk(24, 28, function (g) {   // the irrigation controller box in the shade house (placeholder art)
+      R(g, '#2a2a2a', 3, 24, 18, 3); R(g, '#1d3a2b', 4, 6, 16, 19); R(g, '#2f6b4a', 5, 7, 14, 17); R(g, '#9aa0a8', 8, 10, 8, 5); R(g, '#9ad7ff', 9, 11, 6, 3); R(g, '#c9a15b', 10, 18, 4, 3); R(g, '#5a5a5a', 11, 1, 2, 6);
+    });
+    I['gen/sprinkler'] = mk(16, 14, function (g) {   // a sprinkler head (placeholder art)
+      R(g, '#5a5a5a', 7, 6, 2, 8); R(g, '#9aa0a8', 5, 3, 6, 4); R(g, '#9ad7ff', 1, 1, 3, 2); R(g, '#9ad7ff', 12, 1, 3, 2); R(g, '#c8ecff', 7, 0, 2, 2);
+    });
     I['gen/shopsign'] = mk(30, 40, function (g) {   // the order board: a post, a board and a gold coin (placeholder art)
       R(g, '#5a3a1c', 13, 14, 4, 26); R(g, '#2a1c10', 2, 2, 26, 20); R(g, '#c9a15b', 3, 3, 24, 18); R(g, '#a87c3c', 3, 11, 24, 2);
       R(g, '#2a1c10', 11, 6, 8, 8); R(g, '#f1c232', 12, 7, 6, 6); R(g, '#b8860b', 14, 8, 2, 4);

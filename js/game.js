@@ -48,10 +48,103 @@
   async function tapOrderBoard() {
     var m = S.money | 0;
     var items = Object.keys(RIDES).map(function (k) { var r = RIDES[k]; return { value: k, icon: 'vehicles/' + k + '_right_0', wideIcon: true, label: r.name + ' ($' + r.cost + ')', sub: S.ride === k ? 'You own this one.' : r.sub, disabled: S.ride === k || m < r.cost || (k === 'ebike' && S.ride === 'ute') }; });
+    var q = irrState();
+    items.push({ header: 'Nursery upgrades' });
+    items.push({ value: 'tank', label: 'Water tank ($' + TANK_COST + ')', sub: q.tank ? 'You own this one.' : 'A big tank beside the shed. The water for irrigation.', icon: 'gen/watertank', disabled: q.tank || m < TANK_COST });
+    items.push({ value: 'pipes', label: 'Irrigation ($' + PIPES_COST + ')', sub: q.pipes ? 'You own this one.' : (q.tank ? 'Pipes and sprinklers for the dry, wet and shade zones. Set how often each is watered.' : 'Needs the water tank first.'), icon: 'gen/sprinkler', disabled: q.pipes || !q.tank || m < PIPES_COST });
     var ch = await ui.choose('Order board. You have $' + m, 'Sell grown plants to the nursery trade, then spend it here.', items);
+    if (ch === 'tank') { S.money = m - TANK_COST; q.tank = true; N.audio.play('good'); ui.hud(); await ui.say(['A water tank! It goes in beside the shed.', 'Next up is irrigation, to run pipes from it out to your benches.']); return; }
+    if (ch === 'pipes') { S.money = m - PIPES_COST; q.pipes = true; N.audio.play('good'); ui.hud(); await ui.say(['Irrigation is in! Sprinklers now cover the dry bench, the wet bench and the shade house.', 'Tap the water tank to set how often each zone is watered. They all dry out at different speeds, so watch what your pots do and adjust.', 'If mildew or flies build up in a zone, spray the whole zone from the same panel.']); return; }
     if (!ch) return; var r = RIDES[ch]; S.money = m - r.cost; S.ride = ch; N.audio.play('good'); ui.hud(); await ui.say(['You bought the ' + r.name.toLowerCase() + '. Tap Ride to hop on.', 'It is quick, but you cannot collect, fight, plant or water while you ride. Hop off to get stuff done.']);
     if (ch === 'ute') await ui.say(S.won ? 'The ute is loaded up and ready to haul plants. Carry as many out to the restoration plot as you like.' : 'A ute can haul a lot of plants. Finish restoring the ngahere and the restoration plot opens up.');
     else if (ch === 'ebike') await ui.say(S.won ? 'Wheels! The e-bike can carry one plant a day out to the restoration plot. A ute would carry as many as you like.' : 'Nice wheels. Once the ngahere is restored you can haul one plant a day out to the restoration plot.');
+  }
+
+  // ================= NURSERY IRRIGATION =================
+  // A water tank, then irrigation: three zones (dry bench, wet bench, shade house), each watered every X days by itself.
+  // Each pot holds moisture (0 to 3). The sprinklers fill a pot to 3, each night a zone loses some (its evaporation), and a seed only grows
+  // while its pot still has moisture. So every zone has one best interval, which is 3 divided by how fast it dries (dry 3 days, wet 1 day, shade 2 days).
+  // Too far apart and pots go thirsty. Too close and the soil is still damp when the water comes again, which invites pests. The player works it out.
+  var CAP = 3, IRR = { dry: { name: 'Dry zone', evap: 1 }, wet: { name: 'Wet zone', evap: 3 }, shade: { name: 'Shade house', evap: 1.5 } };
+  var TANK_COST = 120, PIPES_COST = 250, SPRAY_COST = 8, SPRAY_HIGH = 3;
+  function irrDefaults() { return { tank: false, pipes: false, every: { dry: 0, wet: 0, shade: 0 }, cnt: { dry: 0, wet: 0, shade: 0 }, last: {} }; }
+  function irrState() { return S.irr || (S.irr = irrDefaults()); }
+  function potZone(i) { return i < 6 ? 'dry' : (i < 12 ? 'wet' : 'shade'); }   // slots 0 to 5 the left bench, 6 to 11 the right bench, 12 to 19 the shade house
+  function zoneOn(z) { return !!(S.irr && S.irr.pipes && S.irr.every[z] > 0); }
+  function wetPot(p) { return p.water > 0 || p.fert || (p.moist || 0) > 0; }
+  function sickPots(z) { var o = []; S.pots.forEach(function (p, i) { if (potZone(i) === z && p.seed && (p.prob === 'powdery_mildew' || p.prob === 'sciarid_fly')) o.push(i); }); return o; }
+  // at the start of a night: zones that are due get topped up. Returns a little report per zone for the morning clues.
+  function irrigate() {
+    var out = {}; if (!S.irr || !S.irr.pipes) return out;
+    Object.keys(IRR).forEach(function (z) {
+      var ev = S.irr.every[z]; if (!(ev > 0)) return;
+      var due = (S.irr.cnt[z] % ev) === 0; S.irr.cnt[z]++;
+      var r = out[z] = { watered: due, damp: 0, seeded: 0 };
+      S.pots.forEach(function (p, i) {
+        if (potZone(i) !== z || !p.seed || !potVisible(i)) return;
+        r.seeded++;
+        if (!due) return;
+        if ((p.moist || 0) >= 1) { r.damp++; if (Math.random() < 0.45) p.over = true; }   // watered again while still damp: it can go soggy
+        p.moist = CAP;
+      });
+    });
+    return out;
+  }
+  function readingText(z) {
+    var l = S.irr.last[z], t = l === 'thirsty' ? 'Last night: pots went thirsty.' : (l === 'soggy' ? 'Last night: the soil was still damp.' : (l === 'good' ? 'Last night: looked just right.' : 'No reading yet.'));
+    var sick = sickPots(z).length; if (sick) t += ' ' + sick + ' sick pot' + (sick > 1 ? 's' : '') + (sick >= SPRAY_HIGH ? ', pressure is high.' : '.');
+    return t;
+  }
+  async function tapController() {
+    var q = irrState();
+    if (!q.pipes) { await ui.say(q.tank ? 'The water tank is full. Buy the irrigation at the order board to run pipes and sprinklers to the benches.' : 'You need a water tank first.'); return; }
+    var zones = ['dry', 'wet'].concat(S.c2 && S.c2.unlocked ? ['shade'] : []), here = G.map.id === 'shade' ? ['shade'] : ['dry', 'wet'];
+    var items = [{ header: 'Water each zone every...' }];
+    zones.forEach(function (z) { var ev = q.every[z]; items.push({ value: 'set:' + z, label: IRR[z].name + ': ' + (ev ? 'every ' + (ev > 1 ? ev + ' days' : 'day') : 'off'), sub: readingText(z), icon: 'gen/drop' }); });
+    items.push({ header: 'Spray the whole zone ($' + SPRAY_COST + ')' });
+    here.forEach(function (z) { var n = sickPots(z).length; items.push({ value: 'spray:' + z, label: IRR[z].name + (n ? ': ' + n + ' sick' : ': nothing to treat'), sub: n ? 'One go clears mildew and flies and keeps them off for a few nights.' : 'No mildew or flies in this zone.', icon: 'ui/tool_spray_bottle', disabled: !n || (S.money | 0) < SPRAY_COST }); });
+    var ch = await ui.choose('Irrigation controller', 'Each zone dries out at its own speed. Watch what the pots do and find the best gap.', items);
+    if (!ch) return;
+    var z = ch.split(':')[1];
+    if (ch.indexOf('set:') === 0) {
+      var v = await ui.choose(IRR[z].name + ': water every...', null, [0, 1, 2, 3, 4].map(function (n) { return { value: 'n' + n, label: n ? (n === 1 ? 'Every day' : 'Every ' + n + ' days') : 'Off', sub: n ? '' : 'No watering. Hand watering still works.', icon: 'gen/drop' }; }));
+      if (v) { q.every[z] = +v.slice(1); q.cnt[z] = 0; N.audio.play('good'); ui.toast(IRR[z].name + (q.every[z] ? ': every ' + (q.every[z] > 1 ? q.every[z] + ' days' : 'day') + ', starting tonight.' : ': off.')); }
+    } else if (ch.indexOf('spray:') === 0) await sprayZone(z);
+  }
+  // one click treats the whole zone: a little sweep with the spray bottle, then every sick pot is clear and protected for a few nights
+  async function sprayZone(z) {
+    var ents = G.map.ents.filter(function (e) { return e.type === 'pot' && potZone(e.slot) === z && !isHidden(e); }).sort(function (a, b) { return a.y - b.y || a.x - b.x; });
+    if (!ents.length || (S.money | 0) < SPRAY_COST) return;
+    S.money -= SPRAY_COST; ui.hud(); G.busy = true; G.player.path = [];
+    var mx = 0, my = 0; ents.forEach(function (e) { mx += e.x; my += e.y; }); G.camFocus = { x: G.player.x, y: G.player.y }; G.camTarget = { x: mx / ents.length, y: my / ents.length - 20 };
+    await N.sleep(450);   // let the camera glide over first
+    var sp = G.spray = { t0: performance.now(), dur: 900 + ents.length * 260, ents: ents, done: {} }, cleared = 0;
+    N.audio.play('water');
+    try {
+      while (performance.now() - sp.t0 < sp.dur) {
+        var idx = Math.floor(Math.min(1, (performance.now() - sp.t0) / sp.dur) * ents.length);
+        for (var k = 0; k < idx; k++) if (!sp.done[k]) { sp.done[k] = performance.now(); var p = S.pots[ents[k].slot]; if (p.prob === 'powdery_mildew' || p.prob === 'sciarid_fly') { p.prob = null; cleared++; } if (p.seed) p.safe = 4; }
+        await N.sleep(40);
+      }
+      for (var k2 = 0; k2 < ents.length; k2++) if (!sp.done[k2]) { sp.done[k2] = performance.now(); var p2 = S.pots[ents[k2].slot]; if (p2.prob === 'powdery_mildew' || p2.prob === 'sciarid_fly') { p2.prob = null; cleared++; } if (p2.seed) p2.safe = 4; }
+      await N.sleep(500);
+    } finally { G.spray = null; G.camTarget = 'player'; G.busy = false; }
+    N.audio.play('good'); ui.toast(IRR[z].name + ' treated: ' + cleared + ' pot' + (cleared === 1 ? '' : 's') + ' cleared. Protected for a few nights.', 3200);
+  }
+  function sprayDraw(cx, cy) {
+    var sp = G.spray; if (!sp) return;
+    var now = performance.now(), age = now - sp.t0, n = sp.ents.length, pos = Math.min(n - 1, Math.min(1, age / sp.dur) * n), k = Math.floor(pos), f = pos - k;
+    var a = sp.ents[k], b = sp.ents[Math.min(n - 1, k + 1)], x = a.x + (b.x - a.x) * f - cx, y = a.y - 30 + (b.y - a.y) * f - cy;
+    sp.ents.forEach(function (e, i) {   // droplets falling on pots the spray has passed
+      if (!sp.done[i]) return; var t = (now - sp.done[i]) / 700; if (t > 1) return;
+      for (var j = 0; j < 6; j++) { g.fillStyle = 'rgba(190,235,255,' + (1 - t).toFixed(2) + ')'; g.fillRect(Math.round(e.x - cx - 12 + j * 5), Math.round(e.y - cy - 36 + t * 26 + (j % 2) * 5), 2, 3); }
+      g.fillStyle = 'rgba(255,255,255,' + (1 - t).toFixed(2) + ')'; g.fillRect(Math.round(e.x - cx - 1), Math.round(e.y - cy - 46 - t * 8), 3, 3);
+    });
+    for (var j = 0; j < 10; j++) {   // the mist cloud
+      var ph = age / 150 + j * 1.9, r = 6 + (j % 3) * 4 + Math.sin(ph) * 2;
+      g.fillStyle = 'rgba(205,238,255,' + Math.max(0.1, 0.5 - j * 0.04).toFixed(2) + ')'; g.beginPath(); g.arc(x + Math.sin(ph * 1.3) * 18, y + 6 + ((age / 60 + j * 7) % 22), r, 0, 7); g.fill();
+    }
+    var ib = N.IMG['ui/tool_spray_bottle']; if (ib) g.drawImage(ib, Math.round(x - 18), Math.round(y - 30 + Math.sin(age / 90) * 2));
   }
   function germCount() { var sold = Object.keys(S.soldIds || {}).filter(function (id) { return !N.seed[id].shade && !S.pots.some(function (p) { return p.seed === id && p.germ; }) && !(S.c2 && S.c2.cells.some(function (c) { return c.st === 'planted' && c.sp === id; })); }).length; return Math.min(12, sold + S.pots.filter(function (p) { return p.germ && !N.seed[p.seed].shade; }).length + (S.c2 ? S.c2.cells.filter(function (c) { return c.st === 'planted' && !N.seed[c.sp].shade; }).length : 0)); }   // planted-out seedlings still count
   // the chapter 2 critters reuse the effects of older buffs: korimako shows seeds like tui, kotare clears snails like the duck, weta gives pickups like moko, puriri speeds germination like pekapeka
@@ -286,7 +379,7 @@
     if (p.prob === 'myrtle_rust') drawImg('gen/fx_rust_' + st, e.x, pyy, false);
     else if (p.prob === 'powdery_mildew') drawImg('gen/fx_mildew_' + st, e.x, pyy, false);
     else if (p.prob === 'sciarid_fly') { var jt = Math.floor(G.t / 140) + e.slot; drawImg('gen/fx_flies_' + st, e.x + ((jt * 7) % 5 - 2), e.y - 34 + ((jt * 3) % 3 - 1), false); }
-    if (p.water > 0 && !p.germ) drawImg('gen/drop', e.x + 16, e.y - 36, false);
+    if ((p.water > 0 || (p.moist || 0) > 0) && !p.germ) drawImg('gen/drop', e.x + 16, e.y - 36, false);
     if (p.seed && p.hp < 3) { var hh = N.IMG['gen/heart']; for (var hi = 0; hi < p.hp; hi++) g.drawImage(hh, Math.round(e.x - p.hp * 6 + hi * 12 - G.cam.x), Math.round(e.y - 70 - G.cam.y)); }
   }
   var WALK_FPS_MUL = 1.4;   // walk frames per second = 9 * this (was 18, felt too quick)
@@ -310,7 +403,13 @@
     g.setTransform(Z, 0, 0, Z, 0, 0); g.imageSmoothingEnabled = false;
     g.fillStyle = '#101a13'; g.fillRect(0, 0, LW, LH);
     // camera
-    var mw = m.w * T, mh = m.h * T, p = G.player, tx = p.x - LW / 2, ty = p.y - 24 - LH / 2;
+    var mw = m.w * T, mh = m.h * T, p = G.player;
+    if (G.camTarget) {   // the camera glides to a spot of interest (the zone being sprayed) and back to the player afterwards
+      var cf = G.camFocus || (G.camFocus = { x: p.x, y: p.y }), ct = G.camTarget === 'player' ? p : G.camTarget;
+      cf.x += (ct.x - cf.x) * 0.12; cf.y += (ct.y - cf.y) * 0.12;
+      if (G.camTarget === 'player' && Math.hypot(p.x - cf.x, p.y - cf.y) < 2) { G.camTarget = null; G.camFocus = null; }
+    }
+    var tx = (G.camFocus ? G.camFocus.x : p.x) - LW / 2, ty = (G.camFocus ? G.camFocus.y : p.y) - 24 - LH / 2;
     tx = mw <= LW ? (mw - LW) / 2 : Math.max(0, Math.min(mw - LW, tx));
     // let the camera scroll a little past the bottom edge so the button bar never covers map edge tiles
     var padB = Math.ceil((72 + (HUNT && HUNT.ui ? HUNT.ui.offsetHeight + 6 : 0)) * (window.devicePixelRatio || 1) / Z), padT = Math.ceil(112 * (window.devicePixelRatio || 1) / Z); // clear the button bar and the top HUD
@@ -341,6 +440,7 @@
     list.sort(function (a, b) { return a.y - b.y; });
     var _huntDt = (G.t - (G._huntT || G.t)) / 1000; G._huntT = G.t;
     list.forEach(function (it) { if (it.player) drawPlayer(); else if (it.follower) drawFollower(); else drawEnt(it.e); });
+    sprayDraw(cx, cy);
     huntDraw(cx, cy, Math.min(0.1, _huntDt));
     if (m.id === 'shade') { g.fillStyle = 'rgba(10,50,30,0.30)'; g.fillRect(0, 0, LW, LH); }   // shade cloth overhead
     drawOverlays(m);
@@ -360,7 +460,7 @@
     m.ents.forEach(function (e) {
       if (e.type !== 'pot' || isHidden(e)) return;
       var p = S.pots[e.slot], col = null;
-      if (p.prob === 'powdery_mildew') col = '120,220,90'; else if (p.seed && !p.germ && p.water === 0) col = '90,170,255';
+      if (p.prob === 'powdery_mildew') col = '120,220,90'; else if (p.seed && !p.germ && p.water === 0 && !((p.moist || 0) > 0)) col = '90,170,255';
       if (!col) return;
       g.fillStyle = 'rgba(' + col + ',' + a + ')';
       g.beginPath(); g.ellipse(e.x - G.cam.x, e.y - 4 - G.cam.y, 30, 12, 0, 0, 7); g.fill();
@@ -657,6 +757,7 @@
         case 'ptrap': toggleCellTrap(e); break;
         case 'plotsign': await tapPlanning(); break;
         case 'shop': await tapOrderBoard(); break;
+        case 'tank': await tapController(); break;
         case 'mulchpile': takeMulch(); break;
         case 'fence': mendFence(e); break;
         case 'shed': await tapShed(); break;
@@ -1052,7 +1153,7 @@
   async function knockOffRequest() {
     if (G.busy || ui.blocking || G.mode !== 'play') return;
     if (S.map !== 'nursery') { ui.toast('Head back to the nursery to knock off work.'); return; }
-    var dry = S.pots.filter(function (p) { return p.seed && !p.germ && p.water === 0 && !p.fert && !p.prob; }).length;
+    var dry = S.pots.filter(function (p) { return p.seed && !p.germ && p.water === 0 && !p.fert && !p.prob && !((p.moist || 0) > 0); }).length;
     var growing = S.pots.filter(function (p) { return p.seed && !p.germ; }).length;
     var trapsSet = S.traps.filter(Boolean).length, lines = [];
     if (S.stage < 7) lines.push('You have not finished the tutorial jobs yet. You can still knock off if you like.');
@@ -1069,12 +1170,12 @@
   function processNight() {
     var rep = [], nu = G.maps.nursery, ng = G.maps.ngahere, i;
     var growers = S.pots.map(function (p, i) { return { p: p, i: i }; }).filter(function (o) { return o.p.seed && !o.p.germ; });
-    var newly = [], dryList = [], blocked = [];
+    var irr = irrigate(), newly = [], dryList = [], blocked = [];
     // growth
     growers.forEach(function (o) {
       var p = o.p;
       if (p.prob) { blocked.push(o.i); return; }
-      if (p.water > 0 || p.fert) {
+      if (wetPot(p)) {
         var gain = 1 + ((buff('pekapeka') && Math.random() < 0.5) ? 1 : 0);
         p.prog += gain;
         if (p.prog >= N.TIER[N.seed[p.seed].tier].germ) { p.germ = true; newly.push(o.i); }
@@ -1082,7 +1183,18 @@
     });
     newly.forEach(function (i) { rep.push('Pot ' + (i + 1) + ': ' + N.seed[S.pots[i].seed].maori + ' has germinated!'); });
     if (blocked.length) rep.push(blocked.length + ' pot' + (blocked.length > 1 ? 's' : '') + ' did not grow because something is wrong with ' + (blocked.length > 1 ? 'them' : 'it') + '.');
-    if (dryList.length) rep.push(dryList.length + ' dry pot' + (dryList.length > 1 ? 's' : '') + ' did not grow. Water them each day!');
+    var thirstZ = { dry: 0, wet: 0, shade: 0 }, plainDry = [];
+    dryList.forEach(function (i) { var z = potZone(i); if (zoneOn(z)) thirstZ[z]++; else plainDry.push(i); });
+    if (plainDry.length) rep.push(plainDry.length + ' dry pot' + (plainDry.length > 1 ? 's' : '') + ' did not grow. Water them each day!');
+    // the irrigated zones lose moisture overnight, then the morning clues say how each zone went (the player works out the best gap)
+    S.pots.forEach(function (p, i) { var z = potZone(i); if (zoneOn(z) && p.moist) p.moist = Math.max(0, p.moist - IRR[z].evap); });
+    Object.keys(irr).forEach(function (z) {
+      var r = irr[z];
+      if (thirstZ[z] > 0) { S.irr.last[z] = 'thirsty'; rep.push(IRR[z].name + ': ' + thirstZ[z] + ' pot' + (thirstZ[z] > 1 ? 's' : '') + ' went thirsty. The soil dried out before the next watering.'); }
+      else if (r.watered && r.damp > 0) { S.irr.last[z] = 'soggy'; rep.push(IRR[z].name + ': the soil was still damp when the sprinklers came on again. Soggy soil invites pests.'); }
+      else if (r.seeded > 0) S.irr.last[z] = 'good';
+      var sk = sickPots(z).length; if (sk >= SPRAY_HIGH) rep.push(IRR[z].name + ': ' + sk + ' pots have mildew or flies. Pest pressure is high. Spray the zone from the water tank panel.');
+    });
     // ---- pests that chew seedlings: rats get in unless trapped, rabbits only through holes in the fence ----
     var attacked = {};
     var planted = S.pots.map(function (p, i) { return i; }).filter(function (i) { return S.pots[i].seed && i < 12; });   // the shade house keeps rats and rabbits out
@@ -1137,8 +1249,8 @@
     if (healed) rep.push(healed + ' chewed seedling' + (healed > 1 ? 's are' : ' is') + ' recovering.');
     // watering and overwatering
     S.pots.forEach(function (p, i) {
-      p.water = Math.max(0, p.water - 1); p.fert = false;
-      if (p.over) { p.over = false; if (!p.prob) { p.prob = N.pick(['liverwort', 'moss', 'sciarid_fly']); rep.push('Soggy soil in pot ' + (i + 1) + ' brought ' + N.ENEMIES[p.prob].name.toLowerCase() + '.'); } }
+      p.water = Math.max(0, p.water - 1); p.fert = false; if (p.safe > 0) p.safe--;
+      if (p.over) { p.over = false; if (!p.prob) { p.prob = N.pick(p.safe > 0 ? ['liverwort', 'moss'] : (i >= 12 ? ['sciarid_fly', 'powdery_mildew', 'liverwort'] : ['liverwort', 'moss', 'sciarid_fly'])); rep.push('Soggy soil in pot ' + (i + 1) + ' brought ' + N.ENEMIES[p.prob].name.toLowerCase() + '.'); } }
     });
     // seedlings that grew in the shade house harden off in the open pots
     S.pots.forEach(function (p, i) { if (i < 12 && p.seed && p.germ && p.shaded && !N.seed[p.seed].shade) { p.hard = (p.hard || 0) + 1; if (p.hard === 2) rep.push(N.seed[p.seed].maori + ' in pot ' + (i + 1) + ' is hardened off and ready for the plot.'); } });
@@ -1151,16 +1263,16 @@
         var nearMildew = nb.some(function (s) { return S.pots[s].prob === 'powdery_mildew'; });
         var nearRust = nb.some(function (s) { return S.pots[s].prob === 'myrtle_rust'; });
         var nearFly = nb.some(function (s) { return S.pots[s].prob === 'sciarid_fly'; });
-        var planted = p.seed && !p.germ, myrtle = isMyrtle(p);
+        var planted = p.seed && !p.germ, myrtle = isMyrtle(p), safe = p.safe > 0;   // a sprayed pot is protected from mildew and flies for a few nights
         var damp = !!p.seed && (!p.germ || p.water > 0);   // flies love damp soil: seedlings still coming up, or pots that were watered lately
         var humid = !!p.seed;                              // mildew can settle on any seedling, grown or not, but likes the young ones best
-        if (humid && nearMildew && r < (planted ? 0.4 : 0.25)) p.prob = 'powdery_mildew';
+        if (!safe && humid && nearMildew && r < (planted ? 0.4 : 0.25)) p.prob = 'powdery_mildew';
         else if (myrtle && nearRust && r < 0.5) p.prob = 'myrtle_rust';
-        else if (damp && nearFly && r < 0.2) p.prob = 'sciarid_fly';
+        else if (!safe && damp && nearFly && r < 0.2) p.prob = 'sciarid_fly';
         else if (myrtle && r < 0.12) p.prob = 'myrtle_rust';          // only mānuka and kānuka, seedlings too
         else if (r < 0.07) p.prob = N.pick(N.NURSERY_WEEDS);
-        else if (humid && r < (planted ? 0.11 : 0.105)) p.prob = 'powdery_mildew';   // young seedlings about 4% a night, grown ones about 3.5%
-        else if (damp && r < 0.15) p.prob = 'sciarid_fly';   // flies about 4% a night on damp pots
+        else if (!safe && humid && r < (planted ? 0.11 : 0.105)) p.prob = 'powdery_mildew';   // young seedlings about 4% a night, grown ones about 3.5%
+        else if (!safe && damp && r < 0.15) p.prob = 'sciarid_fly';   // flies about 4% a night on damp pots
         else if (planted && !buff('duck') && r < 0.18) p.prob = 'snail';
       });
       var missing = ['liverwort', 'moss', 'oxalis', 'powdery_mildew', 'myrtle_rust', 'snail', 'sciarid_fly'].filter(function (id) { return !S.learned[id] && !(id === 'snail' && buff('duck')); });
@@ -1297,6 +1409,7 @@
   function curZone() { return G.map && G.map.id === 'wet' ? ZONES.wet : ZONES.dry; }
   function c2() {
     if (!S.c2) S.c2 = c2Defaults();
+    if (!S.irr) S.irr = irrDefaults();
     if (S.c2.unlocked) while (S.pots.length < 20) S.pots.push({ seed: null, prog: 0, germ: false, water: 0, over: false, fert: false, prob: null, hp: 3 });   // 8 shade house pots
     return S.c2;
   }
@@ -1540,6 +1653,9 @@
       { value: 'time', label: 'Skip to 3:55pm', sub: 'Test the forced knock-off.' },
       { header: 'Selling and vehicles' },
       { value: 'money', label: 'Selling: give $1000', sub: 'For testing the order board.' },
+      { value: 'irr', label: 'Nursery: buy the tank and irrigation', sub: 'Sets the dials to dry 3, wet 1, shade 2 days.' },
+      { value: 'irrsick', label: 'Nursery: give every zone mildew and flies', sub: 'For testing the zone spray.' },
+      { value: 'irrnight', label: 'Nursery: run a night now', sub: 'Shows the morning report. Skips the day clock.' },
       { value: 'sellplants', label: 'Selling: fill the nursery with grown plants', sub: 'Twelve germinated seedlings, mixed rarity, ready to sell.' },
       { value: 'ebike', label: 'Vehicles: get the e-bike', sub: 'Adds the Ride button. Opens chapter 2 if the Rat King is beaten.' },
       { value: 'ute', label: 'Vehicles: get the ute', sub: 'Adds the Ride button, no plant limit.' },
@@ -1645,6 +1761,9 @@
         enterHunt(hb);
       }
       if (v === 'money') { S.money = (S.money | 0) + 1000; ui.hud(); ui.toast('+$1000', 1800); }
+      if (v === 'irr') { var iq = irrState(); iq.tank = iq.pipes = true; iq.every = { dry: 3, wet: 1, shade: 2 }; iq.cnt = { dry: 0, wet: 0, shade: 0 }; refreshOcc(); ui.toast('Tank and irrigation in. Dials: dry 3, wet 1, shade 2.', 2400); return; }
+      if (v === 'irrsick') { S.pots.forEach(function (p, i) { if (potVisible(i) && !p.seed) { p.seed = 'manuka'; p.prog = 0; p.germ = false; } if (potVisible(i) && p.seed && !p.prob) p.prob = (i % 2 ? 'powdery_mildew' : 'sciarid_fly'); }); ui.toast('Pots are sick.', 1800); return; }
+      if (v === 'irrnight') { var rr = processNight(); ui.say(rr.length ? rr.join('\n\n') : 'A quiet night.'); return; }
       if (v === 'sellplants') {
         S.stage = Math.max(S.stage, 8); S.potsOut = true; S.won = true;
         N.SEEDS.forEach(function (sd, i) { var p = S.pots[i]; if (!p.seed) { p.seed = sd.id; p.germ = true; p.prob = null; p.prog = 3; p.hp = 3; S.got[sd.id] = true; } });

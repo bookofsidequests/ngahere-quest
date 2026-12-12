@@ -162,3 +162,12 @@ The debug menu (`?debug`) is grouped by stage: Chapter 1, Selling and vehicles, 
 After the third hunt is won (`S.c3.bossDone`) a "Years later..." scene turns the wetland zone into swamp forest (`S.c3.transformed`, `applyWetTransform`): the planting grid, traps and planning table go, both banks become dense forest with a trail along each, and the lair stays. Each morning a planted species can appear as a seed tree among them (`growGrove(ZONES.wet)`, saved in `S.c3.grove`), the same as the dry plot. Debug: "Wetland: turn it into a swamp forest now".
 
 Debug menu also has "Play the restoration plot transformation" and "Play the wetland transformation": each sets up a fully planted, weed free zone and plays the Years later scene so you can watch it without grinding. The scenes are `playPlotTransform` and `playWetTransform` in game.js, shared with the real game.
+
+## Nursery irrigation (water tank, irrigation, zone spray)
+
+After the Rat King you can sell plants and spend money at the order board. Two nursery upgrades are there: a **water tank** ($120) and then **irrigation** ($250). Once irrigation is in, tap the tank (or the controller box in the shade house) to set how often each zone is watered: the dry bench (left), the wet bench (right) and the shade house.
+
+- Each pot holds moisture from 0 to 3. A watering fills it to 3, each night a zone loses some (dry 1, wet 3, shade 1.5), and seeds only grow while the pot still has moisture. So each zone has one best gap (dry every 3 days, wet every day, shade every 2). These are game numbers in `IRR` in `js/game.js`.
+- Too far apart and pots go thirsty (growth stalls). Too close and the soil is still damp when the water comes again, which can bring pests (flies, liverwort, and mildew in the shade house). The morning report says what each zone did, and the controller shows last night's reading.
+- When mildew or flies build up, the controller has a **Spray the whole zone** button ($8): a sweep with the spray bottle clears every sick pot in that zone and protects them for a few nights.
+- Hand watering still works and old saves are unaffected. Debug menu: "Nursery: buy the tank and irrigation", "give every zone mildew and flies", "run a night now".

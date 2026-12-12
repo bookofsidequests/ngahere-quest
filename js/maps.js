@@ -100,6 +100,10 @@
         slot++;
       }
     }
+    // irrigation (bought at the order board): a water tank by the shed and sprinkler heads between the benches
+    var irrOn = function (k) { return function () { var q = N.S && N.S.irr; return !(q && q[k]); }; };
+    m.add(E('tank', 'gen/watertank', 18, 8, { id: 'tank', solid: true, hidden: irrOn('tank') }));
+    [[4, 11, 'a'], [6, 11, 'b'], [13, 11, 'c'], [15, 11, 'd']].forEach(function (s) { m.add(E('deco', 'gen/sprinkler', s[0], s[1], { id: 'spr_' + s[2], hidden: irrOn('pipes') })); });
     // 4 trap spots
     [[8, 3], [11, 3], [2, 10], [17, 10]].forEach(function (t, i) { m.add(E('trap', 'gen/trap_spot', t[0], t[1], { id: 'trap' + i, slot: i })); });
     // exit gate
@@ -390,6 +394,8 @@
     m.add(E('deco', 'shade/watering_can', 2, 2)); m.add(E('deco', 'shade/hose', 1, 8)); m.add(E('deco', 'shade/pots_terracotta', 12, 8)); m.add(E('deco', 'shade/tray_seedlings', 5, 2)); m.add(E('deco', 'shade/tray_empty', 8, 2));
     var cols = [3, 5, 7, 9], rows = [4, 7], slot = 12;
     for (var rr = 0; rr < 2; rr++) for (var cc = 0; cc < 4; cc++) { m.add(E('pot', 'seedlings/pot_empty', cols[cc], rows[rr], { id: 'pot' + slot, slot: slot, solid: true })); slot++; }
+    m.add(E('tank', 'gen/valve', 2, 5, { id: 'valve', solid: true, hidden: function () { var q = N.S && N.S.irr; return !(q && q.pipes); } }));   // the irrigation controller (once irrigation is bought)
+    [[4, 6, 'e'], [8, 6, 'f']].forEach(function (s) { m.add(E('deco', 'gen/sprinkler', s[0], s[1], { id: 'spr_' + s[2], hidden: function () { var q = N.S && N.S.irr; return !(q && q.pipes); } })); });
     m.add(E('deco', 'shade/bench_long', 11, 2, { solid: true, cells: [[10, 2], [11, 2]] }));
     m.add(E('exit', null, 12, 5, { id: 'exit_n', cells: [[12, 4], [12, 5], [12, 6], [13, 4], [13, 5], [13, 6]], to: 'nursery', spawn: [2, 7], dir: 'right' }));
     m.start = [10, 5];

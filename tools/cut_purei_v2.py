@@ -4,7 +4,7 @@ from PIL import Image
 from scipy import ndimage as ndi
 sys.path.insert(0, 'tools')
 import cut_partA_sheet as c, fill_specks
-im = Image.open(sys.argv[1] if len(sys.argv) > 1 else 'tools/partA_source/purei_v3.webp').convert('RGB'); a = np.array(im).astype(int); print(im.size)
+im = Image.open(next((x for x in sys.argv[1:] if not x.startswith('--')), None) or 'tools/partA_source/purei_v3.webp').convert('RGB'); a = np.array(im).astype(int); print(im.size)
 r, g, b = a[..., 0], a[..., 1], a[..., 2]
 # only the background colour #FF00FF is removed (the sheet's noise stays within about 30 of it), nothing else
 # colour to alpha: every pixel is treated as (plant colour) mixed with (#FF00FF background). We solve for how much background is in it,
@@ -47,5 +47,19 @@ if __name__ == '__main__':
         return Image.fromarray(np.dstack([np.array(q), np.where(np.array(al) >= 118, 255, 0).astype(np.uint8)]), 'RGBA')
     out = {'plot/g_purei_0': sh(P[0], P[0].width*kk), 'plot/g_purei_1': sh(P[1], P[1].width*kk), 'seedlings/purei': sh(P[3], 47),
            'seedlings/purei_ground': sh(P[4], P[4].width*kk), 'objects/tree_purei_0': sh(P[4], P[4].width*kk), 'objects/tree_purei_1': sh(P[5], P[5].width*kk), 'objects/tree_purei_2': sh(P[6], P[6].width*kk)}
+    def tame(path, minpx=30):
+        """For the soft purei_v2 mock-up: drop floating fragments and pull bright lime flecks (blade pixels that were mostly magenta) back to the surrounding colour."""
+        A = np.array(Image.open(path).convert('RGBA')); rgb = A[..., :3].astype(int); op = A[..., 3] > 0
+        lime = op & (rgb[..., 1] > 165) & (rgb[..., 1] > rgb[..., 0] + 25) & (rgb[..., 2] < 110)
+        if lime.any():
+            keep = op & ~ndi.binary_dilation(lime, iterations=1)
+            _, (iy, ix) = ndi.distance_transform_edt(~keep, return_indices=True)
+            A[lime, :3] = A[iy[lime], ix[lime], :3]
+        l2, n2 = ndi.label(A[..., 3] > 0, structure=np.ones((3, 3))); sz = ndi.sum(A[..., 3] > 0, l2, range(1, n2+1)); big = int(np.argmax(sz)) + 1
+        dil = ndi.binary_dilation(l2 == big, iterations=2)          # keep the main plant and anything touching it (thin blade tips)
+        A[~dil & (A[..., 3] > 0) & ~np.isin(l2, [i+1 for i, v in enumerate(sz) if v >= minpx])] = 0
+        Image.fromarray(A).save(path)
     for name, S in out.items():
-        S.save(f'assets/{name}.png'); defringe(f'assets/{name}.png'); fill_specks.fix(f'assets/{name}.png'); print(name, S.size)
+        S.save(f'assets/{name}.png'); defringe(f'assets/{name}.png'); fill_specks.fix(f'assets/{name}.png')
+        if '--tame' in sys.argv and name != 'plot/g_purei_0': tame(f'assets/{name}.png')   # sprout is clean already
+        print(name, S.size)

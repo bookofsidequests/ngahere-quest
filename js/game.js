@@ -242,7 +242,7 @@
     var im = N.IMG[sprKey(e)]; if (!im) return null;
     return { x: e.x - im.width / 2, y: e.y - im.height + 2, w: im.width, h: im.height, key: sprKey(e) };
   }
-  function treeAvailable(e) { return e.type === 'tree' && (!S.got[e.seed] || S.won) && !e.shaken; }
+  function treeAvailable(e) { return e.type === 'tree' && (!S.got[e.seed] || S.won) && !e.shaken && !(N.seed[e.seed] && N.seed[e.seed].tool && !S.tools[N.seed[e.seed].tool]); }   // no sparkle until you own the tool it needs
 
   // ================= DRAWING =================
   function drawImg(key, x, y, flip, alpha) {

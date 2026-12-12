@@ -404,36 +404,42 @@
   // (kotare by the water, weta under the logs) and stoats and feral cats wander the banks.
   // the wetland restoration zone (level 2): the plot rules in a boggy clearing off the awa
   N.buildWet = function () {
+    // the river runs west to east through the middle, with a bank of planting sites on either side and a bridge near the door
     var W = 26, H = 20, m = new MapObj('wet', W, H, FOREST), rnd = N.rng(9931), x, y;
-    var X0 = 8, Y0 = 5;
-    m.rect(DIRT, X0 - 1, Y0 - 1, 12, 11);
-    m.rect(WATER, 14, 16, 9, 3);                          // a boggy pool
-    m.rect(GRAVEL, 0, 8, 3, 4);
+    m.rect(WATER, 1, 8, W - 2, 3);                        // the river (rows 8 to 10)
+    m.rect(DIRT, 7, 1, 10, 7);                            // north bank planting ground
+    m.rect(DIRT, 7, 11, 10, 7);                           // south bank planting ground
+    m.rect(DIRT, 4, 8, 3, 3);                             // the bridge deck (drawn as planks)
+    m.rect(GRAVEL, 0, 3, 3, 4);
     for (x = 0; x < W; x++) { m.wall[x] = 1; m.wall[(H - 1) * W + x] = 1; }
     for (y = 0; y < H; y++) { m.wall[y * W] = 1; m.wall[y * W + W - 1] = 1; }
-    for (y = 8; y <= 11; y++) m.wall[y * W] = 0;          // a wide doorway back to the awa
+    for (y = 3; y <= 6; y++) m.wall[y * W] = 0;           // the doorway back to the awa, on the north bank
     var wallSprites = ['objects/tree_small', 'objects/hedge', 'objects/tree_fern', 'objects/tree_small'];
     for (y = 0; y < H; y++) for (x = 0; x < W; x++) { if (!m.wall[y * W + x]) continue; m.add(E('deco', wallSprites[(x * 5 + y * 3) % wallSprites.length], x, y)); }
+    // twelve patches: six on each bank (three across, two deep)
+    var rowsY = [2, 5, 12, 15];
     for (var k = 0; k < 12; k++) {
-      var cr = Math.floor(k / 4), cc = k % 4, tx = X0 + cc * 3, ty = Y0 + cr * 3;
+      var cr = Math.floor(k / 3), cc = k % 3, tx = 8 + cc * 3, ty = rowsY[cr];
       m.add(E('cell', null, tx, ty, { id: 'cell' + k, slot: k, solid: true, cells: [[tx, ty], [tx + 1, ty], [tx, ty + 1], [tx + 1, ty + 1]], x: (tx + 1) * T, y: (ty + 2) * T - 2 }));
     }
-    m.add(E('plotsign', 'objects/bench', 3, 12, { id: 'plan', solid: true, cells: [[2, 12], [3, 12]] }));
-    m.add(E('mulchpile', 'gen/mulch', 3, 6, { id: 'mulch', solid: true }));
-    [[6, 4], [6, 15], [20, 4], [20, 15]].forEach(function (p, i) { m.add(E('ptrap', 'gen/trap_spot', p[0], p[1], { id: 'ptrap' + i, slot: i })); });
-    m.add(E('weed', 'weeds/crack_willow_small', 6, 7, { id: 'c3w_willow', enemy: 'crack_willow', solid: true }));
-    m.add(E('weed', 'weeds/blackberry_small', 22, 9, { id: 'c3w_blackberry', enemy: 'blackberry', solid: true }));
-    m.add(E('weed', 'weeds/crack_willow_small', 13, 16, { id: 'c3w_willow2', enemy: 'crack_willow', solid: true }));
-    m.add(E('queenden', 'awa/log', 22, 4, { id: 'queenden', solid: true, hidden: function () { return !(N.S && N.S.c3 && N.S.c3.done); } }));   // the Stoat Queen's lair, found once the wetland is fully restored
-    m.add(E('exit', null, 0, 9, { id: 'exit_w', cells: [[0, 8], [0, 9], [0, 10], [0, 11], [1, 8], [1, 9], [1, 10], [1, 11]], to: 'awa', spawn: [29, 4], dir: 'left' }));
+    m.add(E('plotsign', 'objects/bench', 3, 7, { id: 'plan', solid: true, cells: [[2, 7], [3, 7]] }));
+    m.add(E('mulchpile', 'gen/mulch', 3, 2, { id: 'mulch', solid: true }));
+    [[6, 1], [18, 1], [6, 17], [18, 17]].forEach(function (p, i) { m.add(E('ptrap', 'gen/trap_spot', p[0], p[1], { id: 'ptrap' + i, slot: i })); });
+    m.add(E('weed', 'weeds/crack_willow_small', 20, 5, { id: 'c3w_willow', enemy: 'crack_willow', solid: true }));
+    m.add(E('weed', 'weeds/blackberry_small', 21, 14, { id: 'c3w_blackberry', enemy: 'blackberry', solid: true }));
+    m.add(E('weed', 'weeds/crack_willow_small', 5, 14, { id: 'c3w_willow2', enemy: 'crack_willow', solid: true }));
+    m.add(E('queenden', 'awa/log', 22, 2, { id: 'queenden', solid: true, hidden: function () { return !(N.S && N.S.c3 && N.S.c3.done); } }));   // the Stoat Queen's lair, found once the wetland is fully restored
+    m.add(E('exit', null, 0, 4, { id: 'exit_w', cells: [[0, 3], [0, 4], [0, 5], [0, 6], [1, 3], [1, 4], [1, 5], [1, 6]], to: 'awa', spawn: [29, 4], dir: 'left' }));
     var decor = ['awa/cattail', 'awa/cattail_small', 'awa/fern_big', 'awa/rocks_moss', 'objects/carex', 'awa/mushrooms', 'awa/driftwood'];
     for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) {
-      if (x >= X0 - 2 && x <= X0 + 12 && y >= Y0 - 2 && y <= Y0 + 11) continue;
-      if (y >= 7 && y <= 12 && x <= 8) continue;
-      if (m.occ[y * W + x] || m.t(x, y) === WATER) continue;
+      if (y >= 8 && y <= 10) continue;                       // the river and the bridge stay clear
+      if (x >= 7 && x <= 17 && ((y >= 1 && y <= 7) || (y >= 11 && y <= 17))) continue;     // the planting grounds
+      if (x <= 3 && y >= 2 && y <= 7) continue;                                             // by the door
+      if (m.occ[y * W + x]) continue;
+      if (y === 7 || y === 11) { if (rnd() < 0.18) m.add(E('deco', 'awa/cattail', x, y)); continue; }   // reeds along both banks
       if (rnd() < 0.08) m.add(E('deco', decor[Math.floor(rnd() * decor.length)], x, y));
     }
-    m.start = [3, 9];
+    m.start = [3, 4];
     return m;
   };
 
@@ -454,7 +460,7 @@
     }
     var wetOpen = function () { return !!(N.S && N.S.c3 && N.S.c3.unlocked); };
     for (var wb = 3; wb <= 6; wb++) m.add(E('deco', 'objects/fence', W - 2, wb, { id: 'wetblock' + wb, solid: true, cells: [[W - 2, wb]], hidden: wetOpen }));
-    m.add(E('exit', null, W - 2, 4, { id: 'exit_e', cells: [[W - 1, 3], [W - 1, 4], [W - 1, 5], [W - 1, 6], [W - 2, 3], [W - 2, 4], [W - 2, 5], [W - 2, 6]], to: 'wet', spawn: [3, 9], dir: 'right', hidden: function () { return !wetOpen(); } }));
+    m.add(E('exit', null, W - 2, 4, { id: 'exit_e', cells: [[W - 1, 3], [W - 1, 4], [W - 1, 5], [W - 1, 6], [W - 2, 3], [W - 2, 4], [W - 2, 5], [W - 2, 6]], to: 'wet', spawn: [3, 4], dir: 'right', hidden: function () { return !wetOpen(); } }));
     // reeds along both banks (not on the bridge or the doorway)
     for (x = 2; x < W - 2; x += 2) {
       if (x >= 13 && x <= 17) continue;

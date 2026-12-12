@@ -324,7 +324,8 @@
       g.drawImage(N.IMG[key], x * T - cx, y * T - cy);
     }
     if (m.id === 'plot' || m.id === 'wet') drawPlotGround(m, cx, cy);
-    if (m.id === 'awa') drawBridge(cx, cy);
+    if (m.id === 'awa') drawBridge(cx, cy, 14, 8, 3, 4);
+    if (m.id === 'wet') drawBridge(cx, cy, 4, 8, 3, 3);
     // glows under pots (frog buff)
     if (buff('pepeketua') && m.id === 'nursery') drawPotGlows(m);
     // entities, y-sorted
@@ -1266,8 +1267,8 @@
     });
   }
   // the wooden bridge over the river in the awa: planks over the three-wide crossing, with posts and rails along both edges
-  function drawBridge(cx, cy) {
-    var x0 = 14 * T - cx, y0 = 8 * T - cy, w = 3 * T, h = 4 * T;
+  function drawBridge(cx, cy, bx, by, bw, bh) {
+    var x0 = bx * T - cx, y0 = by * T - cy, w = bw * T, h = bh * T;
     g.fillStyle = '#3a2410'; g.fillRect(x0 - 4, y0 - 2, w + 8, h + 4);
     for (var r = 0; r < h / 8; r++) { g.fillStyle = r % 2 ? '#b8884a' : '#a87a3c'; g.fillRect(x0, y0 + r * 8, w, 7); g.fillStyle = '#6a4620'; g.fillRect(x0, y0 + r * 8 + 7, w, 1); }
     var post = N.IMG['plot/post'];
@@ -1472,13 +1473,13 @@
         S.won = true; S.stage = Math.max(S.stage, 8); S.potsOut = true; S.ride = 'ute'; var cw = c2(); cw.unlocked = true; if (!cw.transformed) applyTransform(); c3().unlocked = true; refreshOcc();
         N.SEEDS3.forEach(function (sd, i) { var p = S.pots[i]; if (p && !p.seed) { p.seed = sd.id; p.germ = true; p.prob = null; p.prog = 3; p.hp = 3; } S.got[sd.id] = true; });
         ['weed_eater', 'spray_bottle', 'silky_saw', 'loppers', 'pole_snips'].forEach(function (t) { S.tools[t] = true; }); S.energy = S.maxEnergy;
-        G.map = G.maps.wet; S.map = 'wet'; N.audio.scene('ngahere'); G.player.x = 3 * T + 16; G.player.y = 9 * T + 28; G.player.path = []; G.noEnc = 999; ui.hud();
+        G.map = G.maps.wet; S.map = 'wet'; N.audio.scene('ngahere'); G.player.x = 3 * T + 16; G.player.y = 4 * T + 28; G.player.path = []; G.noEnc = 999; ui.hud();
         ui.toast('At the wetland zone. Beat the three weeds, then use the planning table.', 3500);
       }
       if (v === 'queen') {
         S.won = true; S.stage = Math.max(S.stage, 8); S.potsOut = true; S.ride = 'ute'; var cq = c2(); cq.unlocked = true; if (!cq.transformed) applyTransform(); var c3q = c3(); c3q.unlocked = true; c3q.done = true; c3q.bossDone = false; c3q.boards = 0;
         ['weed_eater', 'spray_bottle', 'silky_saw', 'loppers', 'pole_snips'].forEach(function (t) { S.tools[t] = true; }); S.energy = S.maxEnergy; S.snacks = 3; refreshOcc();
-        G.map = G.maps.wet; S.map = 'wet'; N.audio.scene('ngahere'); G.player.x = 20 * T + 16; G.player.y = 6 * T + 28; G.player.path = []; G.noEnc = 999; ui.hud();
+        G.map = G.maps.wet; S.map = 'wet'; N.audio.scene('ngahere'); G.player.x = 22 * T + 16; G.player.y = 4 * T + 28; G.player.path = []; G.noEnc = 999; ui.hud();
         ui.toast('The wetland is done. Tap the lair at the top right to face the Stoat Queen.', 3800);
       }
       if (v === 'money') { S.money = (S.money | 0) + 1000; ui.hud(); ui.toast('+$1000', 1800); }

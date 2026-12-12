@@ -64,7 +64,7 @@ window.NQ = window.NQ || {};
 
   // The wetland restoration zone (level 2), beside the awa. Same rules as the dry plot with three stages.
   N.C3 = {
-    cells: 12, cols: 4, nasty: ['c3w_willow', 'c3w_blackberry', 'c3w_willow2'], name: 'wetland zone',
+    cells: 12, cols: 3, nasty: ['c3w_willow', 'c3w_blackberry', 'c3w_willow2'], name: 'wetland zone',
     stages: [
       { n: 1, name: 'Edge and shelter', blurb: 'Hardy plants that cope with wet feet and shelter the rest.', species: ['purei', 'tikouka', 'harakeke', 'manuka'], need: 3 },
       { n: 2, name: 'Damp understorey', blurb: 'They like shade and damp ground once the shelter is up.', species: ['astelia', 'hukihuki'], need: 2 },

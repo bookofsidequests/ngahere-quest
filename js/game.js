@@ -433,6 +433,7 @@
   };
   function objectiveBase() {
     var st = S.stage;
+    if (S.won && S.c3 && S.c3.bossDone) return 'Both restorations are done. Explore the forests and the awa, and shake the trees you planted for seed.';
     if (S.won && S.c3 && S.c3.done && !S.c3.bossDone) return 'The wetland is restored! Something stirs in the reeds at the north end. Find the Stoat Queen\'s lair.';
     if (S.won) {   // the banner goes once the player has found the restoration plot or shade house
       var c = c2(); if (!c.unlocked) return 'Ngahere restored! Keep exploring if you like.';
@@ -957,6 +958,8 @@
       c.bossDone = true; N.audio.scene('ngahere'); N.audio.play('win'); ui.hud();
       await ui.fade('The wetland is quiet.\nThen the korimako starts up.', function () { return N.sleep(600); });
       await ui.say(['The Stoat Queen is caught, and the stoats are gone. The birds have the wetland to themselves again.', 'Level two of the restoration is done. Well done, ' + S.name + '. The ngahere has never looked better.']);
+      await ui.fade('Years later...', function () { applyWetTransform(); return N.sleep(900); });
+      await ui.say(['The wetland has grown up into a swamp forest. Every plant you put in the ground is now a tree or a tussock, and the birds have found it.', 'Trees you planted will keep appearing among them. Shake them for seed.']);
       N.save();
     } finally { G.busy = false; }
   }
@@ -1235,7 +1238,7 @@
       if (S.won && e.type === 'pickup' && e.kind === 'seed' && e.dead && e.id !== 'tutSeed' && Math.random() < 0.4) e.dead = false;   // after the Rat King the forest floor grows new seeds
     }); });
     refreshOcc();
-    S.soldToday = {}; growGrove(); S.clock = DAY_START; G.warn30 = G.warn10 = false;
+    S.soldToday = {}; growGrove(ZONES.dry); growGrove(ZONES.wet); S.clock = DAY_START; G.warn30 = G.warn10 = false;
     S.energy = S.maxEnergy; S.snacks = Math.max(S.snacks, 3); placeCritters(); placeCritters2(); spawnDaily(false); applyBuffEffects();
   }
 
@@ -1315,26 +1318,35 @@
   function weedFree(z) { z = z || ZONES.dry; var p = plantedCells(z); return p.length >= z.def.cells && p.every(function (x) { return x.weed === 0; }); }
   // the finished plot grows up: rebuild it as a mature forest, open the doorway east, and bring in the forest critters
   // each morning in the grown forest, one of the plants you put in the ground may have grown into a tree you can shake for seed
-  function growGrove() {
-    var c = c2(); if (!c.transformed || !G.maps.plot) return;
+  function growGrove(z) {
+    z = z || ZONES.dry; var c = z.st, wet = z === ZONES.wet, mapId = z.mapId; if (!c.transformed || !G.maps[mapId]) return;
     c.grove = c.grove || [];
     var have = {}; c.grove.forEach(function (t) { have[t.id] = true; });
     var left = []; c.cells.forEach(function (cell) { if (cell.st === 'planted' && !have[cell.sp] && left.indexOf(cell.sp) < 0) left.push(cell.sp); });
     if (!left.length || Math.random() > 0.7) return;
-    var m = G.maps.plot, id = left[Math.floor(Math.random() * left.length)], spot = null;
-    for (var tries = 0; tries < 200 && !spot; tries++) {
-      var tx = 3 + Math.floor(Math.random() * (m.w - 6)), ty = 2 + Math.floor(Math.random() * (m.h - 4));
-      if (ty >= 7 && ty <= 12) continue;
-      if (G.map && G.map.id === 'plot' && Math.abs(G.player.x - (tx * T + 16)) < 80 && Math.abs(G.player.y - (ty * T + 28)) < 80) continue;   // not on top of the player
+    var m = G.maps[mapId], id = left[Math.floor(Math.random() * left.length)], spot = null;
+    for (var tries = 0; tries < 300 && !spot; tries++) {
+      var tx = 3 + Math.floor(Math.random() * (m.w - 6)), ty = 1 + Math.floor(Math.random() * (m.h - 3));
+      if (wet) { if (ty >= 8 && ty <= 10) continue; if ([3, 4, 5, 7, 11, 13, 14, 15].indexOf(ty) >= 0) continue; if (tx >= 4 && tx <= 6) continue; if (tx >= 21 && ty <= 4) continue; }
+      else if (ty >= 7 && ty <= 12) continue;
+      if (G.map && G.map.id === mapId && Math.abs(G.player.x - (tx * T + 16)) < 80 && Math.abs(G.player.y - (ty * T + 28)) < 80) continue;   // not on top of the player
       if (m.occ[ty * m.w + tx] || m.wall[ty * m.w + tx]) continue;
       if (c.grove.some(function (t) { return Math.abs(t.tx - tx) < 3 && Math.abs(t.ty - ty) < 2; })) continue;
       spot = [tx, ty];
     }
     if (!spot) return;
     c.grove.push({ id: id, tx: spot[0], ty: spot[1] });
-    var keep = G.map && G.map.id === 'plot'; G.maps.plot = N.buildPlot(); hookCritters(G.maps.plot);
-    if (keep) G.map = G.maps.plot;
-    refreshOcc(); placeCritters2();
+    var keep = G.map && G.map.id === mapId; G.maps[mapId] = wet ? N.buildWet() : N.buildPlot(); if (!wet) hookCritters(G.maps[mapId]);
+    if (keep) G.map = G.maps[mapId];
+    refreshOcc(); if (!wet) placeCritters2();
+  }
+  // the wetland grows up once the Stoat Queen is beaten: the planting grid goes and both banks become swamp forest
+  function applyWetTransform() {
+    var c = c3(); c.transformed = true; c.done = true;
+    var wasHere = G.map && G.map.id === 'wet';
+    G.maps.wet = N.buildWet();
+    if (wasHere) { G.map = G.maps.wet; G.player.x = G.map.start[0] * T + 16; G.player.y = G.map.start[1] * T + 28; G.player.path = []; }
+    refreshOcc();
   }
   function applyTransform() {
     var c = c2(); c.transformed = true; c.done = true;
@@ -1536,6 +1548,7 @@
       { value: 'c2crit', label: 'Chapter 2: spot the four new critters' },
       { header: 'Level 2: the wetland zone' },
       { value: 'wetland', label: 'Wetland: go to the wetland zone', sub: 'Opens it, gives you the ute and the wetland seeds, and takes you there.' },
+      { value: 'wetforest', label: 'Wetland: turn it into a swamp forest now', sub: 'Plants the zone, defeats the Queen and grows the forest, with some of your trees already up.' },
       { value: 'queen', label: 'Wetland: finish the zone and face the Stoat Queen puzzle', sub: 'Marks the wetland restored and puts you by her lair, for the puzzle boards.' },
       { header: 'Level 2: the Stoat Queen hunts' },
       { value: 'hunt0', label: 'Stoat Queen: hunt 1, the reed maze', sub: 'Jumps straight into the first hunt.' },
@@ -1584,6 +1597,14 @@
         ['weed_eater', 'spray_bottle', 'silky_saw', 'loppers', 'pole_snips'].forEach(function (t) { S.tools[t] = true; }); S.energy = S.maxEnergy;
         G.map = G.maps.wet; S.map = 'wet'; N.audio.scene('ngahere'); G.player.x = 3 * T + 16; G.player.y = 4 * T + 28; G.player.path = []; G.noEnc = 999; ui.hud();
         ui.toast('At the wetland zone. Beat the three weeds, then use the planning table.', 3500);
+      }
+      if (v === 'wetforest') {
+        S.won = true; S.stage = Math.max(S.stage, 8); S.potsOut = true; S.ride = 'ute'; var cwf = c2(); cwf.unlocked = true; if (!cwf.transformed) applyTransform();
+        var c3f = c3(); c3f.unlocked = true; c3f.boards = 3; c3f.bossDone = true; refreshOcc();
+        ['purei', 'tikouka', 'harakeke', 'manuka', 'astelia', 'hukihuki', 'kahikatea', 'pukatea'].forEach(function (id, i) { var cell = c3f.cells[i]; cell.st = 'planted'; cell.sp = id; cell.nights = 9; cell.weed = 0; cell.hp = 3; S.got[id] = true; });
+        applyWetTransform(); for (var gi = 0; gi < 30; gi++) growGrove(ZONES.wet);
+        G.map = G.maps.wet; S.map = 'wet'; N.audio.scene('ngahere'); G.player.x = 3 * T + 16; G.player.y = 4 * T + 28; G.player.path = []; G.noEnc = 999; ui.hud();
+        ui.toast('The wetland is a swamp forest. Shake the trees for seed.', 3500);
       }
       if (v === 'queen') {
         S.won = true; S.stage = Math.max(S.stage, 8); S.potsOut = true; S.ride = 'ute'; var cq = c2(); cq.unlocked = true; if (!cq.transformed) applyTransform(); var c3q = c3(); c3q.unlocked = true; c3q.done = true; c3q.bossDone = false; c3q.boards = 0;

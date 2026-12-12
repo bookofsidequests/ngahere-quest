@@ -357,10 +357,7 @@
         else if (q2 < 0.36) m.add(E('deco', under[Math.floor(rnd() * under.length)], x, y));
       }
       // the trees you planted, which have grown up over the days (see growGrove in game.js)
-      ((N.S && N.S.c2 && N.S.c2.grove) || []).forEach(function (gt) {
-        var sk = 'objects/tree_' + gt.id + '_0', isTree = ['kauri', 'kowhai', 'miro', 'pukatea', 'tanekaha', 'titoki'].indexOf(gt.id) >= 0;
-        m.add(E('tree', isTree ? 'objects/tree_' + gt.id : N.matureKey(gt.id), gt.tx, gt.ty, { id: 'grove_' + gt.id, seed: gt.id, solid: true, frame: 0, mature: isTree ? null : N.matureKey(gt.id), grove: true }));
-      });
+      ((N.S && N.S.c2 && N.S.c2.grove) || []).forEach(function (gt) { groveTree(m, gt); });
     }
     else for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) {
       if (x >= X0 - 2 && x <= X0 + 12 && y >= Y0 - 2 && y <= Y0 + 12) continue;
@@ -403,35 +400,59 @@
   // A stream and wetland map: a south bank (where you arrive), a wooden bridge, and a north bank. Two critters live here
   // (kotare by the water, weta under the logs) and stoats and feral cats wander the banks.
   // the wetland restoration zone (level 2): the plot rules in a boggy clearing off the awa
+  // a planted species that has grown into a tree (grove) becomes a shakeable seed tree; species with their own tree pictures get the swaying frames
+  function groveTree(m, gt) {
+    var isTree = !!(N.IMG && N.IMG['objects/tree_' + gt.id + '_0']), mk = N.matureKey(gt.id);
+    m.add(E('tree', isTree ? 'objects/tree_' + gt.id : mk, gt.tx, gt.ty, { id: 'grove_' + gt.id, seed: gt.id, solid: true, frame: 0, mature: isTree ? null : mk, grove: true }));
+  }
+  N.groveTree = groveTree;
   N.buildWet = function () {
-    // the river runs west to east through the middle, with a bank of planting sites on either side and a bridge near the door
+    // the river runs west to east through the middle, with a bank of planting sites on either side and a bridge near the door.
+    // Once the Stoat Queen is beaten (S.c3.transformed) the planting grid goes and both banks grow into swamp forest.
+    var tf = !!(N.S && N.S.c3 && N.S.c3.transformed);
     var W = 26, H = 20, m = new MapObj('wet', W, H, FOREST), rnd = N.rng(9931), x, y;
     m.rect(WATER, 1, 8, W - 2, 3);                        // the river (rows 8 to 10)
-    m.rect(DIRT, 7, 1, 10, 7);                            // north bank planting ground
-    m.rect(DIRT, 7, 11, 10, 7);                           // south bank planting ground
+    if (!tf) { m.rect(DIRT, 7, 1, 10, 7); m.rect(DIRT, 7, 11, 10, 7); }   // the planting grounds
     m.rect(DIRT, 4, 8, 3, 3);                             // the bridge deck (drawn as planks)
+    if (tf) { m.rect(DIRT, 1, 4, W - 2, 1); m.rect(DIRT, 5, 4, 1, 4); m.rect(DIRT, 5, 11, 1, 4); m.rect(DIRT, 4, 14, W - 5, 1); }   // a trail along each bank and down to the bridge
     m.rect(GRAVEL, 0, 3, 3, 4);
     for (x = 0; x < W; x++) { m.wall[x] = 1; m.wall[(H - 1) * W + x] = 1; }
     for (y = 0; y < H; y++) { m.wall[y * W] = 1; m.wall[y * W + W - 1] = 1; }
     for (y = 3; y <= 6; y++) m.wall[y * W] = 0;           // the doorway back to the awa, on the north bank
     var wallSprites = ['objects/tree_small', 'objects/hedge', 'objects/tree_fern', 'objects/tree_small'];
     for (y = 0; y < H; y++) for (x = 0; x < W; x++) { if (!m.wall[y * W + x]) continue; m.add(E('deco', wallSprites[(x * 5 + y * 3) % wallSprites.length], x, y)); }
-    // twelve patches: six on each bank (three across, two deep)
-    var rowsY = [2, 5, 12, 15];
-    for (var k = 0; k < 12; k++) {
-      var cr = Math.floor(k / 3), cc = k % 3, tx = 8 + cc * 3, ty = rowsY[cr];
-      m.add(E('cell', null, tx, ty, { id: 'cell' + k, slot: k, solid: true, cells: [[tx, ty], [tx + 1, ty], [tx, ty + 1], [tx + 1, ty + 1]], x: (tx + 1) * T, y: (ty + 2) * T - 2 }));
+    if (!tf) {
+      // twelve patches: six on each bank (three across, two deep)
+      var rowsY = [2, 5, 12, 15];
+      for (var k = 0; k < 12; k++) {
+        var cr = Math.floor(k / 3), cc = k % 3, tx = 8 + cc * 3, ty = rowsY[cr];
+        m.add(E('cell', null, tx, ty, { id: 'cell' + k, slot: k, solid: true, cells: [[tx, ty], [tx + 1, ty], [tx, ty + 1], [tx + 1, ty + 1]], x: (tx + 1) * T, y: (ty + 2) * T - 2 }));
+      }
+      m.add(E('plotsign', 'objects/bench', 3, 7, { id: 'plan', solid: true, cells: [[2, 7], [3, 7]] }));
+      m.add(E('mulchpile', 'gen/mulch', 3, 2, { id: 'mulch', solid: true }));
+      [[6, 1], [18, 1], [6, 15], [18, 15]].forEach(function (p, i) { m.add(E('ptrap', 'gen/trap_spot', p[0], p[1], { id: 'ptrap' + i, slot: i })); });
+      m.add(E('weed', 'weeds/crack_willow_small', 20, 5, { id: 'c3w_willow', enemy: 'crack_willow', solid: true }));
+      m.add(E('weed', 'weeds/blackberry_small', 21, 14, { id: 'c3w_blackberry', enemy: 'blackberry', solid: true }));
+      m.add(E('weed', 'weeds/crack_willow_small', 5, 14, { id: 'c3w_willow2', enemy: 'crack_willow', solid: true }));
     }
-    m.add(E('plotsign', 'objects/bench', 3, 7, { id: 'plan', solid: true, cells: [[2, 7], [3, 7]] }));
-    m.add(E('mulchpile', 'gen/mulch', 3, 2, { id: 'mulch', solid: true }));
-    [[6, 1], [18, 1], [6, 15], [18, 15]].forEach(function (p, i) { m.add(E('ptrap', 'gen/trap_spot', p[0], p[1], { id: 'ptrap' + i, slot: i })); });
-    m.add(E('weed', 'weeds/crack_willow_small', 20, 5, { id: 'c3w_willow', enemy: 'crack_willow', solid: true }));
-    m.add(E('weed', 'weeds/blackberry_small', 21, 14, { id: 'c3w_blackberry', enemy: 'blackberry', solid: true }));
-    m.add(E('weed', 'weeds/crack_willow_small', 5, 14, { id: 'c3w_willow2', enemy: 'crack_willow', solid: true }));
     m.add(E('queenden', 'awa/log', 22, 2, { id: 'queenden', solid: true, hidden: function () { return !(N.S && N.S.c3 && N.S.c3.done); } }));   // the Stoat Queen's lair, found once the wetland is fully restored
     m.add(E('exit', null, 0, 4, { id: 'exit_w', cells: [[0, 3], [0, 4], [0, 5], [0, 6], [1, 3], [1, 4], [1, 5], [1, 6]], to: 'awa', spawn: [29, 4], dir: 'left' }));
     var decor = ['awa/cattail', 'awa/cattail_small', 'awa/fern_big', 'awa/rocks_moss', 'objects/carex', 'awa/mushrooms', 'awa/driftwood'];
-    for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) {
+    if (tf) {
+      var wood = ['objects/tree_small', 'objects/tree_small', 'objects/tree', 'objects/tree_fern', 'objects/tree_fern'], under = ['awa/fern_big', 'awa/fern_small', 'awa/cattail', 'awa/cattail_small', 'objects/carex', 'awa/mushrooms', 'awa/log'];
+      for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) {
+        if (y >= 8 && y <= 10) continue;                                              // the river and the bridge
+        if (y === 4 || y === 14 || y === 7 || y === 11 || y === 3 || y === 5 || y === 13 || y === 15) { if (m.t(x, y) !== WATER && rnd() < 0.1) m.add(E('deco', under[Math.floor(rnd() * under.length)], x, y)); continue; }   // the trails and the banks stay open
+        if (x >= 4 && x <= 6 && (y <= 7 || y >= 11)) continue;                        // the bridge approaches
+        if (x <= 3 && y >= 2 && y <= 7) continue;                                     // by the door
+        if (x >= 21 && x <= 23 && y >= 1 && y <= 4) continue;                         // in front of the lair
+        if (m.occ[y * W + x]) continue;
+        var q2 = rnd();
+        if (q2 < 0.22) m.add(E('deco', wood[Math.floor(rnd() * wood.length)], x, y, { solid: true }));
+        else if (q2 < 0.4) m.add(E('deco', under[Math.floor(rnd() * under.length)], x, y));
+      }
+      ((N.S && N.S.c3 && N.S.c3.grove) || []).forEach(function (gt) { groveTree(m, gt); });
+    } else for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) {
       if (y >= 8 && y <= 10) continue;                       // the river and the bridge stay clear
       if (x >= 7 && x <= 17 && ((y >= 1 && y <= 7) || (y >= 11 && y <= 17))) continue;     // the planting grounds
       if (x <= 3 && y >= 2 && y <= 7) continue;                                             // by the door

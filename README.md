@@ -156,3 +156,7 @@ When every stage of the wetland zone is established (`S.c3.done`) a lair appears
 Debug menu: "Wetland: finish the zone and face the Stoat Queen puzzle", or jump straight into any hunt with "Stoat Queen: hunt 1 / 2 / 3".
 
 The debug menu (`?debug`) is grouped by stage: Chapter 1, Selling and vehicles, Chapter 2 restoration plot and shade house, Chapter 2 forest and awa, Level 2 wetland zone, and the three Stoat Queen hunts. Headings are `{ header: ... }` items in `debugMenu` (game.js).
+
+### The wetland grows up
+
+After the third hunt is won (`S.c3.bossDone`) a "Years later..." scene turns the wetland zone into swamp forest (`S.c3.transformed`, `applyWetTransform`): the planting grid, traps and planning table go, both banks become dense forest with a trail along each, and the lair stays. Each morning a planted species can appear as a seed tree among them (`growGrove(ZONES.wet)`, saved in `S.c3.grove`), the same as the dry plot. Debug: "Wetland: turn it into a swamp forest now".

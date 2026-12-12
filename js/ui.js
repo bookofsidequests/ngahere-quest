@@ -149,7 +149,7 @@
         var grid = h('div', 'grid');
         if (cur === 'restoration' || cur === 'wetland') {
           var pi = N.plotInfo(cur === 'wetland' ? 'wet' : undefined);
-          if (cur === 'wetland') body.appendChild(h('p', 'note', pi.done ? 'The wetland is fully restored. The swamp layers are all back!' : (pi.prepped ? 'Stage ' + pi.open + ' of ' + pi.stages.length + ' is open. Get enough plants in each stage established to unlock the next.' : 'Beat the three weeds (willow and blackberry), then clear the zone at the planning table.')));
+          if (cur === 'wetland') body.appendChild(h('p', 'note', pi.transformed ? 'The Stoat Queen is gone and the wetland has grown into a swamp forest. Well done!' : pi.done ? 'The wetland is fully restored. The swamp layers are all back!' : (pi.prepped ? 'Stage ' + pi.open + ' of ' + pi.stages.length + ' is open. Get enough plants in each stage established to unlock the next.' : 'Beat the three weeds (willow and blackberry), then clear the zone at the planning table.')));
           else body.appendChild(h('p', 'note', pi.transformed ? 'The plot has grown into a forest, and the awa is open beyond it. Well done!' : (pi.done ? 'All four stages are done. Get every plant to zero weeds (' + pi.weedFree + '/' + pi.plantedCount + ' now), then knock off for the night.' : (pi.prepped ? 'Stage ' + pi.open + ' of 4 is open. Get enough plants in each stage established to unlock the next.' : 'Beat the three weeds, then clear the plot at the planning table.'))));
           pi.stages.forEach(function (si) {
             var locked = si.st.n > pi.open, card = h('div', 'card' + (locked ? ' locked' : ''));

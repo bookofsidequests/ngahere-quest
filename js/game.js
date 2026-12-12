@@ -324,6 +324,7 @@
       g.drawImage(N.IMG[key], x * T - cx, y * T - cy);
     }
     if (m.id === 'plot' || m.id === 'wet') drawPlotGround(m, cx, cy);
+    if (m.id === 'awa') drawBridge(cx, cy);
     // glows under pots (frog buff)
     if (buff('pepeketua') && m.id === 'nursery') drawPotGlows(m);
     // entities, y-sorted
@@ -1262,6 +1263,17 @@
         CHIPS.forEach(function (p, k) { g.fillStyle = k % 2 ? '#a8702f' : '#d6a35e'; g.fillRect(x + p[0], y + p[1], 4, 2); });
       }
       g.strokeStyle = 'rgba(0,0,0,0.2)'; g.strokeRect(x + 0.5, y + 0.5, 2 * T - 1, 2 * T - 1);
+    });
+  }
+  // the wooden bridge over the river in the awa: planks over the three-wide crossing, with posts and rails along both edges
+  function drawBridge(cx, cy) {
+    var x0 = 14 * T - cx, y0 = 8 * T - cy, w = 3 * T, h = 4 * T;
+    g.fillStyle = '#3a2410'; g.fillRect(x0 - 4, y0 - 2, w + 8, h + 4);
+    for (var r = 0; r < h / 8; r++) { g.fillStyle = r % 2 ? '#b8884a' : '#a87a3c'; g.fillRect(x0, y0 + r * 8, w, 7); g.fillStyle = '#6a4620'; g.fillRect(x0, y0 + r * 8 + 7, w, 1); }
+    var post = N.IMG['plot/post'];
+    [x0 - 4, x0 + w - 8].forEach(function (px) {
+      g.fillStyle = '#7a5430'; g.fillRect(px + 2, y0 - 2, 4, h + 4);
+      if (post) for (var k = 0; k < 3; k++) g.drawImage(post, px, y0 - 14 + k * (h / 2 - 8), 12, 28);
     });
   }
   var GROW_SET = { 1: 'shrub', 2: 'understorey', 3: 'canopy', 4: 'shade' };

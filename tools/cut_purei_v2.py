@@ -41,7 +41,15 @@ def defringe(path):
 if __name__ == '__main__':
     assert len(P) == 7, [p.size for p in P]
     kk = 96 / np.mean([P[4].width, P[5].width, P[6].width])   # scale so the three mature poses average 96 px wide
-    def sh(I, w, colors=48): return c.shrink(I, max(6, round(w)), colors)
+    from PIL import ImageFilter
+    def sh(I, w, colors=64):
+        """a sharper shrink than the shared one: bleed the edge colours outward so nothing dark or pink creeps in, resize colour and shape separately, a gentle unsharp pass, and a bigger palette"""
+        w = max(6, round(w)); h = max(1, round(I.height * w / I.width)); arr = np.array(I); op = arr[..., 3] > 0
+        _, (iy, ix) = ndi.distance_transform_edt(~op, return_indices=True); rgb = arr[..., :3][iy, ix]
+        col = Image.fromarray(rgb, 'RGB').resize((w, h), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=0.9, percent=90, threshold=3))
+        al = Image.fromarray((op * 255).astype(np.uint8), 'L').resize((w, h), Image.LANCZOS)
+        q = col.quantize(colors=colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert('RGB')
+        return Image.fromarray(np.dstack([np.array(q), np.where(np.array(al) >= 118, 255, 0).astype(np.uint8)]), 'RGBA')
     out = {'plot/g_purei_0': sh(P[0], P[0].width*kk), 'plot/g_purei_1': sh(P[1], P[1].width*kk), 'seedlings/purei': sh(P[3], 47),
            'seedlings/purei_ground': sh(P[4], P[4].width*kk), 'objects/tree_purei_0': sh(P[4], P[4].width*kk), 'objects/tree_purei_1': sh(P[5], P[5].width*kk), 'objects/tree_purei_2': sh(P[6], P[6].width*kk)}
     for name, S in out.items():

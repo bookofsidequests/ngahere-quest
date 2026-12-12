@@ -44,7 +44,7 @@ window.NQ = window.NQ || {};
   N.SEEDS3 = [
     { id: 'purei', maori: 'Pūrei', common: 'Swamp sedge', tier: 'common', latin: 'Carex secta', src: 'tree', wet: true, where: 'Shake the big sedge tussocks along the stream in the awa.' },
     { id: 'tikouka', maori: 'Tī kōuka', common: 'Cabbage tree', tier: 'common', latin: 'Cordyline australis', src: 'tree', wet: true, where: 'A cabbage tree stands on the bank in the awa. Shake it.' },
-    { id: 'astelia', maori: 'Swamp astelia', common: 'Swamp astelia', tier: 'rare', latin: 'Astelia grandis', src: 'ground', wet: true, where: 'Berries in the shady clumps by the awa. They grow back.' },
+    { id: 'astelia', maori: 'Swamp astelia', common: 'Swamp astelia', tier: 'rare', latin: 'Astelia grandis', src: 'tree', wet: true, where: 'Shake the big shady clumps by the awa for their berries.' },
     { id: 'kahikatea', maori: 'Kahikatea', common: 'White pine', tier: 'ultra', latin: 'Dacrycarpus dacrydioides', src: 'tree', wet: true, tool: 'pole_snips', where: 'A giant on the far bank of the awa. The cones are far too high to shake. You will need a long reach.' }
   ];
   N.SEEDS3.forEach(function (s) { s.sprite = 'seedlings/' + s.id; N.seed[s.id] = s; });

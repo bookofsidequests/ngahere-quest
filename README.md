@@ -136,7 +136,7 @@ When a weed spreads in battle, a copy of it now pops up beside it on the battle 
 
 ### Wetland seeds (chapter 3, first part)
 
-Four wetland seeds are collectable in the awa (placeholder art): pūrei and tī kōuka are shaken, swamp astelia berries are picked (and regrow after the Rat King), and kahikatea cones are far too high, so you need the pole snips from the chest on the north bank of the awa first. The seeds grow in nursery pots like the others and can be sold, but they are flagged `wet` and cannot go in the dry restoration plot. The wetland zone itself is not built yet. Planned: it also accepts harakeke, hukihuki, pukatea and mānuka.
+Four wetland seeds are collectable in the awa (placeholder art): pūrei and tī kōuka are shaken, swamp astelia clumps are shaken for their berries, and kahikatea cones are far too high, so you need the pole snips from the chest on the north bank of the awa first. The seeds grow in nursery pots like the others and can be sold, but they are flagged `wet` and cannot go in the dry restoration plot. The wetland zone itself is not built yet. Planned: it also accepts harakeke, hukihuki, pukatea and mānuka.
 
 ### The wetland zone (level 2 restoration)
 
@@ -145,3 +145,5 @@ A second restoration zone off the north-east of the awa, over the river by the w
 ### The Stoat Queen (level 2 boss): a herding puzzle
 
 When every stage of the wetland zone is established (`S.c3.done`) a lair appears at the north end with a `!`. It is a puzzle, not a battle (`js/puzzle.js`), on three boards (progress in `S.c3.boards`): the pack, the pack and the feral cat, then the Queen. Stoats walk towards the nearest lure within 4 tiles and eat it for a turn; a stoat that steps on a tunnel trap is caught. Fences block stoats (the cat climbs them). The dog's bark pushes anything beside the target tile one step away. The cat ignores lures and heads for the nests, and is caught if it steps in a tunnel (so push it in with the dog). The Queen stays out of tunnels while any of her pack is free and ignores lures beside a tunnel, so you catch the pack first. Undo and restart are free. Skip ahead waits until something happens, but not while the cat is loose. After the third board she is recovering and cannot be fought again (`S.c3.bossDone`). Placeholder pictures (egg lure, tunnel, nest, dog drawn in code, stoat and cat from existing art). Debug menu: "Wetland: finish the zone and face the Stoat Queen puzzle". The pure rules can be loaded in node (`require('./js/puzzle.js')`) to check boards, see `P.solve`.
+
+`tools/cut_wetland_plants.py` cuts Elliot's wetland plant mock-up (magenta background) into `assets/plot/g_<id>_0/1.png` (sprout and young), `assets/seedlings/<id>.png` (potted grown), `assets/seedlings/<id>_ground.png` and `assets/objects/tree_<id>_0/1/2.png` (mature and two shake frames) for pūrei, astelia, tikouka and kahikatea. The wetland plot cells use the sprout and young pictures while the plants grow.

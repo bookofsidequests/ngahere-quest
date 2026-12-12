@@ -1281,7 +1281,8 @@
   function drawCellPlant(e) {
     var z = curZone(), c = z.st, cell = c.cells[e.slot]; if (cell.st !== 'planted') return;
     var look = c.transformed ? 3 : lookStage(cell), key, sc = 1;
-    if (look === 0) key = 'seedlings/pot_sprout_ground';
+    if (look < 2 && N.IMG['plot/g_' + cell.sp + '_' + look]) key = 'plot/g_' + cell.sp + '_' + look;   // plants with their own growth pictures (the wetland species)
+    else if (look === 0) key = 'seedlings/pot_sprout_ground';
     else if (look < 3 && N.IMG['plot/grow_' + GROW_SET[stageOfSpecies(cell.sp, z)] + '_1']) {   // Elliot's growth pictures for the young stages
       var set = GROW_SET[stageOfSpecies(cell.sp, z)], off = set === 'canopy' ? -1 : 0; key = 'plot/grow_' + set + '_' + (look + off);
     }

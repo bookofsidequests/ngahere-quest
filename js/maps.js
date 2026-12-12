@@ -475,12 +475,12 @@
     // wetland seeds (chapter 3): tussocks and a cabbage tree to shake, berries to pick, a kahikatea that needs the pole snips
     var wetSpots = [[6, 6], [21, 5], [5, 15], [26, 17], [9, 19], [24, 14], [27, 5], [11, 4]], wetTaken = {};
     wetSpots.forEach(function (c) { wetTaken[c[0] + ',' + c[1]] = true; });
-    m.add(E('tree', 'seedlings/purei_ground', 6, 6, { id: 'tree_purei_a', seed: 'purei', mature: 'seedlings/purei_ground', solid: true, frame: 0 }));
-    m.add(E('tree', 'seedlings/purei_ground', 21, 5, { id: 'tree_purei_b', seed: 'purei', mature: 'seedlings/purei_ground', solid: true, frame: 0 }));
-    m.add(E('tree', 'seedlings/tikouka_ground', 5, 15, { id: 'tree_tikouka', seed: 'tikouka', mature: 'seedlings/tikouka_ground', solid: true, frame: 0 }));
-    m.add(E('pickup', 'objects/seed_pickup', 9, 19, { id: 'c3seed_astelia_a', kind: 'seed', seed: 'astelia' }));
-    m.add(E('pickup', 'objects/seed_pickup', 24, 14, { id: 'c3seed_astelia_b', kind: 'seed', seed: 'astelia' }));
-    m.add(E('tree', 'seedlings/kahikatea_ground', 27, 5, { id: 'tree_kahikatea', seed: 'kahikatea', mature: 'seedlings/kahikatea_ground', solid: true, frame: 0 }));
+    m.add(E('tree', 'objects/tree_purei', 6, 6, { id: 'tree_purei_a', seed: 'purei', solid: true, frame: 0 }));
+    m.add(E('tree', 'objects/tree_purei', 21, 5, { id: 'tree_purei_b', seed: 'purei', solid: true, frame: 0 }));
+    m.add(E('tree', 'objects/tree_tikouka', 5, 15, { id: 'tree_tikouka', seed: 'tikouka', solid: true, frame: 0 }));
+    m.add(E('tree', 'objects/tree_astelia', 9, 19, { id: 'tree_astelia_a', seed: 'astelia', solid: true, frame: 0 }));    // shake the clump for its berries
+    m.add(E('tree', 'objects/tree_astelia', 24, 14, { id: 'tree_astelia_b', seed: 'astelia', solid: true, frame: 0 }));
+    m.add(E('tree', 'objects/tree_kahikatea', 27, 5, { id: 'tree_kahikatea', seed: 'kahikatea', solid: true, frame: 0 }));
     m.add(E('chest', 'objects/chest_closed', 11, 4, { id: 'chestC', solid: true, tool: 'pole_snips' }));
     // scenery
     var decor = ['awa/fern_big', 'awa/fern_small', 'awa/mushrooms', 'awa/leaf', 'awa/cattail_small', 'objects/toetoe', 'objects/tree_fern', 'awa/driftwood', 'objects/tree_small'];

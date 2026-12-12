@@ -25,6 +25,7 @@ def defringe(path):
     rim = op & ~ndi.binary_erosion(op, iterations=1)
     bad = rim & (((rgb[..., 2] > rgb[..., 1] - 5) & (rgb[..., 0] > rgb[..., 1] + 8)) | (rgb.mean(2) > 175))
     A[bad, :3] = (30, 18, 14)
+    rgb2 = A[..., :3].astype(int); A[(A[..., 3] > 0) & (rgb2[..., 2] > rgb2[..., 1] + 2) & (rgb2[..., 0] > rgb2[..., 1] + 12), 3] = 0   # any magenta tinted pixel is removed, it was never part of the plant
     lab2, n2 = ndi.label(A[..., 3] > 0, structure=np.ones((3, 3)))
     if n2 > 1:
         sizes = ndi.sum(A[..., 3] > 0, lab2, range(1, n2+1)); A[~np.isin(lab2, [i+1 for i, v in enumerate(sizes) if v >= 8]), 3] = 0

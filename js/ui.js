@@ -138,16 +138,18 @@
         var tabs = h('div', 'tabs');
         var tabList = [['critters', 'Critters'], ['seeds', 'Seeds'], ['pests', 'Weeds & pests']];
         if (N.S.c2 && N.S.c2.unlocked) tabList.push(['restoration', 'Restoration']);
+        if (N.S.c3 && N.S.c3.unlocked) tabList.push(['wetland', 'Wetland']);
         tabList.forEach(function (t) {
           var b = h('button', 'btn' + (cur === t[0] ? ' on' : ''), t[1]); b.onclick = function () { cur = t[0]; render(); }; tabs.appendChild(b);
         });
         body.appendChild(tabs);
         var kp = N.kingProgress();
-        if (cur !== 'restoration') body.appendChild(h('p', 'note', 'Restoring the ngahere: seedlings ' + kp.germ + '/12, critters ' + kp.crit + '/11, pests and weeds beaten ' + kp.foes + '/' + kp.foesTotal + '. Finish all three to draw out whatever is lurking.'));
+        if (cur !== 'restoration' && cur !== 'wetland') body.appendChild(h('p', 'note', 'Restoring the ngahere: seedlings ' + kp.germ + '/12, critters ' + kp.crit + '/11, pests and weeds beaten ' + kp.foes + '/' + kp.foesTotal + '. Finish all three to draw out whatever is lurking.'));
         var grid = h('div', 'grid');
-        if (cur === 'restoration') {
-          var pi = N.plotInfo();
-          body.appendChild(h('p', 'note', pi.transformed ? 'The plot has grown into a forest, and the awa is open beyond it. Well done!' : (pi.done ? 'All four stages are done. Get every plant to zero weeds (' + pi.weedFree + '/' + pi.plantedCount + ' now), then knock off for the night.' : (pi.prepped ? 'Stage ' + pi.open + ' of 4 is open. Get enough plants in each stage established to unlock the next.' : 'Beat the three weeds, then clear the plot at the planning table.'))));
+        if (cur === 'restoration' || cur === 'wetland') {
+          var pi = N.plotInfo(cur === 'wetland' ? 'wet' : undefined);
+          if (cur === 'wetland') body.appendChild(h('p', 'note', pi.done ? 'The wetland is fully restored. The swamp layers are all back!' : (pi.prepped ? 'Stage ' + pi.open + ' of ' + pi.stages.length + ' is open. Get enough plants in each stage established to unlock the next.' : 'Beat the three weeds (willow and blackberry), then clear the zone at the planning table.')));
+          else body.appendChild(h('p', 'note', pi.transformed ? 'The plot has grown into a forest, and the awa is open beyond it. Well done!' : (pi.done ? 'All four stages are done. Get every plant to zero weeds (' + pi.weedFree + '/' + pi.plantedCount + ' now), then knock off for the night.' : (pi.prepped ? 'Stage ' + pi.open + ' of 4 is open. Get enough plants in each stage established to unlock the next.' : 'Beat the three weeds, then clear the plot at the planning table.'))));
           pi.stages.forEach(function (si) {
             var locked = si.st.n > pi.open, card = h('div', 'card' + (locked ? ' locked' : ''));
             if (N.IMG['plot/medal_' + si.st.n]) { var md = h('div', 'art'); md.appendChild(imgEl('plot/medal_' + si.st.n, 1)); if (!si.met) md.style.opacity = '0.45'; card.appendChild(md); }   // stage medal, bright once done

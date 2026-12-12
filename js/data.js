@@ -53,12 +53,22 @@ window.NQ = window.NQ || {};
   N.matureKey = function (id) { var s = N.seed[id]; return s && s.mature ? s.mature : (TREE_IDS.indexOf(id) >= 0 ? 'objects/tree_' + id + '_0' : 'seedlings/' + id + '_ground'); };
   // Four stages, each unlocked by getting enough of the stage before it established.
   N.C2 = {
-    cells: 16, nasty: ['c2w_moth', 'c2w_asparagus', 'c2w_privet'],
+    cells: 16, cols: 4, nasty: ['c2w_moth', 'c2w_asparagus', 'c2w_privet'],
     stages: [
       { n: 1, name: 'Pioneers', blurb: 'Tough, fast plants that shade out the weeds.', species: ['manuka', 'kanuka', 'harakeke', 'hukihuki'], need: 3 },
       { n: 2, name: 'Understorey', blurb: 'They grow once the pioneers shelter them.', species: ['kowhai', 'mahoe', 'mangeao'], need: 3 },
       { n: 3, name: 'Canopy', blurb: 'Slow giants that need shelter and shade first.', species: ['kauri', 'miro', 'pukatea', 'tanekaha', 'titoki'], need: 4 },
       { n: 4, name: 'Shade layer', blurb: 'Plants of the forest floor, under the canopy.', species: ['kawakawa', 'pate', 'whauwhaupaku', 'kotukutuku'], need: 4 }
+    ]
+  };
+
+  // The wetland restoration zone (level 2), beside the awa. Same rules as the dry plot with three stages.
+  N.C3 = {
+    cells: 12, cols: 4, nasty: ['c3w_willow', 'c3w_blackberry', 'c3w_willow2'], name: 'wetland zone',
+    stages: [
+      { n: 1, name: 'Edge and shelter', blurb: 'Hardy plants that cope with wet feet and shelter the rest.', species: ['purei', 'tikouka', 'harakeke', 'manuka'], need: 3 },
+      { n: 2, name: 'Damp understorey', blurb: 'They like shade and damp ground once the shelter is up.', species: ['astelia', 'hukihuki'], need: 2 },
+      { n: 3, name: 'Swamp canopy', blurb: 'Slow swamp trees that need shelter and shade first.', species: ['kahikatea', 'pukatea'], need: 2 }
     ]
   };
 
@@ -316,6 +326,12 @@ window.NQ = window.NQ || {};
       intro: 'The Rat King squares up, bandaged tail stub twitching!', tip: 'Read his next move, then answer it. Set traps at his feet and spring them together.' }
   };
   // Chapter 2 pests, wandering in the awa. c2: true keeps them out of the Rat King unlock count.
+  // wetland weeds (chapter 3, placeholder pictures): they reuse the privet and barberry fights, and the pole snips work on the willow
+  N.ENEMIES.crack_willow = Object.assign({}, N.ENEMIES.privet, { c2: true, name: 'Crack willow', sprite: 'weeds/crack_willow', zone: 'wet', menu: ['pole_snips', 'silky_saw', 'loppers', 'hand'],
+    intro: 'A crack willow is spreading through the wetland. Even a snapped twig takes root.', tool: 'Pole snips',
+    tip: 'Pole snips or the Silky saw. Loppers only handle thin twigs.' });
+  N.ENEMIES.crack_willow.acts = Object.assign({}, N.ENEMIES.privet.acts, { pole_snips: A(2, ['The pole snips reach the high branches and bite through.', 'The willow comes down. The wetland gets some light back.']) });
+  N.ENEMIES.blackberry = Object.assign({}, N.ENEMIES.barberry, { c2: true, name: 'Blackberry', sprite: 'weeds/blackberry', zone: 'wet' });
   N.ENEMIES.stoat = { kind: 'pest', c2: true, name: 'Stoat', sprite: 'pests/stoat', hp: 4,
     menu: ['trap', 'scare', 'hand', 'fence'], labels: { scare: 'Wave and shout', hand: 'Grab it' },
     intro: 'A stoat! Fast, hungry and after the birds.', tool: 'trap',

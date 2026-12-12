@@ -402,6 +402,40 @@
   // ================= THE AWA (chapter 2, opens once the plot has grown into a forest) =================
   // A stream and wetland map: a south bank (where you arrive), a wooden bridge, and a north bank. Two critters live here
   // (kotare by the water, weta under the logs) and stoats and feral cats wander the banks.
+  // the wetland restoration zone (level 2): the plot rules in a boggy clearing off the awa
+  N.buildWet = function () {
+    var W = 26, H = 20, m = new MapObj('wet', W, H, FOREST), rnd = N.rng(9931), x, y;
+    var X0 = 8, Y0 = 5;
+    m.rect(DIRT, X0 - 1, Y0 - 1, 12, 11);
+    m.rect(WATER, 14, 16, 9, 3);                          // a boggy pool
+    m.rect(GRAVEL, 0, 8, 3, 4);
+    for (x = 0; x < W; x++) { m.wall[x] = 1; m.wall[(H - 1) * W + x] = 1; }
+    for (y = 0; y < H; y++) { m.wall[y * W] = 1; m.wall[y * W + W - 1] = 1; }
+    for (y = 8; y <= 11; y++) m.wall[y * W] = 0;          // a wide doorway back to the awa
+    var wallSprites = ['objects/tree_small', 'objects/hedge', 'objects/tree_fern', 'objects/tree_small'];
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) { if (!m.wall[y * W + x]) continue; m.add(E('deco', wallSprites[(x * 5 + y * 3) % wallSprites.length], x, y)); }
+    for (var k = 0; k < 12; k++) {
+      var cr = Math.floor(k / 4), cc = k % 4, tx = X0 + cc * 3, ty = Y0 + cr * 3;
+      m.add(E('cell', null, tx, ty, { id: 'cell' + k, slot: k, solid: true, cells: [[tx, ty], [tx + 1, ty], [tx, ty + 1], [tx + 1, ty + 1]], x: (tx + 1) * T, y: (ty + 2) * T - 2 }));
+    }
+    m.add(E('plotsign', 'objects/bench', 3, 12, { id: 'plan', solid: true, cells: [[2, 12], [3, 12]] }));
+    m.add(E('mulchpile', 'gen/mulch', 3, 6, { id: 'mulch', solid: true }));
+    [[6, 4], [6, 15], [20, 4], [20, 15]].forEach(function (p, i) { m.add(E('ptrap', 'gen/trap_spot', p[0], p[1], { id: 'ptrap' + i, slot: i })); });
+    m.add(E('weed', 'weeds/crack_willow_small', 6, 7, { id: 'c3w_willow', enemy: 'crack_willow', solid: true }));
+    m.add(E('weed', 'weeds/blackberry_small', 22, 9, { id: 'c3w_blackberry', enemy: 'blackberry', solid: true }));
+    m.add(E('weed', 'weeds/crack_willow_small', 13, 16, { id: 'c3w_willow2', enemy: 'crack_willow', solid: true }));
+    m.add(E('exit', null, 0, 9, { id: 'exit_w', cells: [[0, 8], [0, 9], [0, 10], [0, 11], [1, 8], [1, 9], [1, 10], [1, 11]], to: 'awa', spawn: [29, 16], dir: 'left' }));
+    var decor = ['awa/cattail', 'awa/cattail_small', 'awa/fern_big', 'awa/rocks_moss', 'objects/carex', 'awa/mushrooms', 'awa/driftwood'];
+    for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) {
+      if (x >= X0 - 2 && x <= X0 + 12 && y >= Y0 - 2 && y <= Y0 + 11) continue;
+      if (y >= 7 && y <= 12 && x <= 8) continue;
+      if (m.occ[y * W + x] || m.t(x, y) === WATER) continue;
+      if (rnd() < 0.08) m.add(E('deco', decor[Math.floor(rnd() * decor.length)], x, y));
+    }
+    m.start = [3, 9];
+    return m;
+  };
+
   N.buildAwa = function () {
     var W = 32, H = 22, m = new MapObj('awa', W, H, FOREST), rnd = N.rng(5517), x, y;
     m.rect(WATER, 1, 8, W - 2, 4);                                  // the stream
@@ -410,11 +444,16 @@
     for (x = 0; x < W; x++) { m.wall[x] = 1; m.wall[(H - 1) * W + x] = 1; }
     for (y = 0; y < H; y++) { m.wall[y * W] = 1; m.wall[y * W + W - 1] = 1; }
     for (y = 15; y <= 18; y++) m.wall[y * W] = 0;                   // a wide doorway on the west side
+    for (y = 15; y <= 18; y++) m.wall[y * W + W - 1] = 0;           // and one on the east side, shut by a fence until the wetland zone opens
+    m.rect(GRAVEL, W - 3, 15, 3, 4);
     var wallSprites = ['objects/tree_small', 'objects/hedge', 'objects/tree_fern', 'objects/tree_small'];
     for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
       if (!m.wall[y * W + x]) continue;
       m.add(E('deco', wallSprites[(x * 5 + y * 3) % wallSprites.length], x, y));
     }
+    var wetOpen = function () { return !!(N.S && N.S.c3 && N.S.c3.unlocked); };
+    for (var wb = 15; wb <= 18; wb++) m.add(E('deco', 'objects/fence', W - 2, wb, { id: 'wetblock' + wb, solid: true, cells: [[W - 2, wb]], hidden: wetOpen }));
+    m.add(E('exit', null, W - 2, 16, { id: 'exit_e', cells: [[W - 1, 15], [W - 1, 16], [W - 1, 17], [W - 1, 18], [W - 2, 15], [W - 2, 16], [W - 2, 17], [W - 2, 18]], to: 'wet', spawn: [3, 9], dir: 'right', hidden: function () { return !wetOpen(); } }));
     // reeds along both banks (not on the bridge or the doorway)
     for (x = 2; x < W - 2; x += 2) {
       if (x >= 13 && x <= 17) continue;

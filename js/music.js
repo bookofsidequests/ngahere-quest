@@ -184,7 +184,7 @@
       startTrack(m); setAmbience(cur); chirpLoop();
     }
   }
-  A.scene = function (name) { want = (name === 'plot' || name === 'awa') ? 'ngahere' : (name === 'shade' ? 'nursery' : name); apply(); };   // the plot sounds like the ngahere, the shade house like the nursery
+  A.scene = function (name) { want = (name === 'plot' || name === 'awa' || name === 'wet') ? 'ngahere' : (name === 'shade' ? 'nursery' : name); apply(); };   // the plot sounds like the ngahere, the shade house like the nursery
   function start() {
     setup(); running = true; cur = null;
     if (ctx.state === 'suspended') ctx.resume();

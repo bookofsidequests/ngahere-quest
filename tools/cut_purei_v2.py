@@ -7,7 +7,16 @@ import cut_partA_sheet as c, fill_specks
 im = Image.open(sys.argv[1] if len(sys.argv) > 1 else 'tools/partA_source/purei_v3.webp').convert('RGB'); a = np.array(im).astype(int); print(im.size)
 r, g, b = a[..., 0], a[..., 1], a[..., 2]
 # only the background colour #FF00FF is removed (the sheet's noise stays within about 30 of it), nothing else
-magenta = (np.sqrt((r - 255) ** 2 + g ** 2 + (b - 255) ** 2) <= 60) | ((np.minimum(r, b) - g > 35) & (np.abs(r - b) < 0.4 * np.maximum(r, b)))   # the background, and darker mixes of it (same magenta hue)
+# colour to alpha: every pixel is treated as (plant colour) mixed with (#FF00FF background). We solve for how much background is in it,
+# remove exactly that, and keep the plant colour underneath. So a black outline that was blended with magenta comes back black.
+M = np.array([255.0, 0.0, 255.0]); P = a.astype(float)
+ch = np.stack([np.where(P[..., 0] < 255, (255 - P[..., 0]) / 255, 0), np.where(P[..., 1] > 0, P[..., 1] / 255, 0), np.where(P[..., 2] < 255, (255 - P[..., 2]) / 255, 0)], axis=-1)
+alpha = ch.max(axis=-1)
+plant = np.clip((P - M) / np.maximum(alpha[..., None], 1e-3) + M, 0, 255)
+magenta = alpha < 0.5
+band = ndi.binary_dilation(magenta, iterations=3) & ~magenta      # only pixels right next to the background carry a mix; the inside of the plant is left exactly as drawn
+a = np.where(band[..., None], plant, a).astype(int)
+r, g, b = a[..., 0], a[..., 1], a[..., 2]
 fg = ~magenta
 fg[:, :165] = False; fg[165:, :] = False                   # the label and only the top row
 lab, k = ndi.label(ndi.binary_dilation(fg, iterations=7))

@@ -66,13 +66,31 @@
   // while its pot still has moisture. So every zone has one best interval, which is 3 divided by how fast it dries (dry 3 days, wet 1 day, shade 2 days).
   // Too far apart and pots go thirsty. Too close and the soil is still damp when the water comes again, which invites pests. The player works it out.
   var CAP = 3, IRR = { dry: { name: 'Dry zone', evap: 1 }, wet: { name: 'Wet zone', evap: 3 }, shade: { name: 'Shade house', evap: 1.5 } };
-  var TANK_COST = 120, PIPES_COST = 250, SPRAY_COST = 8, SPRAY_HIGH = 3, HAND_GOAL = N.HAND_GOAL = 30;
-  // the spray ticket: an achievement. Beat enough weeds with hand tools only (by hand, loppers, silky saw, pole snips) and the zone spray unlocks.
-  async function countHand(res) {
-    if (!res || !res.hand) return; var st = S.stats; st.hand = (st.hand || 0) + 1;
-    if (S.sprayTicket) return;
-    if (st.hand >= HAND_GOAL) { S.sprayTicket = true; N.audio.play('win'); await ui.say(['Spray ticket earned! ' + HAND_GOAL + ' weeds beaten with hand tools.', 'You have shown you can handle a site the careful way, so you can use the zone spray in the nursery now. Tap the water tank once the irrigation is in.']); }
-    else if (st.hand % 10 === 0) ui.toast('Hand weeding: ' + st.hand + ' of ' + HAND_GOAL + '. Keep going for your spray ticket.', 3000);
+  var TANK_COST = 120, PIPES_COST = 250, SPRAY_COST = 8, SPRAY_HIGH = 3;
+  // spray tickets: one per irrigation zone, each earned by a different kind of weeding (an achievement, no quiz). A weed counts when the right tools were used in the fight.
+  // Clearing a restoration zone in one go counts as 1 for the wet zone.
+  var TICKETS = {
+    dry: { goal: 30, how: 'weeds beaten with hand tools only (by hand, loppers, silky saw, pole snips)' },
+    wet: { goal: 50, how: 'weeds beaten with the weed eater, baking soda or cut and paste gel (clearing a restoration zone counts as 1)' },
+    shade: { goal: 80, how: 'weeds beaten with the loppers or the silky saw' } };
+  N.TICKETS = TICKETS;
+  function tix() {   // the tickets earned, with older saves carried over (the first version had a single ticket that became the dry zone one)
+    if (!S.tickets) S.tickets = { dry: !!S.sprayTicket, wet: false, shade: false };
+    if (!S.stats.cnt) S.stats.cnt = { dry: S.stats.hand || 0, wet: 0, shade: 0 };
+    return S.tickets;
+  }
+  N.tix = function () { return S ? tix() : {}; };
+  async function bumpTicket(z, n) {
+    var t = tix(), c = S.stats.cnt, tk = TICKETS[z]; if (t[z]) return;
+    c[z] = (c[z] || 0) + n;
+    if (c[z] >= tk.goal) { t[z] = true; N.audio.play('win'); await ui.say([IRR[z].name + ' spray ticket earned! ' + tk.goal + ' ' + tk.how + '.', 'You can use the ' + IRR[z].name.toLowerCase() + ' spray now. Tap the water tank once the irrigation is in.']); }
+    else if (c[z] % 10 === 0) ui.toast(IRR[z].name + ' spray ticket: ' + c[z] + ' of ' + tk.goal + '.', 3000);
+  }
+  async function countWeeds(res) {
+    if (!res || !res.uses) return; var u = res.uses;
+    if (res.hand) await bumpTicket('dry', 1);
+    if (u.weed_eater || u.baking_soda || u.gel) await bumpTicket('wet', 1);
+    if (u.loppers || u.silky_saw) await bumpTicket('shade', 1);
   }
   function irrDefaults() { return { tank: false, pipes: false, every: { dry: 0, wet: 0, shade: 0 }, cnt: { dry: 0, wet: 0, shade: 0 }, last: {} }; }
   function irrState() { return S.irr || (S.irr = irrDefaults()); }
@@ -109,7 +127,7 @@
     var items = [{ header: 'Water each zone every...' }];
     zones.forEach(function (z) { var ev = q.every[z]; items.push({ value: 'set:' + z, label: IRR[z].name + ': ' + (ev ? 'every ' + (ev > 1 ? ev + ' days' : 'day') : 'off'), sub: readingText(z), icon: 'gen/drop' }); });
     items.push({ header: 'Spray the whole zone ($' + SPRAY_COST + ')' });
-    here.forEach(function (z) { var n = sickPots(z).length; items.push({ value: 'spray:' + z, label: IRR[z].name + (n ? ': ' + n + ' sick' : ': nothing to treat'), sub: !S.sprayTicket ? 'Locked. Beat ' + HAND_GOAL + ' weeds with hand tools to earn your spray ticket (' + Math.min(HAND_GOAL, S.stats.hand || 0) + ' so far).' : (n ? 'One go clears mildew and flies and keeps them off for a few nights.' : 'No mildew or flies in this zone.'), icon: 'ui/tool_spray_bottle', disabled: !S.sprayTicket || !n || (S.money | 0) < SPRAY_COST }); });
+    here.forEach(function (z) { var n = sickPots(z).length, ok = tix()[z], tk = TICKETS[z]; items.push({ value: 'spray:' + z, label: IRR[z].name + (n ? ': ' + n + ' sick' : ': nothing to treat'), sub: !ok ? 'Locked. Earn this zone\'s spray ticket: ' + tk.goal + ' ' + tk.how + ' (' + Math.min(tk.goal, S.stats.cnt[z] || 0) + ' so far).' : (n ? 'One go clears mildew and flies and keeps them off for a few nights.' : 'No mildew or flies in this zone.'), icon: 'ui/tool_spray_bottle', disabled: !ok || !n || (S.money | 0) < SPRAY_COST }); });
     var ch = await ui.choose('Irrigation controller', 'Each zone dries out at its own speed. Watch what the pots do and find the best gap.', items);
     if (!ch) return;
     var z = ch.split(':')[1];
@@ -838,7 +856,7 @@
     var res = await N.startBattle(e.enemy, { bg: bgFor() });
     if (res.result === 'faint') return; // you collapse; the pass-out takes over
     if (res.result === 'flee') { G.noEnc = 3; if (res.spread) spreadWeed(e, res.spread); return; }   // run away and it still spreads
-    e.dead = true; S.stats.weeds++; refreshOcc(); N.audio.play('good'); await countHand(res);
+    e.dead = true; S.stats.weeds++; refreshOcc(); N.audio.play('good'); await countWeeds(res);
     if (e.id === 'tutWeed') { setStage(2); await ui.say(['Nice work! Now head through the gate at the top of the nursery.', 'Somewhere in the ngahere a seed is waiting. Find it and bring it back.']); }
     if (res.spread) spreadWeed(e, res.spread);
   }
@@ -911,7 +929,7 @@
       var en = N.ENEMIES[p.prob], res = await N.startBattle(p.prob, { bg: bgFor(), host: p.seed, hostKey: potKey(p) });
       if (res.result === 'faint' || res.result === 'flee') return;
       var was = p.prob; p.prob = null; if (en.kind === 'weed') S.stats.weeds++; else S.stats.pests++;
-      N.audio.play('good'); await countHand(res);
+      N.audio.play('good'); await countWeeds(res);
       if (res.spread) spreadPots(e.slot, was, res.spread);
       return;
     }
@@ -1597,6 +1615,7 @@
     var z = curZone(), c = z.st; N.spend(how === 'eater' ? 3 : 1); N.passTime(how === 'eater' ? 45 : 70); c.prepped = true;
     c.cells.forEach(function (cell) { if (cell.st === 'weedy') cell.st = 'cleared'; });
     N.audio.play('good');
+    await bumpTicket('wet', 1);   // a restoration zone cleared in one go counts as 1 towards the wet zone ticket
     await ui.say(['You clear every patch in one go.', z === ZONES.wet ? 'Now plant the edge and shelter plants first: pūrei, tī kōuka, harakeke and mānuka. Mulch and traps help, and the weeds will creep back every night.' : 'Now plant your pioneers first: mānuka, kānuka, harakeke and hukihuki. Mulch and traps help, and the weeds will creep back every night.']);
   }
   async function doRelease() {
@@ -1662,9 +1681,9 @@
       { value: 'money', label: 'Selling: give $1000', sub: 'For testing the order board.' },
       { value: 'irr', label: 'Nursery: buy the tank and irrigation', sub: 'Sets the dials to dry 3, wet 1, shade 2 days.' },
       { value: 'irrsick', label: 'Nursery: give every zone mildew and flies', sub: 'For testing the zone spray.' },
-      { value: 'ticketreset', label: 'Spray ticket: take it away (see it locked)', sub: 'Resets the hand weed count to 0 and locks the zone spray.' },
-      { value: 'ticket29', label: 'Spray ticket: set to 29 of 30', sub: 'Locked, and the next hand tool weed earns it.' },
-      { value: 'ticketgive', label: 'Spray ticket: give it', sub: 'Unlocks the zone spray straight away.' },
+      { value: 'ticketreset', label: 'Spray tickets: take them all away (see them locked)', sub: 'Resets every count to 0 and locks all three zone sprays.' },
+      { value: 'ticket29', label: 'Spray tickets: every zone one weed short', sub: 'Dry 29 of 30, wet 49 of 50, shade 79 of 80. The next right-tool weed earns each.' },
+      { value: 'ticketgive', label: 'Spray tickets: give all three', sub: 'Unlocks every zone spray straight away.' },
       { value: 'weedpots', label: 'Nursery: put weeds on a few pots', sub: 'Moss on up to 4 pots, to beat by hand and watch the count.' },
       { value: 'irrnight', label: 'Nursery: run a night now', sub: 'Shows the morning report. Skips the day clock.' },
       { value: 'sellplants', label: 'Selling: fill the nursery with grown plants', sub: 'Twelve germinated seedlings, mixed rarity, ready to sell.' },
@@ -1773,9 +1792,9 @@
       }
       if (v === 'money') { S.money = (S.money | 0) + 1000; ui.hud(); ui.toast('+$1000', 1800); }
       if (v === 'irr') { var iq = irrState(); iq.tank = iq.pipes = true; iq.every = { dry: 3, wet: 1, shade: 2 }; iq.cnt = { dry: 0, wet: 0, shade: 0 }; refreshOcc(); ui.toast('Tank and irrigation in. Dials: dry 3, wet 1, shade 2.', 2400); return; }
-      if (v === 'ticketreset') { S.sprayTicket = false; S.stats.hand = 0; ui.toast('Spray ticket removed. Hand weeds: 0 of ' + HAND_GOAL + '. The zone spray is locked.', 2600); return; }
-      if (v === 'ticket29') { S.sprayTicket = false; S.stats.hand = HAND_GOAL - 1; ui.toast('Hand weeds: ' + (HAND_GOAL - 1) + ' of ' + HAND_GOAL + '. Beat one more with a hand tool.', 2600); return; }
-      if (v === 'ticketgive') { S.sprayTicket = true; S.stats.hand = Math.max(S.stats.hand || 0, HAND_GOAL); ui.toast('Spray ticket given. The zone spray is unlocked.', 2400); return; }
+      if (v === 'ticketreset') { S.sprayTicket = false; S.tickets = { dry: false, wet: false, shade: false }; S.stats.hand = 0; S.stats.cnt = { dry: 0, wet: 0, shade: 0 }; ui.toast('All three spray tickets removed. The zone sprays are locked.', 2600); return; }
+      if (v === 'ticket29') { tix(); ['dry', 'wet', 'shade'].forEach(function (z) { S.tickets[z] = false; S.stats.cnt[z] = TICKETS[z].goal - 1; }); ui.toast('Every ticket is one weed short. Beat one with the right tool for each zone.', 3000); return; }
+      if (v === 'ticketgive') { tix(); ['dry', 'wet', 'shade'].forEach(function (z) { S.tickets[z] = true; S.stats.cnt[z] = Math.max(S.stats.cnt[z] || 0, TICKETS[z].goal); }); ui.toast('All three spray tickets given.', 2400); return; }
       if (v === 'weedpots') { var wn = 0; S.pots.forEach(function (p, i) { if (wn >= 4 || !potVisible(i) || i >= 12 || p.prob) return; if (!p.seed) { p.seed = 'manuka'; p.prog = 0; p.germ = false; p.hp = 3; } p.prob = 'moss'; wn++; }); ui.toast(wn + ' pots have moss now. Tap one and pick Peel by hand.', 2800); return; }
       if (v === 'irrsick') { S.pots.forEach(function (p, i) { if (potVisible(i) && !p.seed) { p.seed = 'manuka'; p.prog = 0; p.germ = false; } if (potVisible(i) && p.seed && !p.prob) p.prob = (i % 2 ? 'powdery_mildew' : 'sciarid_fly'); }); ui.toast('Pots are sick.', 1800); return; }
       if (v === 'irrnight') { var rr = processNight(); ui.say(rr.length ? rr.join('\n\n') : 'A quiet night.'); return; }
@@ -1809,7 +1828,7 @@
       ui.hud();
     });
   }
-  G.processNight = processNight; G.countHand = countHand; G.night = night; G.newDay = newDay; G.getHunt = function () { return HUNT; }; G.placeCritters = placeCritters; G.hitEnt = hitEnt; G.approach = approach; G.walkToCell = walkToCell; // used by the automated playthrough tests
+  G.processNight = processNight; G.countWeeds = countWeeds; G.bumpTicket = bumpTicket; G.night = night; G.newDay = newDay; G.getHunt = function () { return HUNT; }; G.placeCritters = placeCritters; G.hitEnt = hitEnt; G.approach = approach; G.walkToCell = walkToCell; // used by the automated playthrough tests
   var last = 0;
   function frame(ts) {
     requestAnimationFrame(frame);

@@ -958,8 +958,7 @@
       c.bossDone = true; N.audio.scene('ngahere'); N.audio.play('win'); ui.hud();
       await ui.fade('The wetland is quiet.\nThen the korimako starts up.', function () { return N.sleep(600); });
       await ui.say(['The Stoat Queen is caught, and the stoats are gone. The birds have the wetland to themselves again.', 'Level two of the restoration is done. Well done, ' + S.name + '. The ngahere has never looked better.']);
-      await ui.fade('Years later...', function () { applyWetTransform(); return N.sleep(900); });
-      await ui.say(['The wetland has grown up into a swamp forest. Every plant you put in the ground is now a tree or a tussock, and the birds have found it.', 'Trees you planted will keep appearing among them. Shake them for seed.']);
+      await playWetTransform();
       N.save();
     } finally { G.busy = false; }
   }
@@ -1188,8 +1187,7 @@
     if (cur.length) pages.push(cur.join('\n'));
     await ui.say(pages);
     if (grow) {
-      await ui.fade('Years later...', function () { applyTransform(); return N.sleep(900); });
-      await ui.say(['The restoration plot has grown up into a forest. Every plant you put in the ground is now a tree or a shrub, and the birds have found it.', 'There is a new doorway on the east side. Beyond it is the awa, a stream and wetland. New critters live there, and so do stoats and feral cats.']);
+      await playPlotTransform();
     }
     if (S.stage === 7) {
       setStage(8);
@@ -1339,6 +1337,14 @@
     var keep = G.map && G.map.id === mapId; G.maps[mapId] = wet ? N.buildWet() : N.buildPlot(); if (!wet) hookCritters(G.maps[mapId]);
     if (keep) G.map = G.maps[mapId];
     refreshOcc(); if (!wet) placeCritters2();
+  }
+  async function playPlotTransform() {
+    await ui.fade('Years later...', function () { applyTransform(); return N.sleep(900); });
+    await ui.say(['The restoration plot has grown up into a forest. Every plant you put in the ground is now a tree or a shrub, and the birds have found it.', 'There is a new doorway on the east side. Beyond it is the awa, a stream and wetland. New critters live there, and so do stoats and feral cats.']);
+  }
+  async function playWetTransform() {
+    await ui.fade('Years later...', function () { applyWetTransform(); return N.sleep(900); });
+    await ui.say(['The wetland has grown up into a swamp forest. Every plant you put in the ground is now a tree or a tussock, and the birds have found it.', 'Trees you planted will keep appearing among them. Shake them for seed.']);
   }
   // the wetland grows up once the Stoat Queen is beaten: the planting grid goes and both banks become swamp forest
   function applyWetTransform() {
@@ -1543,10 +1549,12 @@
       { value: 'c2fill', label: 'Chapter 2: fill and finish the plot', sub: 'All 16 cells planted and grown. Shows the finished look.' },
       { value: 'c2shade', label: 'Chapter 2: go to the shade house', sub: 'Unlocks chapter 2 and walks you into the shade house.' },
       { header: 'Chapter 2: the forest and the awa' },
+      { value: 'tfplot', label: 'Play the restoration plot transformation', sub: 'A fully planted, weed free plot, then the Years later scene and the forest.' },
       { value: 'c2grow', label: 'Chapter 2: finish the plot and grow the forest', sub: 'Fills the plot, makes it weed free, then knock off to see the transformation.' },
       { value: 'c2awa', label: 'Chapter 2: go to the awa', sub: 'Transforms the plot if needed and walks you into the awa.' },
       { value: 'c2crit', label: 'Chapter 2: spot the four new critters' },
       { header: 'Level 2: the wetland zone' },
+      { value: 'tfwet', label: 'Play the wetland transformation', sub: 'A fully planted wetland, then the Years later scene and the swamp forest.' },
       { value: 'wetland', label: 'Wetland: go to the wetland zone', sub: 'Opens it, gives you the ute and the wetland seeds, and takes you there.' },
       { value: 'wetforest', label: 'Wetland: turn it into a swamp forest now', sub: 'Plants the zone, defeats the Queen and grows the forest, with some of your trees already up.' },
       { value: 'queen', label: 'Wetland: finish the zone and face the Stoat Queen puzzle', sub: 'Marks the wetland restored and puts you by her lair, for the puzzle boards.' },
@@ -1597,6 +1605,23 @@
         ['weed_eater', 'spray_bottle', 'silky_saw', 'loppers', 'pole_snips'].forEach(function (t) { S.tools[t] = true; }); S.energy = S.maxEnergy;
         G.map = G.maps.wet; S.map = 'wet'; N.audio.scene('ngahere'); G.player.x = 3 * T + 16; G.player.y = 4 * T + 28; G.player.path = []; G.noEnc = 999; ui.hud();
         ui.toast('At the wetland zone. Beat the three weeds, then use the planning table.', 3500);
+      }
+      if (v === 'tfplot' || v === 'tfwet') {
+        S.won = true; S.stage = Math.max(S.stage, 8); S.potsOut = true; S.ride = 'ute'; var ctf = c2(); ctf.unlocked = true; refreshOcc();
+        if (v === 'tfplot') {
+          ctf.transformed = false; ctf.prepped = true; ctf.done = true; ctf.grove = [];
+          var ordp = []; N.C2.stages.forEach(function (st) { st.species.forEach(function (id) { ordp.push(id); }); });
+          ctf.cells.forEach(function (cell, i) { cell.st = 'planted'; cell.sp = ordp[i]; cell.nights = 9; cell.weed = 0; cell.hp = 3; cell.mulch = true; S.got[ordp[i]] = true; });
+          G.maps.plot = N.buildPlot(); hookCritters(G.maps.plot); refreshOcc();
+          G.map = G.maps.plot; S.map = 'plot'; G.player.x = 3 * T + 16; G.player.y = 9 * T + 28; G.player.path = [];
+          G.noEnc = 999; ui.hud(); playPlotTransform();
+        } else {
+          if (!ctf.transformed) applyTransform();
+          var ctw = c3(); ctw.unlocked = true; ctw.transformed = false; ctw.prepped = true; ctw.done = true; ctw.bossDone = true; ctw.boards = 3; ctw.grove = [];
+          ['purei', 'tikouka', 'harakeke', 'manuka', 'astelia', 'hukihuki', 'kahikatea', 'pukatea'].forEach(function (id, i) { var cell = ctw.cells[i]; cell.st = 'planted'; cell.sp = id; cell.nights = 9; cell.weed = 0; cell.hp = 3; S.got[id] = true; });
+          G.maps.wet = N.buildWet(); refreshOcc(); G.map = G.maps.wet; S.map = 'wet'; G.player.x = 3 * T + 16; G.player.y = 4 * T + 28; G.player.path = [];
+          G.noEnc = 999; ui.hud(); playWetTransform();
+        }
       }
       if (v === 'wetforest') {
         S.won = true; S.stage = Math.max(S.stage, 8); S.potsOut = true; S.ride = 'ute'; var cwf = c2(); cwf.unlocked = true; if (!cwf.transformed) applyTransform();

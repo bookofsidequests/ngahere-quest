@@ -160,3 +160,5 @@ The debug menu (`?debug`) is grouped by stage: Chapter 1, Selling and vehicles, 
 ### The wetland grows up
 
 After the third hunt is won (`S.c3.bossDone`) a "Years later..." scene turns the wetland zone into swamp forest (`S.c3.transformed`, `applyWetTransform`): the planting grid, traps and planning table go, both banks become dense forest with a trail along each, and the lair stays. Each morning a planted species can appear as a seed tree among them (`growGrove(ZONES.wet)`, saved in `S.c3.grove`), the same as the dry plot. Debug: "Wetland: turn it into a swamp forest now".
+
+Debug menu also has "Play the restoration plot transformation" and "Play the wetland transformation": each sets up a fully planted, weed free zone and plays the Years later scene so you can watch it without grinding. The scenes are `playPlotTransform` and `playWetTransform` in game.js, shared with the real game.

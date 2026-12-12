@@ -863,16 +863,24 @@
   }
 
   // ---- the Rat King ----
-  // the level 2 boss: the Stoat Queen, once the wetland zone is fully restored
+  // the level 2 boss: the Stoat Queen, once the wetland zone is fully restored. It is a herding puzzle on three boards (see puzzle.js).
   async function tapQueen() {
     var c = c3(); if (!c.done) return;
     if (c.bossDone) { await ui.say(['The lair is quiet. A very small, very tired voice mutters from the reeds.', '"Go away. I am recovering my strength."']); return; }
-    await ui.say(['The reeds part. Something long, sleek and extremely unimpressed steps out.', 'The Stoat Queen. Crown of twigs, red cape, a pack of stoats at her heels. She has been eating the birds of this wetland for years.', '"You planted my swamp. You pulled my willows. Now you will leave."'], { pic: 'bosses/stoat_queen_portrait' });
-    var res = await N.startBattle('stoat_queen', { bg: 'tiles/forest_floor' });
-    if (res.result !== 'win') return;
+    var bi = c.boards || 0;
+    var intros = [
+      ['The reeds rustle. Stoats, a whole pack of them, slinking along the bank towards the nests.', 'You cannot fight a pack like that. But stoats follow their noses. Lead them into the tunnel traps with lures.'],
+      ['The pack is back, and the feral cat has come for the eggs too.', 'The cat ignores lures and climbs fences. Use the dog to push her where you want her.'],
+      ['The Stoat Queen steps out of the reeds. Crown of twigs, red cape, sharp eyes.', '"You planted my swamp. You pulled my willows. Now you will leave."', 'She is clever and wary. She will not walk into a tunnel while her pack is free, and she is suspicious of any lure beside one. Catch the pack first.']
+    ];
+    await ui.say(intros[bi], bi === 2 ? { pic: 'bosses/stoat_queen_portrait' } : undefined);
+    var r = await N.startPuzzle(bi);
+    if (r !== 'win') return;
+    c.boards = bi + 1; N.audio.play('good');
+    if (c.boards < 3) { await ui.say(bi === 0 ? 'Every stoat in the pack is caught. But something bigger is stirring in the reeds. Tap the lair again.' : 'Pack and cat are both dealt with. One more to go: the Stoat Queen herself. Tap the lair again.'); N.save(); return; }
     c.bossDone = true; N.audio.scene('ngahere'); N.audio.play('win'); ui.hud();
     await ui.fade('The wetland is quiet.\nThen the korimako starts up.', function () { return N.sleep(600); });
-    await ui.say(['Level two of the restoration is done. The wetland is back, the birds are safe, and the Stoat Queen is recovering somewhere far from here.', 'Well done, ' + S.name + '. The ngahere has never looked better.']);
+    await ui.say(['The Stoat Queen is caught, and the stoats are gone. The birds have the wetland to themselves again.', 'Level two of the restoration is done. Well done, ' + S.name + '. The ngahere has never looked better.']);
     N.save();
   }
   async function tapDen() {
@@ -1403,7 +1411,7 @@
       { value: 'c2awa', label: 'Chapter 2: go to the awa', sub: 'Transforms the plot if needed and walks you into the awa.' },
       { value: 'c2crit', label: 'Chapter 2: spot the four new critters' },
       { value: 'wetland', label: 'Wetland: go to the wetland zone', sub: 'Opens it, gives you the ute and the wetland seeds, and takes you there.' },
-      { value: 'queen', label: 'Wetland: finish the zone and face the Stoat Queen', sub: 'Marks the wetland restored and puts you by her lair.' },
+      { value: 'queen', label: 'Wetland: finish the zone and face the Stoat Queen puzzle', sub: 'Marks the wetland restored and puts you by her lair, for the puzzle boards.' },
       { value: 'money', label: 'Selling: give $1000', sub: 'For testing the order board.' },
       { value: 'sellplants', label: 'Selling: fill the nursery with grown plants', sub: 'Twelve germinated seedlings, mixed rarity, ready to sell.' },
       { value: 'ebike', label: 'Vehicles: get the e-bike', sub: 'Adds the Ride button. Opens chapter 2 if the Rat King is beaten.' },
@@ -1456,7 +1464,7 @@
         ui.toast('At the wetland zone. Beat the three weeds, then use the planning table.', 3500);
       }
       if (v === 'queen') {
-        S.won = true; S.stage = Math.max(S.stage, 8); S.potsOut = true; S.ride = 'ute'; var cq = c2(); cq.unlocked = true; if (!cq.transformed) applyTransform(); var c3q = c3(); c3q.unlocked = true; c3q.done = true; c3q.bossDone = false;
+        S.won = true; S.stage = Math.max(S.stage, 8); S.potsOut = true; S.ride = 'ute'; var cq = c2(); cq.unlocked = true; if (!cq.transformed) applyTransform(); var c3q = c3(); c3q.unlocked = true; c3q.done = true; c3q.bossDone = false; c3q.boards = 0;
         ['weed_eater', 'spray_bottle', 'silky_saw', 'loppers', 'pole_snips'].forEach(function (t) { S.tools[t] = true; }); S.energy = S.maxEnergy; S.snacks = 3; refreshOcc();
         G.map = G.maps.wet; S.map = 'wet'; N.audio.scene('ngahere'); G.player.x = 20 * T + 16; G.player.y = 6 * T + 28; G.player.path = []; G.noEnc = 999; ui.hud();
         ui.toast('The wetland is done. Tap the lair at the top right to face the Stoat Queen.', 3800);

@@ -110,6 +110,11 @@
       R(g, '#5a3a1c', 13, 14, 4, 26); R(g, '#2a1c10', 2, 2, 26, 20); R(g, '#c9a15b', 3, 3, 24, 18); R(g, '#a87c3c', 3, 11, 24, 2);
       R(g, '#2a1c10', 11, 6, 8, 8); R(g, '#f1c232', 12, 7, 6, 6); R(g, '#b8860b', 14, 8, 2, 4);
     });
+    // puzzle pieces for the Stoat Queen board (placeholders): a lure (stolen egg), a tunnel trap, a nest of eggs, the dog
+    I['gen/lure'] = mk(24, 24, function (g) { g.fillStyle = '#f4ecd8'; g.beginPath(); g.ellipse(12, 13, 7, 9, 0, 0, 7); g.fill(); g.strokeStyle = '#7a6a48'; g.lineWidth = 2; g.stroke(); R(g, '#c9b88a', 9, 9, 3, 3); R(g, '#d6402a', 14, 18, 3, 3); });
+    I['gen/tunnel'] = mk(32, 32, function (g) { R(g, '#5a3a1c', 3, 8, 26, 18); R(g, '#7a5430', 3, 8, 26, 4); R(g, '#1a1008', 8, 13, 16, 13); R(g, '#c9a15b', 14, 6, 4, 3); R(g, '#9aa0a8', 5, 25, 22, 3); });
+    I['gen/nest'] = mk(32, 32, function (g) { g.fillStyle = '#8a6a3a'; g.beginPath(); g.ellipse(16, 20, 13, 7, 0, 0, 7); g.fill(); g.fillStyle = '#5a3a1c'; g.beginPath(); g.ellipse(16, 20, 9, 4, 0, 0, 7); g.fill(); [[10, 15], [16, 13], [22, 15]].forEach(function (e) { g.fillStyle = '#f4ecd8'; g.beginPath(); g.ellipse(e[0], e[1], 3.5, 4.5, 0, 0, 7); g.fill(); }); });
+    I['gen/dog'] = mk(32, 28, function (g) { R(g, '#8a5a2a', 6, 8, 18, 10); R(g, '#8a5a2a', 22, 4, 8, 8); R(g, '#3a2410', 28, 6, 3, 3); R(g, '#6a4220', 5, 17, 4, 8); R(g, '#6a4220', 19, 17, 4, 8); R(g, '#8a5a2a', 2, 6, 5, 3); R(g, '#f4e8c8', 24, 10, 4, 3); });
     I['gen/glow'] = mk(64, 24, function (g) {
       var gr = g.createRadialGradient(32, 12, 2, 32, 12, 30); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
       g.save(); g.scale(1, 0.4); g.fillStyle = gr; g.fillRect(0, 0, 64, 60); g.restore();

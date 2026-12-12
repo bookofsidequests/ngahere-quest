@@ -289,6 +289,7 @@
     if (p.water > 0 && !p.germ) drawImg('gen/drop', e.x + 16, e.y - 36, false);
     if (p.seed && p.hp < 3) { var hh = N.IMG['gen/heart']; for (var hi = 0; hi < p.hp; hi++) g.drawImage(hh, Math.round(e.x - p.hp * 6 + hi * 12 - G.cam.x), Math.round(e.y - 70 - G.cam.y)); }
   }
+  var WALK_FPS_MUL = 1.4;   // walk frames per second = 9 * this (was 18, felt too quick)
   function drawPlayer() {
     var p = G.player;
     if (G.riding && S.ride) {   // the ute or e-bike replaces the walking sprite; front and back views have no frames
@@ -296,7 +297,7 @@
       if (N.IMG[vk]) { drawImg(vk, p.x, p.y, false); return; }
     }
     var frames = { up: 'up', down: 'down', left: 'left', right: 'right' };
-    var f = p.moving ? Math.floor(p.anim * 2) % 8 : 0;   // 8-frame walk cycle, same pace as the old 4 frames
+    var f = p.moving ? Math.floor(p.anim * WALK_FPS_MUL) % 8 : 0;   // 8-frame walk cycle; WALK_FPS_MUL tunes the cadence (p.anim runs at 9/s)
     drawImg('characters/ranger/' + frames[p.dir] + '_walk_' + f, p.x, p.y, false);
   }
   function drawFollower() {

@@ -40,6 +40,14 @@ window.NQ = window.NQ || {};
     { id: 'kotukutuku', maori: 'Kōtukutuku', common: 'Tree fuchsia', tier: 'rare', latin: 'Fuchsia excorticata', src: 'ground', shade: true, strict: false, where: 'A damp spot at the forest edge.' }
   ];
   N.SEEDS2.forEach(function (s) { s.sprite = 'seedlings/' + s.id; N.seed[s.id] = s; });
+  // Chapter 3 wetland seeds, found in the awa (pictures are placeholders until the real art arrives). wet: true keeps them out of the dry restoration plot.
+  N.SEEDS3 = [
+    { id: 'purei', maori: 'Pūrei', common: 'Swamp sedge', tier: 'common', latin: 'Carex secta', src: 'tree', wet: true, where: 'Shake the big sedge tussocks along the stream in the awa.' },
+    { id: 'tikouka', maori: 'Tī kōuka', common: 'Cabbage tree', tier: 'common', latin: 'Cordyline australis', src: 'tree', wet: true, where: 'A cabbage tree stands on the bank in the awa. Shake it.' },
+    { id: 'astelia', maori: 'Swamp astelia', common: 'Swamp astelia', tier: 'rare', latin: 'Astelia grandis', src: 'ground', wet: true, where: 'Berries in the shady clumps by the awa. They grow back.' },
+    { id: 'kahikatea', maori: 'Kahikatea', common: 'White pine', tier: 'ultra', latin: 'Dacrycarpus dacrydioides', src: 'tree', wet: true, tool: 'pole_snips', where: 'A giant on the far bank of the awa. The cones are far too high to shake. You will need a long reach.' }
+  ];
+  N.SEEDS3.forEach(function (s) { s.sprite = 'seedlings/' + s.id; N.seed[s.id] = s; });
   // the sprite a planted-out plant grows into (trees are the big seed trees, the rest are the planted shrubs)
   var TREE_IDS = ['kauri', 'kowhai', 'miro', 'pukatea', 'tanekaha', 'titoki'];
   N.matureKey = function (id) { var s = N.seed[id]; return s && s.mature ? s.mature : (TREE_IDS.indexOf(id) >= 0 ? 'objects/tree_' + id + '_0' : 'seedlings/' + id + '_ground'); };
@@ -90,6 +98,7 @@ window.NQ = window.NQ || {};
   N.ACTIONS = {
     weed_eater: { label: 'Weed eater', icon: 'ui/tool_weed_eater', tool: true },
     silky_saw: { label: 'Silky saw', icon: 'ui/tool_silky_saw', tool: true },
+    pole_snips: { label: 'Pole snips', icon: 'ui/tool_pole_snips', tool: true },
     loppers: { label: 'Loppers', icon: 'ui/tool_loppers', tool: true },
     spray_bottle: { label: 'Spray bottle', icon: 'ui/tool_spray_bottle', tool: true },
     gel: { label: 'Cut and paste gel', icon: 'ui/tool_gel', tool: true },

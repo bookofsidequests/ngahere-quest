@@ -624,7 +624,8 @@
     silky_saw: 'Silky saw. For woody weeds like privet and barberry.',
     loppers: 'Loppers. For woolly nightshade and vines like moth plant.',
     weed_eater: 'Weed eater. Loud. Careful: on some weeds it only makes things worse.',
-    gel: 'Cut and paste gel. Precise and tidy. Great for climbing asparagus.'
+    gel: 'Cut and paste gel. Precise and tidy. Great for climbing asparagus.',
+    pole_snips: 'Pole snips. A long pole with a cutter on top. For snipping cones and seed heads from tall trees, like kahikatea.'
   };
   async function interact(e) {
     if (G.busy || ui.blocking) return;
@@ -681,6 +682,7 @@
   }
   async function shakeTree(e) {
     var sd = N.seed[e.seed];
+    if (sd.tool && !S.tools[sd.tool]) { ui.toast('The ' + sd.maori + ' cones are far too high to reach. You need a long pole with a cutter.', 3600); return; }
     if (S.got[e.seed] && !S.won) { ui.toast('You already have a ' + sd.maori + ' seed. Let the tree rest.'); return; }   // after the Rat King seeds are renewable
     if (e.shaken) { ui.toast('This tree has nothing more today. Try again after you knock off work.'); return; }
     e.shaken = true; e.shakeT = 0.001; S.stats.shakes++; N.audio.play('hit'); N.spend(1);
@@ -1093,10 +1095,10 @@
   }
   function newDay() {
     // trees can be shaken again
-    G.maps.ngahere.ents.forEach(function (e) {
+    ['ngahere', 'awa'].forEach(function (mid) { if (G.maps[mid]) G.maps[mid].ents.forEach(function (e) {
       if (e.type === 'tree') e.shaken = false;
       if (S.won && e.type === 'pickup' && e.kind === 'seed' && e.dead && e.id !== 'tutSeed' && Math.random() < 0.4) e.dead = false;   // after the Rat King the forest floor grows new seeds
-    });
+    }); });
     refreshOcc();
     S.soldToday = {}; growGrove(); S.clock = DAY_START; G.warn30 = G.warn10 = false;
     S.energy = S.maxEnergy; S.snacks = Math.max(S.snacks, 3); placeCritters(); placeCritters2(); spawnDaily(false); applyBuffEffects();
@@ -1268,6 +1270,7 @@
     var ok = unlockedStage(), items = [];
     S.pots.forEach(function (p, i) {
       if (!p.seed || !p.germ) return;
+      if (N.seed[p.seed].wet) { items.push({ value: i, label: N.seed[p.seed].maori + ' (' + N.seed[p.seed].common + ')', icon: N.seed[p.seed].sprite, disabled: true, sub: 'A wetland plant. It needs a wetland zone, not this dry plot.' }); return; }
       var sd = N.seed[p.seed], sn = stageOfSpecies(p.seed), locked = sn > ok, soft = !!p.shaded && !sd.shade && (p.hard || 0) < 2 || (i >= 12 && !sd.shade);
       items.push({ value: i, label: sd.maori + ' (' + sd.common + ')', icon: sd.sprite, disabled: locked || !!p.prob || soft,
         sub: 'Stage ' + sn + ': ' + N.C2.stages[sn - 1].name + (locked ? '. Locked until stage ' + (sn - 1) + ' is established.' : '') + (p.prob ? '. Fix the pot first.' : '') + (soft && !locked ? '. Still soft from the shade house, harden it off (' + Math.min(2, p.hard || 0) + '/2 nights).' : '') });

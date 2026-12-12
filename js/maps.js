@@ -426,12 +426,23 @@
     m.add(E('deco', 'awa/log2', 24, 3, { solid: true, cells: [[23, 3], [24, 3]] }));
     m.add(E('deco', 'awa/log', 10, 18, { solid: true, cells: [[9, 18], [10, 18]] }));
     [[5, 14], [20, 15], [27, 17], [12, 5], [28, 6]].forEach(function (p) { m.add(E('deco', ['awa/rock_big', 'awa/rocks_moss', 'awa/rocks_small'][(p[0] + p[1]) % 3], p[0], p[1], { solid: true })); });
+    // wetland seeds (chapter 3): tussocks and a cabbage tree to shake, berries to pick, a kahikatea that needs the pole snips
+    var wetSpots = [[6, 6], [21, 5], [5, 15], [26, 17], [9, 19], [24, 14], [27, 5], [11, 4]], wetTaken = {};
+    wetSpots.forEach(function (c) { wetTaken[c[0] + ',' + c[1]] = true; });
+    m.add(E('tree', 'seedlings/purei_ground', 6, 6, { id: 'tree_purei_a', seed: 'purei', mature: 'seedlings/purei_ground', solid: true, frame: 0 }));
+    m.add(E('tree', 'seedlings/purei_ground', 21, 5, { id: 'tree_purei_b', seed: 'purei', mature: 'seedlings/purei_ground', solid: true, frame: 0 }));
+    m.add(E('tree', 'seedlings/tikouka_ground', 5, 15, { id: 'tree_tikouka', seed: 'tikouka', mature: 'seedlings/tikouka_ground', solid: true, frame: 0 }));
+    m.add(E('pickup', 'objects/seed_pickup', 9, 19, { id: 'c3seed_astelia_a', kind: 'seed', seed: 'astelia' }));
+    m.add(E('pickup', 'objects/seed_pickup', 24, 14, { id: 'c3seed_astelia_b', kind: 'seed', seed: 'astelia' }));
+    m.add(E('tree', 'seedlings/kahikatea_ground', 27, 5, { id: 'tree_kahikatea', seed: 'kahikatea', mature: 'seedlings/kahikatea_ground', solid: true, frame: 0 }));
+    m.add(E('chest', 'objects/chest_closed', 11, 4, { id: 'chestC', solid: true, tool: 'pole_snips' }));
     // scenery
     var decor = ['awa/fern_big', 'awa/fern_small', 'awa/mushrooms', 'awa/leaf', 'awa/cattail_small', 'objects/toetoe', 'objects/tree_fern', 'awa/driftwood', 'objects/tree_small'];
     for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) {
       if (y >= 8 && y <= 11) continue;
       if (x >= 12 && x <= 18) continue;
       if (x <= 4 && y >= 14 && y <= 19) continue;
+      if (wetTaken[x + ',' + y]) continue;
       if (rnd() < 0.07) m.add(E('deco', decor[Math.floor(rnd() * decor.length)], x, y));
     }
     m.add(E('exit', null, 0, 16, { id: 'exit_w', cells: [[0, 15], [0, 16], [0, 17], [0, 18], [1, 15], [1, 16], [1, 17], [1, 18]], to: 'plot', spawn: [22, 9], dir: 'left' }));

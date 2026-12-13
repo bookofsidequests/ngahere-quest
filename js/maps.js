@@ -100,6 +100,11 @@
         slot++;
       }
     }
+    // bench steps (bought at the order board after irrigation): slots 20 to 27, shown only once the step is owned (see potVisible in game.js)
+    // step 1: two dry pots on the left above the bench, two wet pots on the right. Step 2: one more at each side of the old benches.
+    [[20, 3, 6], [21, 5, 6], [22, 12, 6], [23, 14, 6], [24, 1, 9], [25, 1, 12], [26, 18, 9], [27, 18, 12]].forEach(function (q) {
+      m.add(E('pot', 'seedlings/pot_empty', q[1], q[2], { id: 'pot' + q[0], slot: q[0], solid: true }));
+    });
     // irrigation (bought at the order board): a water tank by the shed and sprinkler heads between the benches
     var irrOn = function (k) { return function () { var q = N.S && N.S.irr; return !(q && q[k]); }; };
     m.add(E('tank', 'gen/watertank', 18, 8, { id: 'tank', solid: true, hidden: irrOn('tank') }));

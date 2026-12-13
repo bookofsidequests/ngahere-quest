@@ -172,3 +172,11 @@ After the Rat King you can sell plants and spend money at the order board. Two n
 - **Spray tickets (achievements):** each zone's spray is locked until you earn that zone's ticket by weeding. **Dry zone:** 30 weeds beaten with hand tools only (by hand, loppers, silky saw, pole snips). **Wet zone:** 50 weeds beaten with the weed eater, baking soda or cut and paste gel, and clearing a restoration zone in one go counts as 1. **Shade house:** 80 weeds beaten with the loppers or the silky saw. A battle can count towards more than one zone. Progress shows in the Guide and on the controller. Goals live in `TICKETS` in `js/game.js`, tickets in `S.tickets`, counts in `S.stats.cnt`.
 - When mildew or flies build up, the controller has a **Spray the whole zone** button ($8): a sweep with the spray bottle clears every sick pot in that zone and protects them for a few nights.
 - Hand watering still works and old saves are unaffected. Debug menu: "Nursery: buy the tank and irrigation", "give every zone mildew and flies", "run a night now".
+
+### More nursery pots (bench steps)
+
+Two steps at the order board, each needs irrigation first and step 2 needs step 1: **Bench step 1 ($150)** and **Bench step 2 ($300)**. Each adds four open nursery pots (two on the dry bench, two on the wet bench) for 20 in all, plus the 8 in the shade house. They sit on the same sprinklers as the rest of their bench, so a zone keeps one watering gap.
+
+- Pot slots 20 to 27 (`BENCH_STEPS`, `BENCH_ZONE` in `js/game.js`; positions in `N.buildNursery`). Slots 12 to 19 stay the shade house. `isShadeSlot(i)` replaces the old `i >= 12` checks. `S.benches` (0, 1 or 2) says how many steps are owned, and `ensurePots(28)` adds the blank pots lazily, so old saves load as before.
+- New pots are hardening off targets, rat and rabbit targets and sellable like the rest. Prices and the number of pots are by feel, so tune from play.
+- Debug menu: "Nursery: buy the tank, irrigation and both bench steps". Test: `tests/benches.js`.

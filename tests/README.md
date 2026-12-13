@@ -16,6 +16,7 @@ Needs `playwright` (`require('playwright')` must resolve). Screenshots go to `te
 | `walk.js` | Starts a game and walks, so the 8 frame ranger walk cycle runs |
 | `irrigation_rules.js` | The moisture rules: best gaps grow fully, too far apart goes thirsty, too close goes soggy |
 | `irrigation_ui.js` | Buy the tank and irrigation at the order board, set a dial, spray a zone (needs the dry ticket: the test sets it) |
+| `benches.js` | Bench steps: gating on irrigation, buying both steps, pot counts, zone moisture on the new pots, old 12 pot saves |
 | `spray_tickets.js` | The three spray tickets count and unlock, and the controller rows lock and unlock |
 | `debug_tickets.js` | The debug menu ticket shortcuts |
 | `pressure_messages.js` | The morning pest pressure line, locked and unlocked |

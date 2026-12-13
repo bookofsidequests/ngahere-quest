@@ -180,3 +180,7 @@ Two steps at the order board, each needs irrigation first and step 2 needs step 
 - Pot slots 20 to 27 (`BENCH_STEPS`, `BENCH_ZONE` in `js/game.js`; positions in `N.buildNursery`). Slots 12 to 19 stay the shade house. `isShadeSlot(i)` replaces the old `i >= 12` checks. `S.benches` (0, 1 or 2) says how many steps are owned, and `ensurePots(28)` adds the blank pots lazily, so old saves load as before.
 - New pots are hardening off targets, rat and rabbit targets and sellable like the rest. Prices and the number of pots are by feel, so tune from play.
 - Debug menu: "Nursery: buy the tank, irrigation and both bench steps". Test: `tests/benches.js`.
+
+### Updates signup (Google Sheet)
+
+`updates.html` is a small signup form (linked from `share.html`) that posts to a Google Apps Script web app, which appends the email to a private Google Sheet ("Ngahere Quest updates signups" in Sam's Drive). The script is `docs/mailing-list/apps_script.gs`: paste it into the Sheet's own script editor, deploy as a web app (Execute as me, access Anyone), and put the URL in `SIGNUP_URL` in `updates.html`. Until `SIGNUP_URL` is set the form says signups are not switched on. The Sheet id and every address stay out of the repo. Updates are sent by hand from the Sheet (bcc, with a way to be removed).

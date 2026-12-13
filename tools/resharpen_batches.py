@@ -47,7 +47,7 @@ def derive_shake(out, name):
             if old[0][y, :, 3].any():
                 best = min((-2, -1, 0, 1, 2), key=lambda dx: np.abs(np.roll(old[0][y], dx, axis=0) - old[k][y]).sum()); last = best
             res[y] = np.roll(new0[y], last, axis=0)
-        Image.fromarray(res).save(f'{out}/objects/tree_{name}_{k}.png')
+        R.fill_small_holes(Image.fromarray(res, 'RGBA'), 300).save(f'{out}/objects/tree_{name}_{k}.png')   # the nudged rows can leave a gap or two
 if __name__ == '__main__':
     batch = sys.argv[1]; out = sys.argv[2] if len(sys.argv) > 2 else 'assets'
     R.run(out, pairs(batch), 64, True)

@@ -21,6 +21,25 @@ def decontaminate(arr, band=2, margin=28):
     pale = edge & (lum(cur) > lum(ref) + margin)
     out = arr.copy(); out[pale, :3] = ref[pale]; return out
 
+def fill_source_holes(a):
+    """Some sources have see-through spots inside the picture (soft cut-out edges, specks). The old pipeline filled every enclosed hole, so do the same:
+    anything fully surrounded by the plant becomes opaque, coloured from the nearest solid pixel."""
+    op = a[..., 3] > 0; holes = ndi.binary_fill_holes(op) & ~op
+    if holes.any():
+        _, (iy, ix) = ndi.distance_transform_edt(~op, return_indices=True)
+        a = a.copy(); a[holes, :3] = a[..., :3][iy, ix][holes]; a[holes, 3] = 255
+    return a
+
+def fill_small_holes(S, maxpx=300):
+    """tidy up enclosed gaps that appear when a big image is shrunk"""
+    arr = np.array(S); op = arr[..., 3] > 0; h = ndi.binary_fill_holes(op) & ~op
+    l, k = ndi.label(h)
+    if k:
+        keep = np.isin(l, [i + 1 for i in range(k) if (l == i + 1).sum() <= maxpx])
+        _, (iy, ix) = ndi.distance_transform_edt(~op, return_indices=True)
+        arr[keep, :3] = arr[..., :3][iy, ix][keep]; arr[keep, 3] = 255
+    return Image.fromarray(arr, 'RGBA')
+
 def sh(I, w, colors=64, h=None):
     h = h or max(1, round(I.height * w / I.width)); arr = np.array(I); op = arr[..., 3] > 0
     _, (iy, ix) = ndi.distance_transform_edt(~op, return_indices=True); rgb = arr[..., :3][iy, ix]
@@ -33,8 +52,9 @@ def run(out_dir, pairs, colors=64, halo=True):
     for src, dst in pairs:
         old = Image.open(dst + '.png'); I = Image.open(src).convert('RGBA'); I = I.crop(I.getbbox())
         a = np.array(I)
+        a = fill_source_holes(a)
         if halo: a = decontaminate(a)
-        S = sh(Image.fromarray(a, 'RGBA'), old.width, colors, old.height)
+        S = fill_small_holes(sh(Image.fromarray(a, 'RGBA'), old.width, colors, old.height))
         rel = dst.split('assets/', 1)[1]; os.makedirs(os.path.dirname(f'{out_dir}/{rel}.png'), exist_ok=True); S.save(f'{out_dir}/{rel}.png')
 
 if __name__ == '__main__':

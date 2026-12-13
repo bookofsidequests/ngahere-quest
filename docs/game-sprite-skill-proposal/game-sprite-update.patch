@@ -1,0 +1,103 @@
+--- a/scripts/sprite.py	2026-12-12 08:02:01.572720215 +0000
++++ b/scripts/sprite.py	2026-12-12 08:01:43.389005691 +0000
+@@ -114,19 +114,23 @@
+                            (cv2.TERM_CRITERIA_MAX_ITER, 30, .5), 4, cv2.KMEANS_PP_CENTERS)
+     return pal
+ 
+-def shrink(im, pal, size):
++def shrink(im, pal, size, scale=None, head_anchor=False):
+     ys, xs = np.nonzero(im[..., 3] > 200)
++    top_x = xs[ys < ys.min() + max(1, (ys.max() - ys.min()) // 4)].mean() - xs.min()   # where the head is, from the left edge
+     im = im[ys.min():ys.max()+1, xs.min():xs.max()+1]
+     idx = np.concatenate([((c[:, None].astype(np.float32) - pal[None]) ** 2).sum(axis=2).argmin(axis=1)
+                           for c in np.array_split(im[..., :3].reshape(-1, 3), 40)])
+     idx = idx.reshape(im.shape[:2]); idx[im[..., 3] <= 200] = -1
+-    scale = (size - 2) / max(idx.shape)
++    scale = scale or (size - 2) / max(idx.shape)
+     nh, nw = max(1, round(idx.shape[0] * scale)), max(1, round(idx.shape[1] * scale))
+     votes = np.stack([cv2.resize((idx == i).astype(np.float32), (nw, nh), interpolation=cv2.INTER_AREA)
+                       for i in range(len(pal))])
+     solid = votes.sum(axis=0) > .45
+     out = np.zeros((size, size, 4), np.uint8)
+-    view = out[size-1-nh:size-1, (size-nw)//2:(size-nw)//2+nw]
++    left = (size - nw) // 2
++    if head_anchor:                                   # animation frames: line the head up so the body does not wobble
++        left = int(round(size // 2 - top_x * scale)); left = max(0, min(size - nw, left))
++    view = out[size-1-nh:size-1, left:left+nw]
+     colour = pal.astype(np.uint8)[votes.argmax(axis=0)]
+     view[solid] = np.dstack([colour, np.full((nh, nw), 255, np.uint8)])[solid]
+     return out
+@@ -148,11 +152,30 @@
+         points.append(int(empty[np.abs(empty - mid).argmin()]))
+     return points + [n]
+ 
++def figures(im, min_share=.002):
++    """Cut a sheet into its figures: connected blobs of the alpha channel, in reading order (rows, then left to right)."""
++    solid = (im[..., 3] > 200).astype(np.uint8)
++    grown = cv2.dilate(solid, np.ones((13, 13), np.uint8))
++    n, lab, stats, _ = cv2.connectedComponentsWithStats(grown)
++    boxes = [tuple(stats[i][:4]) for i in range(1, n) if solid[lab == i].sum() > min_share * solid.size]
++    boxes.sort(key=lambda b: b[1] + b[3] / 2)
++    rows, row = [], []
++    for b in boxes:                                    # a new row starts when the next figure is clearly lower
++        if row and b[1] + b[3] / 2 > np.mean([r[1] + r[3] / 2 for r in row]) + max(r[3] for r in row) / 2: rows.append(row); row = []
++        row.append(b)
++    if row: rows.append(row)
++    return [b for r in rows for b in sorted(r)]
++
+ def convert(args):
+     paths, images = [], []
+-    rows, cols = map(int, args.grid.lower().split("x"))
++    auto = args.grid.lower() == "auto"
++    rows, cols = (1, 1) if auto else map(int, args.grid.lower().split("x"))
+     for p in args.inputs:                            # split sheets into cells
+         im = load(p); solid = im[..., 3] > 200
++        if auto:                                     # find each figure and number them in reading order
++            for k, (x, y, w, h) in enumerate(figures(im)):
++                paths.append(f"{pathlib.Path(p).stem}_{k+1:02d}"); images.append(im[y:y+h, x:x+w])
++            continue
+         ys = cuts(solid.sum(axis=1), rows)
+         for r in range(rows):
+             xs = cuts(solid[ys[r]:ys[r+1]].sum(axis=0), cols)
+@@ -161,11 +184,15 @@
+                 if (cell[..., 3] > 200).any():
+                     tag = "" if rows * cols == 1 else f"_{r+1}{c+1}"
+                     paths.append(pathlib.Path(p).stem + tag); images.append(cell)
++    shared = None
++    if args.uniform:                                 # animation frames: one scale for all, so the character never changes size
++        biggest = max(max(np.ptp(np.nonzero(i[..., 3] > 200)[0]) + 1, np.ptp(np.nonzero(i[..., 3] > 200)[1]) + 1) for i in images)
++        shared = (args.size - 2) / biggest
+     pal = shared_palette(images, args.colours)
+     out = pathlib.Path(args.out); out.mkdir(parents=True, exist_ok=True)
+     sprites = []
+     for name, im in zip(paths, images):
+-        s = outline(shrink(im, pal, args.size))
++        s = outline(shrink(im, pal, args.size, shared, args.uniform))
+         if args.polish:
+             s = polish(s, [a for a in args.accents.split(",") if a])
+         Image.fromarray(s).save(out / f"{name}_{args.size}px.png"); sprites.append(Image.fromarray(s))
+@@ -194,7 +221,8 @@
+     v.add_argument("inputs", nargs="+"); v.add_argument("--out", required=True)
+     v.add_argument("--size", type=int, default=128)
+     v.add_argument("--colours", type=int, default=48)
+-    v.add_argument("--grid", default="1x1", help="rows x cols of a sprite sheet")
++    v.add_argument("--grid", default="1x1", help="rows x cols of a sprite sheet, or auto to find each figure")
++    v.add_argument("--uniform", action="store_true", help="animation frames: one shared scale, head lined up, feet on the bottom")
+     v.add_argument("--polish", action="store_true", help="foliage lighting pass")
+     v.add_argument("--accents", default="", help=",".join(ACCENTS))
+     args = ap.parse_args(); args.fn(args)
+--- a/SKILL.md	2026-12-12 08:02:01.574619265 +0000
++++ b/SKILL.md	2026-12-12 08:02:01.566942061 +0000
+@@ -33,9 +33,11 @@
+ ```
+ python3 scripts/sprite.py convert work/*.png --out sprites --size 128 --polish --accents cream,orange
+ ```
+-- Sizes: plants and trees 128, birds and animals 64, tool icons 32. Characters are 16x32 and are drawn by hand, not converted.
++- Sizes: plants and trees 128, birds and animals 64, tool icons 32. Pixel-style characters for a game are 16x32 and drawn by hand. A painted character mock-up can be converted with `--uniform` (see below) when the game wants a bigger sprite, for example 72 for the ranger in Ngahere Quest.
+ - Convert everything that shares a screen in ONE command so it shares a palette (default 48 colours).
+ - A sheet laid out in rows and columns: `--grid 2x2` (it cuts along the emptiest gaps). Check no subject got sliced. Messy layouts: crop each subject into its own file.
++- A sheet where the figures do not sit on a tidy grid (walk cycles, mixed layouts): `--grid auto` finds each figure and numbers them in reading order (rows, then left to right). Check the count matches what you expect.
++- Animation frames of one character (walk, run, idle): add `--uniform`. Every frame gets the same scale, the head is lined up and the feet sit on the bottom edge, so the character never changes size or wobbles between frames. Use `--grid auto --uniform` for a whole walk sheet in one command. Without `--uniform` each frame is fitted to the size on its own and a wide stride shrinks the whole character.
+ - `--polish` is for foliage only. Leave it off for tools, animals and objects.
+ - `--accents` picks flower and berry colours to make pop: cream, orange, red, purple, blue. Choose from what the plant really has. If branches change colour, drop that accent.
+ 

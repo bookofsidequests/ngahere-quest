@@ -1,0 +1,25 @@
+# Browser tests (Playwright, headless Chromium)
+
+These are the checks used while building. They load the game from a local server and poke the real page, so they double as examples of the debug hooks.
+
+```
+cd /home/user/ngahere-quest
+python3 -m http.server 8123 &        # the tests expect http://localhost:8123 (it can die between turns: restart it)
+cd tests && node boot.js             # run any test from this folder
+```
+
+Needs `playwright` (`require('playwright')` must resolve). Screenshots go to `tests/shots/` (not committed).
+
+| File | What it checks |
+| --- | --- |
+| `boot.js` | The game loads, sprites load, no console errors |
+| `walk.js` | Starts a game and walks, so the 8 frame ranger walk cycle runs |
+| `irrigation_rules.js` | The moisture rules: best gaps grow fully, too far apart goes thirsty, too close goes soggy |
+| `irrigation_ui.js` | Buy the tank and irrigation at the order board, set a dial, spray a zone (needs the dry ticket: the test sets it) |
+| `spray_tickets.js` | The three spray tickets count and unlock, and the controller rows lock and unlock |
+| `debug_tickets.js` | The debug menu ticket shortcuts |
+| `pressure_messages.js` | The morning pest pressure line, locked and unlocked |
+| `hunt_layouts_bot.js` | A greedy bot beats all three Stoat Queen hunt layouts (plain node, no browser) |
+| `lib.js` | Helpers: `helpers(page)` gives `settle`, `tapWorld`, `go`, `battleBtn` |
+
+Useful debug hooks on the page: `NQ.S` (state), `NQ.G.approach(entity)`, `NQ.G.processNight()`, `NQ.G.night()`, `NQ.G.newDay()`, `NQ.G.maps`, `NQ.G.countWeeds(res)`, `NQ.G.bumpTicket(zone, n)`, `NQ.tix()`. Add `?debug` to the URL for the Debug menu (it never saves).

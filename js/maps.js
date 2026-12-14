@@ -200,8 +200,8 @@
     critter('pepeketua', [[28, 18], [9, 18], [35, 18]]);
     critter('duck', [[12, 16], [24, 16], [35, 16]]);
     critter('tuna', [[26, 16], [8, 16], [16, 16]]);
-    // west glade (gate: privet + barberry, saw)
-    weed('gate_w1', 'privet', 6, 12); weed('gate_w2', 'barberry', 7, 12);
+    // west glade (gate: privet + tradescantia)
+    weed('gate_w1', 'privet', 6, 12); weed('gate_w2', 'tradescantia', 7, 12);
     seedPickup('seed_hukihuki', 'hukihuki', 4, 10);
     tree('kauri', 3, 3);
     critter('ruru', [[9, 5], [11, 3]]);
@@ -243,7 +243,7 @@
     });
 
     // --- extra ngahere weeds on free cells (solid, scattered) ---
-    var weedPlan = [['privet', 3], ['woolly_nightshade', 3], ['japanese_honeysuckle', 4], ['barberry', 3], ['convolvulus', 4]];
+    var weedPlan = [['privet', 3], ['woolly_nightshade', 3], ['japanese_honeysuckle', 4], ['tradescantia', 3], ['convolvulus', 4]];
     var cand = [];
     for (y = 2; y < H - 2; y++) for (x = 2; x < W - 2; x++) {
       var j2 = widx(x, y);

@@ -184,3 +184,7 @@ Two steps at the order board, each needs irrigation first and step 2 needs step 
 ### Updates signup (Google Sheet)
 
 `updates.html` is a small signup form (linked from `share.html`) that posts to a Google Apps Script web app, which appends the email to a private Google Sheet ("Ngahere Quest updates signups" in Sam's Drive). The script is `docs/mailing-list/apps_script.gs`: paste it into the Sheet's own script editor, deploy as a web app (Execute as me, access Anyone), and put the URL in `SIGNUP_URL` in `updates.html`. Until `SIGNUP_URL` is set the form says signups are not switched on. The Sheet id and every address stay out of the repo. Updates are sent by hand from the Sheet (bcc, with a way to be removed).
+
+### Tradescantia replaces barberry (14 Dec)
+
+The chapter 1 barberry weed is now tradescantia (`tradescantia` in `js/data.js`): a soft mat you roll up by hand (best), loppers and spray only slow it, and the weed eater leaves scraps that root and spread. Same ngahere spots and the same slot in the 19 foes. Art is cut from Elliot's mock-up by `tools/cut_tradescantia.py` (source `tools/weed_source/tradescantia_sheet.png`). Old saves carry a seen or learned barberry over (`S.seen` and `S.learned`). The wetland blackberry keeps the old prickly barberry fight as its own entry. The old barberry sprites are still in `assets/weeds/` but unused.

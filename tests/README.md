@@ -17,6 +17,7 @@ Needs `playwright` (`require('playwright')` must resolve). Screenshots go to `te
 | `irrigation_rules.js` | The moisture rules: best gaps grow fully, too far apart goes thirsty, too close goes soggy |
 | `irrigation_ui.js` | Buy the tank and irrigation at the order board, set a dial, spray a zone (needs the dry ticket: the test sets it) |
 | `benches.js` | Bench steps: gating on irrigation, buying both steps, pot counts, zone moisture on the new pots, old 12 pot saves |
+| `tradescantia.js` | Barberry is gone, tradescantia and blackberry exist with sprites, 19 foes, weeds placed on the ngahere map |
 | `spray_tickets.js` | The three spray tickets count and unlock, and the controller rows lock and unlock |
 | `debug_tickets.js` | The debug menu ticket shortcuts |
 | `pressure_messages.js` | The morning pest pressure line, locked and unlocked |

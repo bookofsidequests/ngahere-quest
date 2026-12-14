@@ -768,7 +768,7 @@
   var TOOL_LINES = {
     spray_bottle: 'Spray bottle. Good for moss, honeysuckle, bindweed, wasps and anything fungal.',
     baking_soda: 'Baking soda. A liverwort killer. Water less afterwards.',
-    silky_saw: 'Silky saw. For woody weeds like privet and barberry.',
+    silky_saw: 'Silky saw. For woody weeds like privet.',
     loppers: 'Loppers. For woolly nightshade and vines like moth plant.',
     weed_eater: 'Weed eater. Loud. Careful: on some weeds it only makes things worse.',
     gel: 'Cut and paste gel. Precise and tidy. Great for climbing asparagus.',
@@ -1898,7 +1898,7 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) N.save(); });
 
   N.start = async function (name, saved) {
-    if (saved) { S = N.S = saved.S; if (S.maxEnergy < 12) { S.maxEnergy = 12; S.energy = 12; } S.lunchDay = S.lunchDay || 0; if (S.snacks == null) S.snacks = 3; S.pots.forEach(function (p) { if (p.hp == null) p.hp = 3; }); if (S.clock == null) S.clock = DAY_START; S.jokeN = S.jokeN || {}; S.boosts = S.boosts || { whetstone: 0, gloves: 0, sweet: 0 }; } else {
+    if (saved) { S = N.S = saved.S; if (S.maxEnergy < 12) { S.maxEnergy = 12; S.energy = 12; } S.lunchDay = S.lunchDay || 0; if (S.snacks == null) S.snacks = 3; S.pots.forEach(function (p) { if (p.hp == null) p.hp = 3; }); ['seen', 'learned'].forEach(function (k) { if (S[k] && S[k].barberry) { S[k].tradescantia = true; delete S[k].barberry; } });   /* barberry became tradescantia (13 Dec) */ if (S.clock == null) S.clock = DAY_START; S.jokeN = S.jokeN || {}; S.boosts = S.boosts || { whetstone: 0, gloves: 0, sweet: 0 }; } else {
       name = String(name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14) || 'Friend';
       S = N.S = newState(name); N.clearSave();
     }

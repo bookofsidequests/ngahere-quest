@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ngahere Quest: get updates</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #1d2b21; font-family: ui-monospace, Menlo, Consolas, "Courier New", monospace; }
+  .card { background: #f4e9c8; border: 6px solid #3b2a1a; border-radius: 8px; padding: 22px; max-width: 360px; margin: 16px; box-shadow: 0 6px 0 rgba(0,0,0,.35); color: #2a1c10; }
+  h1 { margin: 0 0 8px; font-size: 26px; color: #2a5a2a; text-align: center; }
+  p { margin: 6px 0; font-weight: 700; line-height: 1.4; }
+  label { display: block; margin-top: 10px; font-weight: 700; font-size: 14px; }
+  input[type=email], input[type=text] { width: 100%; box-sizing: border-box; margin-top: 4px; padding: 10px; font: inherit; border: 3px solid #3b2a1a; border-radius: 4px; background: #fff; }
+  button { margin-top: 14px; width: 100%; padding: 12px; font: inherit; font-weight: 700; color: #fff; background: #c25a14; border: 3px solid #3b2a1a; border-radius: 4px; cursor: pointer; }
+  .hp { position: absolute; left: -9999px; }
+  .small { font-size: 12px; opacity: .75; }
+  #msg { text-align: center; margin-top: 10px; }
+  a { color: #c25a14; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Ngahere Quest updates</h1>
+  <p>Want an email when new bits get added to the game? Pop your address in.</p>
+  <form id="f" autocomplete="on">
+    <label>Email <input type="email" name="email" required maxlength="120"></label>
+    <label>Name or nickname (optional) <input type="text" name="name" maxlength="60"></label>
+    <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button type="submit">Sign me up</button>
+  </form>
+  <p id="msg" role="status"></p>
+  <p class="small">Your address goes into a private list and is only used to tell you about game updates, a few times at most a month. Want off the list? Reply to any update and say so, and it is removed. <a href="index.html">Back to the game</a></p>
+</div>
+<script>
+  // The web app URL from docs/mailing-list/apps_script.gs goes here once it is deployed. Empty means signups are not switched on yet.
+  var SIGNUP_URL = '';
+  var f = document.getElementById('f'), msg = document.getElementById('msg');
+  if (!SIGNUP_URL) { msg.textContent = 'Signups are not switched on yet. Check back soon.'; f.querySelector('button').disabled = true; }
+  f.addEventListener('submit', function (ev) {
+    ev.preventDefault(); if (!SIGNUP_URL) return;
+    var btn = f.querySelector('button'); btn.disabled = true; msg.textContent = 'Sending...';
+    // no-cors: Apps Script does not send CORS headers, so the reply cannot be read. A sent request is treated as success.
+    fetch(SIGNUP_URL, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(new FormData(f)) })
+      .then(function () { msg.textContent = 'Done. Thanks, you are on the list.'; f.reset(); })
+      .catch(function () { msg.textContent = 'That did not go through. Try again in a bit.'; btn.disabled = false; });
+  });
+</script>
+</body>
+</html>

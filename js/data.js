@@ -200,15 +200,15 @@ window.NQ = window.NQ || {};
         loppers: A(1, 'You cut the vines back. They will regrow from the roots.', { cost: 1 }),
         hand: A(1, 'You tug out a long vine. It snaps, leaving half the root behind.', { cost: 2, fail: 0.3, failMsg: 'The vine snaps off at the ground. Nothing gained.' }) },
       wrong: { weed_eater: 'The weed eater just flicks vine bits around.' } },
-    barberry: { kind: 'weed', name: 'Barberry', sprite: 'weeds/barberry', hp: 3, zone: 'ngahere',
-      menu: ['silky_saw', 'loppers', 'hand', 'spray_bottle'], labels: { hand: 'Yank by hand' },
-      intro: 'Barberry. Prickly, and not even sorry.', tool: 'Silky saw',
-      tip: 'Silky saw. Loppers help a little. Bare hands will regret it.',
+    tradescantia: { kind: 'weed', name: 'Tradescantia', sprite: 'weeds/tradescantia', hp: 3, zone: 'ngahere',
+      menu: ['hand', 'loppers', 'spray_bottle', 'weed_eater'], labels: { hand: 'Roll it up by hand' },
+      intro: 'Tradescantia. A soft green mat that roots from every scrap.', tool: 'hand',
+      tip: 'Pull and roll it up by hand. Loppers only trim it. The weed eater leaves scraps that root.',
       acts: {
-        silky_saw: A(2, ['The Silky saw makes short work of the main stems.', 'Barberry down. Not a scratch on you.']),
-        loppers: A(1, 'Snip. The prickles fight back.', { cost: 1, fail: 0.2, failMsg: 'The loppers get tangled in the thorns.' }),
-        hand: A(1, 'Ouch! You yank a small barberry out, thorns and all.', { cost: 2, fail: 0.4, failMsg: 'The thorns win. You let go.' }) },
-      wrong: { spray_bottle: 'The spray runs straight off the waxy leaves.' } },
+        hand: A(2, ['You roll the mat up like a carpet, bagging every scrap.', 'Tradescantia gone. Not a stem left behind.']),
+        loppers: A(1, 'Snip. The cut pieces drop and look ready to root.', { cost: 1 }),
+        spray_bottle: A(1, 'The spray beads up. It only burns the top leaves.', { cost: 1, fail: 0.25, failMsg: 'The spray runs off the glossy leaves.' }),
+        weed_eater: SP('The weed eater chops it into scraps. Every scrap roots. It spreads!') } },
     convolvulus: { kind: 'weed', name: 'Convolvulus (bindweed)', sprite: 'weeds/convolvulus', hp: 3, zone: 'ngahere',
       menu: ['spray_bottle', 'loppers', 'hand', 'weed_eater'], labels: { hand: 'Dig the roots' },
       intro: 'Convolvulus has wound itself around everything.', tool: 'spray bottle',
@@ -330,12 +330,24 @@ window.NQ = window.NQ || {};
   N.ENEMIES.stoat_queen = { kind: 'boss', c2: true, name: 'Stoat Queen', sprite: 'bosses/stoat_queen_battle', hp: 40,
     menu: ['trap', 'barrage', 'fence', 'spray_bottle', 'boot', 'cuppa'], labels: { spray_bottle: 'Spray It', boot: 'Shoo a stoat back' },
     intro: 'The Stoat Queen rears up, her crown of twigs askew!', tip: 'Read her next move, then answer it. Stoats slip through fences, so use traps on the pack. A fence only stops her screech.' };
-  // wetland weeds (chapter 3, placeholder pictures): they reuse the privet and barberry fights, and the pole snips work on the willow
+  // wetland weeds (chapter 3, placeholder pictures): the blackberry uses the old barberry fight, and the pole snips work on the willow
   N.ENEMIES.crack_willow = Object.assign({}, N.ENEMIES.privet, { c2: true, name: 'Crack willow', sprite: 'weeds/crack_willow', zone: 'wet', menu: ['pole_snips', 'silky_saw', 'loppers', 'hand'],
     intro: 'A crack willow is spreading through the wetland. Even a snapped twig takes root.', tool: 'Pole snips',
     tip: 'Pole snips or the Silky saw. Loppers only handle thin twigs.' });
   N.ENEMIES.crack_willow.acts = Object.assign({}, N.ENEMIES.privet.acts, { pole_snips: A(2, ['The pole snips reach the high branches and bite through.', 'The willow comes down. The wetland gets some light back.']) });
-  N.ENEMIES.blackberry = Object.assign({}, N.ENEMIES.barberry, { c2: true, name: 'Blackberry', sprite: 'weeds/blackberry', zone: 'wet' });
+  N.ENEMIES.blackberry = (function () {
+    var e = {
+  blackberry: { kind: 'weed', name: 'Blackberry', sprite: 'weeds/blackberry', hp: 3, zone: 'ngahere',
+      menu: ['silky_saw', 'loppers', 'hand', 'spray_bottle'], labels: { hand: 'Yank by hand' },
+      intro: 'Blackberry. Prickly, and not even sorry.', tool: 'Silky saw',
+      tip: 'Silky saw. Loppers help a little. Bare hands will regret it.',
+      acts: {
+        silky_saw: A(2, ['The Silky saw makes short work of the main stems.', 'Blackberry down. Not a scratch on you.']),
+        loppers: A(1, 'Snip. The prickles fight back.', { cost: 1, fail: 0.2, failMsg: 'The loppers get tangled in the thorns.' }),
+        hand: A(1, 'Ouch! You yank a small blackberry out, thorns and all.', { cost: 2, fail: 0.4, failMsg: 'The thorns win. You let go.' }) },
+      wrong: { spray_bottle: 'The spray runs straight off the waxy leaves.' } }
+    }.blackberry; e.c2 = true; e.zone = 'wet'; return e;
+  })();
   N.ENEMIES.stoat = { kind: 'pest', c2: true, name: 'Stoat', sprite: 'pests/stoat', hp: 4,
     menu: ['trap', 'scare', 'hand', 'fence'], labels: { scare: 'Wave and shout', hand: 'Grab it' },
     intro: 'A stoat! Fast, hungry and after the birds.', tool: 'trap',

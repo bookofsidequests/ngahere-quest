@@ -100,6 +100,11 @@
         slot++;
       }
     }
+    // bench steps (bought at the order board after irrigation): slots 20 to 27, shown only once the step is owned (see potVisible in game.js)
+    // step 1: two dry pots on the left above the bench, two wet pots on the right. Step 2: one more at each side of the old benches.
+    [[20, 3, 6], [21, 5, 6], [22, 12, 6], [23, 14, 6], [24, 1, 9], [25, 1, 12], [26, 18, 9], [27, 18, 12]].forEach(function (q) {
+      m.add(E('pot', 'seedlings/pot_empty', q[1], q[2], { id: 'pot' + q[0], slot: q[0], solid: true }));
+    });
     // irrigation (bought at the order board): a water tank by the shed and sprinkler heads between the benches
     var irrOn = function (k) { return function () { var q = N.S && N.S.irr; return !(q && q[k]); }; };
     m.add(E('tank', 'gen/watertank', 18, 8, { id: 'tank', solid: true, hidden: irrOn('tank') }));
@@ -195,8 +200,8 @@
     critter('pepeketua', [[28, 18], [9, 18], [35, 18]]);
     critter('duck', [[12, 16], [24, 16], [35, 16]]);
     critter('tuna', [[26, 16], [8, 16], [16, 16]]);
-    // west glade (gate: privet + barberry, saw)
-    weed('gate_w1', 'privet', 6, 12); weed('gate_w2', 'barberry', 7, 12);
+    // west glade (gate: privet + tradescantia)
+    weed('gate_w1', 'privet', 6, 12); weed('gate_w2', 'tradescantia', 7, 12);
     seedPickup('seed_hukihuki', 'hukihuki', 4, 10);
     tree('kauri', 3, 3);
     critter('ruru', [[9, 5], [11, 3]]);
@@ -238,7 +243,7 @@
     });
 
     // --- extra ngahere weeds on free cells (solid, scattered) ---
-    var weedPlan = [['privet', 3], ['woolly_nightshade', 3], ['japanese_honeysuckle', 4], ['barberry', 3], ['convolvulus', 4]];
+    var weedPlan = [['privet', 3], ['woolly_nightshade', 3], ['japanese_honeysuckle', 4], ['tradescantia', 3], ['convolvulus', 4]];
     var cand = [];
     for (y = 2; y < H - 2; y++) for (x = 2; x < W - 2; x++) {
       var j2 = widx(x, y);

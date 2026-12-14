@@ -172,3 +172,19 @@ After the Rat King you can sell plants and spend money at the order board. Two n
 - **Spray tickets (achievements):** each zone's spray is locked until you earn that zone's ticket by weeding. **Dry zone:** 30 weeds beaten with hand tools only (by hand, loppers, silky saw, pole snips). **Wet zone:** 50 weeds beaten with the weed eater, baking soda or cut and paste gel, and clearing a restoration zone in one go counts as 1. **Shade house:** 80 weeds beaten with the loppers or the silky saw. A battle can count towards more than one zone. Progress shows in the Guide and on the controller. Goals live in `TICKETS` in `js/game.js`, tickets in `S.tickets`, counts in `S.stats.cnt`.
 - When mildew or flies build up, the controller has a **Spray the whole zone** button ($8): a sweep with the spray bottle clears every sick pot in that zone and protects them for a few nights.
 - Hand watering still works and old saves are unaffected. Debug menu: "Nursery: buy the tank and irrigation", "give every zone mildew and flies", "run a night now".
+
+### More nursery pots (bench steps)
+
+Two steps at the order board, each needs irrigation first and step 2 needs step 1: **Bench step 1 ($150)** and **Bench step 2 ($300)**. Each adds four open nursery pots (two on the dry bench, two on the wet bench) for 20 in all, plus the 8 in the shade house. They sit on the same sprinklers as the rest of their bench, so a zone keeps one watering gap.
+
+- Pot slots 20 to 27 (`BENCH_STEPS`, `BENCH_ZONE` in `js/game.js`; positions in `N.buildNursery`). Slots 12 to 19 stay the shade house. `isShadeSlot(i)` replaces the old `i >= 12` checks. `S.benches` (0, 1 or 2) says how many steps are owned, and `ensurePots(28)` adds the blank pots lazily, so old saves load as before.
+- New pots are hardening off targets, rat and rabbit targets and sellable like the rest. Prices and the number of pots are by feel, so tune from play.
+- Debug menu: "Nursery: buy the tank, irrigation and both bench steps". Test: `tests/benches.js`.
+
+### Updates signup (Google Sheet)
+
+`updates.html` is a small signup form (linked from `share.html`) that posts to a Google Apps Script web app, which appends the email to a private Google Sheet ("Ngahere Quest updates signups" in Sam's Drive). The script is `docs/mailing-list/apps_script.gs`: paste it into the Sheet's own script editor, deploy as a web app (Execute as me, access Anyone), and put the URL in `SIGNUP_URL` in `updates.html`. Until `SIGNUP_URL` is set the form says signups are not switched on. The Sheet id and every address stay out of the repo. Updates are sent by hand from the Sheet (bcc, with a way to be removed).
+
+### Tradescantia replaces barberry (14 Dec)
+
+The chapter 1 barberry weed is now tradescantia (`tradescantia` in `js/data.js`): a soft mat you roll up by hand (best), loppers and spray only slow it, and the weed eater leaves scraps that root and spread. Same ngahere spots and the same slot in the 19 foes. Art is cut from Elliot's mock-up by `tools/cut_tradescantia.py` (source `tools/weed_source/tradescantia_sheet.png`). Old saves carry a seen or learned barberry over (`S.seen` and `S.learned`). The wetland blackberry keeps the old prickly barberry fight as its own entry. The old barberry sprites are still in `assets/weeds/` but unused.

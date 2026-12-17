@@ -25,6 +25,7 @@ Needs `playwright` (`require('playwright')` must resolve). Screenshots go to `te
 | `dig_out.js` | Dig a planted plant out of a restoration zone: pot it up (x1.5 when grown) or keep the seed, sell the potted plant, and opened stages stay open |
 | `daily_weeds.js` | After the Rat King weeds grow daily (4 ngahere cap 12, 3 awa cap 8), not before, not on paths, and they survive save and reload |
 | `update_banner.js` | The title screen update banner: hidden when current or offline, shown when `version.json` is newer, and Update now reloads |
+| `visit_ping.js` | The anonymous visit log: off by default, one ping per visit with a stable random id, never in debug or with Do Not Track |
 | `lib.js` | Helpers: `helpers(page)` gives `settle`, `tapWorld`, `go`, `battleBtn` |
 
 Useful debug hooks on the page: `NQ.S` (state), `NQ.G.approach(entity)`, `NQ.G.processNight()`, `NQ.G.night()`, `NQ.G.newDay()`, `NQ.G.maps`, `NQ.G.countWeeds(res)`, `NQ.G.bumpTicket(zone, n)`, `NQ.tix()`. Add `?debug` to the URL for the Debug menu (it never saves).

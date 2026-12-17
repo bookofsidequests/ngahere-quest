@@ -3,6 +3,7 @@
 (function (N) {
   var T = N.T, $ = function (id) { return document.getElementById(id); }, ui = N.ui;
   var cv = $('game'), g = cv.getContext('2d');
+  N.VISIT_URL = '';   // paste the web app URL from docs/visit-log/apps_script.gs here to switch the anonymous visit log on
   var G = N.G = { map: null, maps: {}, t: 0, cam: { x: 0, y: 0 }, player: null, follower: null, mode: 'title', Z: 1, LW: 0, LH: 0,
     busy: false, pending: null, marker: null, noEnc: 0, tNow: 0, hudT: 0 };
   var S = null; // game state (also N.S)
@@ -1978,6 +1979,19 @@
         bn.hidden = false; $('update-btn').onclick = function () { location.href = location.pathname + '?u=' + j.v + (N.debugMode ? '&debug' : ''); };   // a fresh address skips any cached copy of the page
       }).catch(function () {});
     }
+    // anonymous visit log: a random id kept on this device, sent once per visit to a Google Sheet web app (docs/visit-log). Off while N.VISIT_URL is empty, in debug and when Do Not Track is on.
+    function visitPing() {
+      var url = N.VISIT_URL; if (!url || N.debugMode || navigator.doNotTrack === '1' || !window.fetch) return;
+      var vn = $('visit-note'); if (vn) vn.hidden = false;
+      try {
+        var id = localStorage.getItem('ngq-anon');
+        if (!id) { var a = new Uint8Array(8); (window.crypto || window.msCrypto).getRandomValues(a); id = Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); localStorage.setItem('ngq-anon', id); }
+        var last = +sessionStorage.getItem('ngq-ping') || 0; if (Date.now() - last < 30 * 60 * 1000) return;   // one ping per visit, not per reload
+        sessionStorage.setItem('ngq-ping', String(Date.now()));
+        fetch(url, { method: 'POST', mode: 'no-cors', keepalive: true, body: new URLSearchParams({ id: id, v: N.VERSION || '', m: (window.matchMedia && matchMedia('(pointer: coarse)').matches) ? 'touch' : 'mouse' }) }).catch(function () {});
+      } catch (e) {}
+    }
+    visitPing();
     checkUpdate(); document.addEventListener('visibilitychange', function () { if (!document.hidden) checkUpdate(); });
     var cont = $('continue-btn'), sv = N.peekSave();
     if (sv) { cont.hidden = false; cont.textContent = 'Continue: ' + sv.S.name + ', day ' + sv.S.day; }

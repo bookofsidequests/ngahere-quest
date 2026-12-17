@@ -196,3 +196,11 @@ Once the Rat King is beaten, new weeds sprout in random open spots every morning
 ## Update banner
 
 `tools/bump_version.py` also writes `version.json` (the latest version). When the title screen opens, or the tab comes back into view, the page fetches `version.json` (no cache). If it is newer than the version that page loaded (`NQ.VERSION`), a yellow "A new version of Ngahere Quest is ready" banner with an **Update now** button appears above the ranger. The button reloads the game from a fresh address (`?u=<version>`), and saves are kept. Nothing shows when the site is offline or up to date. Test: `tests/update_banner.js`.
+
+## Anonymous visit log (off until switched on)
+
+The game can log visits to a private Google Sheet, with no names, emails or saves. The first time a device opens the title screen it makes a random 16 character id and keeps it in `localStorage` (`ngq-anon`, separate from the save). Once per visit (not per reload, 30 minute window per tab) the page sends the id, the game version and touch or mouse to a Google Apps Script web app, which adds a row: date, time (NZ), id, version, input. It never runs in `?debug`, when the browser's Do Not Track is on, or while `N.VISIT_URL` is empty, and when it is on the title screen says "Visits are counted anonymously".
+
+To switch it on: make a NEW Google Sheet (not the signups one), Extensions > Apps Script, paste `docs/visit-log/apps_script.gs`, Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone), copy the web app URL into `N.VISIT_URL` near the top of `js/game.js`, then run `python3 tools/bump_version.py` and push. The URL is public once it is in the repo, so anyone could post junk rows; if that happens, deploy a new version and change the URL.
+
+Handy Sheet formulas (put them on a second tab, with the log on `Sheet1`): total visits `=COUNTA(Sheet1!C2:C)`, different devices `=COUNTUNIQUE(Sheet1!C2:C)`, visits and devices per day `=QUERY(Sheet1!A2:C,"select A, count(C), count(C) group by A label count(C) 'Visits'")` (use `COUNTUNIQUE` per day with a pivot table if you want exact unique devices per day), and versions in use `=QUERY(Sheet1!D2:D,"select D, count(D) group by D")`. Test: `tests/visit_ping.js`.

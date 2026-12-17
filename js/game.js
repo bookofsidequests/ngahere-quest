@@ -619,6 +619,7 @@
   document.addEventListener('click', function (ev) {
     if (performance.now() - lastCanvasUp < 450 && ev.target.closest && ev.target.closest('.overlay, #dialog, #battle, #modal')) { ev.stopPropagation(); ev.preventDefault(); }
   }, true);
+  function entArea(e) { var r = entRect(e); return r ? r.w * r.h : 1e9; }
   function hitEnt(w) {
     var m = G.map, best = null, bestY = -1e9;
     m.ents.forEach(function (e) {
@@ -628,7 +629,7 @@
       var pad = (r.w < 64 && r.h < 80) ? 8 : 0;
       if (w.x < r.x - pad || w.x > r.x + r.w + pad || w.y < r.y - pad || w.y > r.y + r.h + pad) return;
       if (r.w >= 64 || r.h >= 64) { if (!N.opaqueAt(r.key, w.x - r.x, w.y - r.y)) { if (!(pad && 0)) return; } }
-      if (e.y > bestY) { bestY = e.y; best = e; }
+      if (e.y > bestY || (e.y === bestY && best && r.w * r.h < entArea(best))) { bestY = e.y; best = e; }   // on a tie the smaller thing in front wins (a pot against the shed)
     });
     return best;
   }

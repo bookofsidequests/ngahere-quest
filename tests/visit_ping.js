@@ -16,6 +16,9 @@ const { chromium } = require('playwright');
   console.log('note shown:',await r.p.evaluate(()=>!document.getElementById('visit-note').hidden),'| id looks right:',/^[0-9a-f]{16}$/.test(id1));
   await r.p.reload(); await r.p.waitForTimeout(1200); console.log('after reload in same tab: pings now',r.hits.length);
   await r.p.close(); const r2=await page(ctx,{set:true}); const id2=r2.hits[0]&&(new URLSearchParams(r2.hits[0])).get('id'); console.log('new visit (new tab): pings',r2.hits.length,'same id:',id1===id2); await ctx.close();
+  // 2b. ?visitcheck shows what the log is doing on the title screen
+  ctx=await b.newContext({viewport:{width:420,height:800}}); r=await page(ctx,{set:true,url:'http://localhost:8123/index.html?visitcheck'}); console.log('visitcheck text:',await r.p.evaluate(()=>document.getElementById('visit-note').textContent),'| pings',r.hits.length); await ctx.close();
+  ctx=await b.newContext({viewport:{width:420,height:800}}); r=await page(ctx,{set:'empty',url:'http://localhost:8123/index.html?visitcheck'}); console.log('visitcheck with no address:',await r.p.evaluate(()=>document.getElementById('visit-note').textContent)); await ctx.close();
   // 3. debug mode never pings
   ctx=await b.newContext(); r=await page(ctx,{set:true,url:'http://localhost:8123/index.html?debug'}); console.log('debug: pings',r.hits.length); await ctx.close();
   // 4. Do Not Track

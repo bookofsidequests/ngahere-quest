@@ -1981,15 +1981,23 @@
     }
     // anonymous visit log: a random id kept on this device, sent once per visit to a Google Sheet web app (docs/visit-log). Off while N.VISIT_URL is empty, in debug and when Do Not Track is on.
     function visitPing() {
-      var url = N.VISIT_URL; if (!url || N.debugMode || navigator.doNotTrack === '1' || !window.fetch) return;
-      var vn = $('visit-note'); if (vn) vn.hidden = false;
+      var chk = /[?&]visitcheck\b/.test(location.search), vn = $('visit-note');   // add ?visitcheck to the address to see on the title screen what the visit log is doing
+      function say(t) { if (chk && vn) { vn.hidden = false; vn.textContent = 'Visit log: ' + t; } }
+      var url = N.VISIT_URL;
+      if (!url) return say('off (no address set)');
+      if (N.debugMode) return say('off (debug mode never sends)');
+      if (navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true) return say('off (this browser has Do Not Track or Global Privacy Control on)');
+      if (!window.fetch) return say('off (this browser cannot send)');
+      if (vn) vn.hidden = false;
       try {
         var id = localStorage.getItem('ngq-anon');
         if (!id) { var a = new Uint8Array(8); (window.crypto || window.msCrypto).getRandomValues(a); id = Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); localStorage.setItem('ngq-anon', id); }
-        var last = +sessionStorage.getItem('ngq-ping') || 0; if (Date.now() - last < 30 * 60 * 1000) return;   // one ping per visit, not per reload
+        var last = +sessionStorage.getItem('ngq-ping') || 0; if (!chk && Date.now() - last < 30 * 60 * 1000) return;   // one ping per visit, not per reload
         sessionStorage.setItem('ngq-ping', String(Date.now()));
-        fetch(url, { method: 'POST', mode: 'no-cors', keepalive: true, body: new URLSearchParams({ id: id, v: N.VERSION || '', m: (window.matchMedia && matchMedia('(pointer: coarse)').matches) ? 'touch' : 'mouse' }) }).catch(function () {});
-      } catch (e) {}
+        say('sending...');
+        fetch(url, { method: 'POST', mode: 'no-cors', keepalive: true, body: new URLSearchParams({ id: id, v: N.VERSION || '', m: (window.matchMedia && matchMedia('(pointer: coarse)').matches) ? 'touch' : 'mouse' }) })
+          .then(function () { say('sent, id ' + id.slice(0, 4) + '... (check your Sheet)'); }).catch(function (e) { say('FAILED to send: ' + (e && e.message ? e.message : e)); });
+      } catch (e) { say('error: ' + (e && e.message ? e.message : e)); }
     }
     visitPing();
     checkUpdate(); document.addEventListener('visibilitychange', function () { if (!document.hidden) checkUpdate(); });

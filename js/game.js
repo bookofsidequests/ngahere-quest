@@ -18,16 +18,17 @@
   N.seedsFound = function () { return N.SEEDS.filter(function (s) { return S.got[s.id]; }).length; };   // the four chapter 2 shade seeds are not counted
   // selling: rarer plants pay more, and selling the same species again in one day pays less
   var PRICE = { common: 6, rare: 14, ultra: 30 }, RIDES = { ebike: { name: 'E-bike', cost: 200, sub: 'A third faster. Carries one plant a day to the restoration zone.' }, ute: { name: 'Ute', cost: 600, sub: 'Nearly twice as fast, and it hauls plants for big restoration jobs.' } };
-  function priceOf(id) { var n = (S.soldToday && S.soldToday[id]) || 0; return Math.max(1, Math.round(PRICE[N.seed[id].tier] * Math.max(0.25, 1 - 0.25 * n))); }
+  function priceOf(id, bonus) { var n = (S.soldToday && S.soldToday[id]) || 0; return Math.max(1, Math.round(PRICE[N.seed[id].tier] * Math.max(0.25, 1 - 0.25 * n) * (bonus || 1))); }   // bonus: a plant grown on in the ground is worth up to 1.5 times as much
+  var MATURITY = [1, 1.15, 1.3, 1.5];   // dug out as a seedling, sapling, young tree or grown plant
   async function sellPlant(e, p) {
-    var sd = N.seed[p.seed], pr = priceOf(sd.id);
+    var sd = N.seed[p.seed], pr = priceOf(sd.id, p.bonus);
     if (!S.won) { ui.toast(sd.maori + ' is up and thriving. Keep your plants until the ngahere is restored. Selling opens after the Rat King.', 3600); return; }
     var ch = await ui.choose(sd.maori + ' is up and thriving', 'Sell it, or keep growing it. If you sell, the seed goes with it. Find another to grow more.', [
-      { value: 'sell', label: 'Sell for $' + pr, sub: N.TIER[sd.tier].label + (S.soldToday && S.soldToday[sd.id] ? ', price down: you already sold one today' : ''), icon: sd.sprite },
+      { value: 'sell', label: 'Sell for $' + pr, sub: N.TIER[sd.tier].label + (p.bonus > 1 ? ', grown on in the ground (x' + p.bonus + ')' : '') + (S.soldToday && S.soldToday[sd.id] ? ', price down: you already sold one today' : ''), icon: sd.sprite },
       { value: 'keep', label: 'Keep it', sub: 'Leave it in the pot.' }]);
     if (ch !== 'sell') return;
     S.money = (S.money | 0) + pr; S.soldIds = S.soldIds || {}; S.soldIds[sd.id] = true; S.soldToday = S.soldToday || {}; S.soldToday[sd.id] = (S.soldToday[sd.id] || 0) + 1;
-    p.seed = null; p.prog = 0; p.germ = false; p.prob = null; p.water = 0; p.fert = false; p.hp = 3; p.shaded = false; p.hard = 0;   // the seed is used up
+    p.seed = null; p.prog = 0; p.germ = false; p.prob = null; p.water = 0; p.fert = false; p.hp = 3; p.shaded = false; p.hard = 0; p.bonus = 0;   // the seed is used up
     N.audio.play('good'); N.spend(0.25); ui.hud();
     ui.toast('Sold ' + sd.maori + ' for $' + pr + '. Seed trees and the forest floor grow more every day.', 3600);
     if (!S.hints.sold) { S.hints.sold = true; await ui.say(['Your first sale! Money builds up in the corner of the screen.', 'Spend it at the order board by the shed. An e-bike gets you around faster.']); }
@@ -951,7 +952,7 @@
         return { value: id, label: s.maori + ' (' + s.common + ')', sub: tender ? 'Needs shade. Plant it in the shade house.' : N.TIER[s.tier].label + ', ' + N.TIER[s.tier].germ + ' night' + (N.TIER[s.tier].germ > 1 ? 's' : ''), icon: s.sprite, disabled: tender };
       }));
       if (!pick) return;
-      S.seeds.splice(S.seeds.indexOf(pick), 1); p.seed = pick; p.prog = 0; p.hp = 3; p.shaded = inShade; p.hard = 0; N.audio.play('seed'); N.spend(0.5);
+      S.seeds.splice(S.seeds.indexOf(pick), 1); p.seed = pick; p.prog = 0; p.hp = 3; p.shaded = inShade; p.hard = 0; p.bonus = 0; N.audio.play('seed'); N.spend(0.5);
       if (S.stage < 6) { setStage(6); await ui.say(N.seed[pick].maori + ' is planted. Now tap the pot to water it. The rest of your pots are out too.'); }
       else ui.toast(N.seed[pick].maori + ' planted. Water it!');
       return;
@@ -1574,7 +1575,7 @@
     if (cell.st === 'planted') {
       var sd = N.seed[cell.sp], sn = stageOfSpecies(cell.sp, z) || 1, look = ['seedling', 'sapling', 'young tree', 'grown plant'][lookStage(cell)];
       var pick = await ui.choose(sd.maori + ' (stage ' + sn + ', ' + z.def.stages[sn - 1].name + ')',
-        look + ', ' + cell.nights + ' night' + (cell.nights === 1 ? '' : 's') + ' in. Weeds ' + cell.weed + '/3, health ' + cell.hp + '/3.' + (isEstablished(cell) ? ' Established.' : (cell.weed >= 2 ? ' Choked by weeds, it has stopped growing.' : '')), [mulchItem, { value: 'dig', label: 'Dig it out', sub: 'Clears the patch so you can plant something else. You get the seed back.', icon: 'objects/seed_pickup' }]);
+        look + ', ' + cell.nights + ' night' + (cell.nights === 1 ? '' : 's') + ' in. Weeds ' + cell.weed + '/3, health ' + cell.hp + '/3.' + (isEstablished(cell) ? ' Established.' : (cell.weed >= 2 ? ' Choked by weeds, it has stopped growing.' : '')), [mulchItem, { value: 'dig', label: 'Dig it out', sub: 'Clears the patch so you can plant something else. Pot it up to sell it for more, or keep the seed.', icon: 'objects/seed_pickup' }]);
       if (pick === 'mulch') spreadMulch(cell);
       else if (pick === 'dig') await digOut(cell, sd);
       return;
@@ -1584,11 +1585,16 @@
   }
   // lift a plant out to make room for another (the stage you reached stays open). The seed comes back to the pouch.
   async function digOut(cell, sd) {
-    var yes = await ui.confirm('Dig out the ' + sd.maori + '?', 'The patch goes back to bare soil and you get the seed back, ready to pot up again. The stages you have already opened stay open.', 'Dig it out', 'Leave it');
-    if (!yes) return;
-    S.seeds.push(cell.sp); cell.st = 'cleared'; cell.sp = null; cell.nights = 0; cell.weed = 0; cell.hp = 3;
+    var free = -1; S.pots.forEach(function (p, i) { if (free < 0 && !p.seed && potVisible(i) && !isShadeSlot(i)) free = i; });
+    var mult = MATURITY[lookStage(cell)], items = [];
+    if (free >= 0) items.push({ value: 'pot', label: 'Dig it out and pot it up', sub: 'It goes into an empty nursery pot as a grown plant you can sell or plant out again. ' + (mult > 1 ? 'Worth ' + mult + ' times as much for the time it spent in the ground.' : 'It is still a seedling, so no bonus yet.'), icon: sd.sprite });
+    items.push({ value: 'seed', label: 'Dig it out and keep the seed', sub: free < 0 ? 'No empty nursery pot, so you get the seed back.' : 'Just the seed back in your pouch.', icon: 'objects/seed_pickup' });
+    var ch = await ui.choose('Dig out the ' + sd.maori + '?', 'The patch goes back to bare soil. The stages you have already opened stay open.', items);
+    if (!ch) return;
+    if (ch === 'pot') { var np = blankPot(); np.seed = cell.sp; np.germ = true; np.prog = N.TIER[sd.tier].germ; np.hp = cell.hp || 3; np.bonus = mult; S.pots[free] = np; } else S.seeds.push(cell.sp);
+    cell.st = 'cleared'; cell.sp = null; cell.nights = 0; cell.weed = 0; cell.hp = 3;
     N.spend(1); N.passTime(10); N.audio.play('good'); ui.hud(); refreshOcc();
-    ui.toast(sd.maori + ' is out. The seed is back in your pouch.', 3000);
+    ui.toast(ch === 'pot' ? sd.maori + ' is potted up in the nursery' + (mult > 1 ? ' (worth x' + mult + ').' : '.') : sd.maori + ' is out. The seed is back in your pouch.', 3200);
   }
   function spreadMulch(cell) { var c = curZone().st; c.mulch--; cell.mulch = true; N.spend(0.25); N.audio.play('good'); ui.toast('Mulch down. Weeds will struggle here.'); }
   function takeMulch() {

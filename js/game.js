@@ -1400,6 +1400,21 @@
       m.add(N.E('wander', 'pests/' + enemy + '_small', c[0], c[1], { enemy: enemy, home: [c[0], c[1]], cx: c[0], cy: c[1], spd: spd, wait: Math.random() * 2, id: 'w' + Math.random() })); made++;
     }
   }
+  var WEEDS_NGAHERE = ['privet', 'woolly_nightshade', 'japanese_honeysuckle', 'tradescantia', 'convolvulus'], WEEDS_AWA = ['crack_willow', 'blackberry', 'tradescantia', 'convolvulus'];
+  // grow up to n new weeds on map m, in random open spots (not paths, water, doorways or right beside you), keeping at most cap of these daily weeds alive
+  function growWeeds(m, list, n, cap) {
+    var alive = m.ents.filter(function (e) { return e.type === 'weed' && !e.dead && /^sp0\./.test(e.id || ''); }).length, made = 0, pc = (G.map === m) ? pcell() : null;
+    n = Math.min(n, cap - alive);
+    for (var tries = 0; tries < 300 && made < n; tries++) {
+      var c = m.spawnCells[Math.floor(Math.random() * m.spawnCells.length)], x = c[0], y = c[1];
+      if (!m.walk(x, y) || m.t(x, y) === N.TILE_WATER || m.t(x, y) === 3 || m.t(x, y) === 4) continue;
+      if (pc && Math.abs(pc[0] - x) + Math.abs(pc[1] - y) < 3) continue;
+      if (m.ents.some(function (e) { if (e.type !== 'exit' && !e.gate) return false; return (e.cells || [[e.tx, e.ty]]).some(function (q) { return Math.abs(q[0] - x) + Math.abs(q[1] - y) < 3; }); })) continue;
+      var enemy = list[Math.floor(Math.random() * list.length)];
+      m.add(N.E('weed', 'weeds/' + enemy + '_small', x, y, { id: 'sp' + Math.random(), enemy: enemy, solid: true })); m.rebuildOcc(); made++;
+    }
+    return made;
+  }
   function spawnDaily(first) {
     var ng = G.maps.ngahere, nu = G.maps.nursery;
     ng.ents = ng.ents.filter(function (e) { return e.type !== 'wander'; });
@@ -1408,6 +1423,13 @@
     if (S.c2 && S.c2.transformed && G.maps.awa) {   // chapter 2: stoats and feral cats hunt the birds along the awa
       var aw = G.maps.awa; aw.ents = aw.ents.filter(function (e) { return e.type !== 'wander'; });
       spawnWander(aw, 'stoat', 2, 34); if (Math.random() < 0.6) spawnWander(aw, 'feral_cat', 1, 38);
+    }
+
+    // after the Rat King new weeds sprout in random spots every day: about 4 in the ngahere (12 alive at most) and 3 in the awa (8 at most)
+    if (S.won && !first) {
+      var wk = growWeeds(ng, WEEDS_NGAHERE, 4, 12);
+      if (S.c2 && S.c2.transformed && G.maps.awa) wk += growWeeds(G.maps.awa, WEEDS_AWA, 3, 8);
+      if (wk && !S.hints.newweeds) { S.hints.newweeds = true; ui.toast('Weeds keep sprouting in the ngahere now. Tidy them up, it all counts towards your spray tickets.', 4200); }
     }
 
     // pickups
@@ -1710,6 +1732,7 @@
       { value: 'money', label: 'Selling: give $1000', sub: 'For testing the order board.' },
       { value: 'irr', label: 'Nursery: buy the tank and irrigation', sub: 'Sets the dials to dry 3, wet 1, shade 2 days.' },
       { value: 'benches', label: 'Nursery: buy the tank, irrigation and both bench steps', sub: '20 nursery pots, $1000 if you have none.' },
+      { value: 'growweeds', label: 'Weeds: grow a day\'s worth now', sub: 'Needs the Rat King beaten. About 4 in the ngahere, 3 in the awa once it is open.' },
       { value: 'irrsick', label: 'Nursery: give every zone mildew and flies', sub: 'For testing the zone spray.' },
       { value: 'ticketreset', label: 'Spray tickets: take them all away (see them locked)', sub: 'Resets every count to 0 and locks all three zone sprays.' },
       { value: 'ticket29', label: 'Spray tickets: every zone one weed short', sub: 'Dry 29 of 30, wet 49 of 50, shade 79 of 80. The next right-tool weed earns each.' },
@@ -1827,6 +1850,7 @@
       if (v === 'ticketgive') { tix(); ['dry', 'wet', 'shade'].forEach(function (z) { S.tickets[z] = true; S.stats.cnt[z] = Math.max(S.stats.cnt[z] || 0, TICKETS[z].goal); }); ui.toast('All three spray tickets given.', 2400); return; }
       if (v === 'weedpots') { var wn = 0; S.pots.forEach(function (p, i) { if (wn >= 4 || !potVisible(i) || i >= 12 || p.prob) return; if (!p.seed) { p.seed = 'manuka'; p.prog = 0; p.germ = false; p.hp = 3; } p.prob = 'moss'; wn++; }); ui.toast(wn + ' pots have moss now. Tap one and pick Peel by hand.', 2800); return; }
       if (v === 'benches') { var qb = irrState(); qb.tank = true; qb.pipes = true; S.benches = 2; S.won = true; S.potsOut = true; if (S.stage < 8) S.stage = 8; ensurePots(28); refreshOcc(); ui.toast('Tank, irrigation and 20 nursery pots are in.', 2600); return; }
+      if (v === 'growweeds') { var gw = growWeeds(G.maps.ngahere, WEEDS_NGAHERE, 4, 12) + (S.c2 && S.c2.transformed && G.maps.awa ? growWeeds(G.maps.awa, WEEDS_AWA, 3, 8) : 0); refreshOcc(); ui.toast(gw + ' new weeds grew' + (S.won ? '.' : ' (daily weeds are only automatic after the Rat King).'), 2600); return; }
       if (v === 'irrsick') { S.pots.forEach(function (p, i) { if (potVisible(i) && !p.seed) { p.seed = 'manuka'; p.prog = 0; p.germ = false; } if (potVisible(i) && p.seed && !p.prob) p.prob = (i % 2 ? 'powdery_mildew' : 'sciarid_fly'); }); ui.toast('Pots are sick.', 1800); return; }
       if (v === 'irrnight') { var rr = processNight(); ui.say(rr.length ? rr.join('\n\n') : 'A quiet night.'); return; }
       if (v === 'sellplants') {
@@ -1859,7 +1883,7 @@
       ui.hud();
     });
   }
-  G.processNight = processNight; G.countWeeds = countWeeds; G.bumpTicket = bumpTicket; G.night = night; G.newDay = newDay; G.getHunt = function () { return HUNT; }; G.placeCritters = placeCritters; G.hitEnt = hitEnt; G.approach = approach; G.walkToCell = walkToCell; // used by the automated playthrough tests
+  G.processNight = processNight; G.countWeeds = countWeeds; G.growWeeds = growWeeds; G.spawnDaily = spawnDaily; G.bumpTicket = bumpTicket; G.night = night; G.newDay = newDay; G.getHunt = function () { return HUNT; }; G.placeCritters = placeCritters; G.hitEnt = hitEnt; G.approach = approach; G.walkToCell = walkToCell; // used by the automated playthrough tests
   var last = 0;
   function frame(ts) {
     requestAnimationFrame(frame);

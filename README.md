@@ -188,3 +188,7 @@ Two steps at the order board, each needs irrigation first and step 2 needs step 
 ### Tradescantia replaces barberry (14 Dec)
 
 The chapter 1 barberry weed is now tradescantia (`tradescantia` in `js/data.js`): a soft mat you roll up by hand (best), loppers and spray only slow it, and the weed eater leaves scraps that root and spread. Same ngahere spots and the same slot in the 19 foes. Art is cut from Elliot's mock-up by `tools/cut_tradescantia.py` (source `tools/weed_source/tradescantia_sheet.png`). Old saves carry a seen or learned barberry over (`S.seen` and `S.learned`). The wetland blackberry keeps the old prickly barberry fight as its own entry. The old barberry sprites are still in `assets/weeds/` but unused.
+
+## Daily weeds (after the Rat King)
+
+Once the Rat King is beaten, new weeds sprout in random open spots every morning: about 4 in the ngahere (at most 12 of these daily weeds alive at once) and 3 in the awa once it is open (at most 8). Species are `WEEDS_NGAHERE` and `WEEDS_AWA` in `js/game.js`, placement is `growWeeds()` (not on paths, gravel, water, doorways or right beside you). They are saved like the spread weeds (`sp0.` ids) and count towards the spray tickets the normal way. Chapter 1 before the Rat King is unchanged. Debug menu: "Weeds: grow a day's worth now".

@@ -1970,6 +1970,15 @@
       N.makeGenSprites(); $('loadbar').classList.add('done'); btn.disabled = false; cont.disabled = false;
     });
     var vt = $('version-tag'); if (vt && N.VERSION) { var vv = N.VERSION; vt.textContent = 'Version ' + vv.slice(0, 2) + '.' + vv.slice(2, 4) + '.' + vv.slice(4, 6) + ' build ' + vv.slice(6); }   // e.g. Version 26.12.11 build 2046
+    // the "new version" banner: the site publishes version.json with the latest version. If it is newer than the one this page loaded, offer a reload.
+    function checkUpdate() {
+      var tt = $('title'), bn = $('update-banner'); if (!bn || !tt || tt.hidden || !N.VERSION || !window.fetch) return;
+      fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j || !j.v || String(j.v) <= String(N.VERSION)) return;
+        bn.hidden = false; $('update-btn').onclick = function () { location.href = location.pathname + '?u=' + j.v + (N.debugMode ? '&debug' : ''); };   // a fresh address skips any cached copy of the page
+      }).catch(function () {});
+    }
+    checkUpdate(); document.addEventListener('visibilitychange', function () { if (!document.hidden) checkUpdate(); });
     var cont = $('continue-btn'), sv = N.peekSave();
     if (sv) { cont.hidden = false; cont.textContent = 'Continue: ' + sv.S.name + ', day ' + sv.S.day; }
     cont.disabled = true;

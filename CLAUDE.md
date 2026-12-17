@@ -16,7 +16,7 @@ An 8-bit native conservation collecting game for Sam (a work secret Santa gift).
 ## Commands
 - Serve: `python3 -m http.server 8123` from the repo root (it can die between turns, restart it).
 - Tests: `cd tests && node <name>.js` (Playwright, see `tests/README.md`). Run long tests in the background and never sleep-poll.
-- Before every push: `python3 tools/bump_version.py` (cache busting and the title screen version), and check changed files for em or en dashes, the count must be 0: `grep -c $'\xe2\x80\x94\|\xe2\x80\x93' <files>`.
+- Before every push: `python3 tools/bump_version.py` (cache busting, the title screen version and `version.json` for the update banner), and check changed files for em or en dashes, the count must be 0: `grep -c $'\xe2\x80\x94\|\xe2\x80\x93' <files>`.
 - Regenerate the asset list: glob `assets/**/*.png`, take the path without `assets/` and `.png`, and replace `NQ.ASSETS = [...]` in `js/assetlist.js`.
 
 ## Rules (Sam's, from the hub)

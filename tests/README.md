@@ -29,6 +29,7 @@ Needs `playwright` (`require('playwright')` must resolve). Screenshots go to `te
 | `visit_script.js` | Runs the Apps Script in node with fake Google services: repeats within 20 minutes skipped, bad ids refused, daily cap enforced (plain node) |
 | `bench_pots_tap.js` | Every nursery pot (including the bench step ones) is hit by a tap on its sprite, not the shed or order board, and pot 23 can be walked up to |
 | `mahoe_regrow.js` | The tutorial mahoe seed (the only mahoe on the ground) grows back about 40% a night after the Rat King, never before |
+| `grove_trees.js` | The grown forest: one planted species at a time grows into a seed tree, and all of them can be shaken again every new day |
 | `lib.js` | Helpers: `helpers(page)` gives `settle`, `tapWorld`, `go`, `battleBtn` |
 
 Useful debug hooks on the page: `NQ.S` (state), `NQ.G.approach(entity)`, `NQ.G.processNight()`, `NQ.G.night()`, `NQ.G.newDay()`, `NQ.G.maps`, `NQ.G.countWeeds(res)`, `NQ.G.bumpTicket(zone, n)`, `NQ.tix()`. Add `?debug` to the URL for the Debug menu (it never saves).

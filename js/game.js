@@ -1382,7 +1382,7 @@
   }
   function newDay() {
     // trees can be shaken again
-    ['ngahere', 'awa'].forEach(function (mid) { if (G.maps[mid]) G.maps[mid].ents.forEach(function (e) {
+    ['ngahere', 'awa', 'plot', 'wet'].forEach(function (mid) { if (G.maps[mid]) G.maps[mid].ents.forEach(function (e) {   // plot and wet hold the grown forest seed trees
       if (e.type === 'tree') e.shaken = false;
       if (S.won && e.type === 'pickup' && e.kind === 'seed' && e.dead && Math.random() < 0.4) e.dead = false;   // after the Rat King the forest floor grows new seeds, the tutorial māhoe seed too (it is the only māhoe source)
     }); });
@@ -1885,7 +1885,7 @@
       ui.hud();
     });
   }
-  G.processNight = processNight; G.countWeeds = countWeeds; G.growWeeds = growWeeds; G.spawnDaily = spawnDaily; G.bumpTicket = bumpTicket; G.night = night; G.newDay = newDay; G.getHunt = function () { return HUNT; }; G.placeCritters = placeCritters; G.hitEnt = hitEnt; G.approach = approach; G.walkToCell = walkToCell; // used by the automated playthrough tests
+  G.processNight = processNight; G.countWeeds = countWeeds; G.applyTransform = applyTransform; G.growWeeds = growWeeds; G.spawnDaily = spawnDaily; G.bumpTicket = bumpTicket; G.night = night; G.newDay = newDay; G.getHunt = function () { return HUNT; }; G.placeCritters = placeCritters; G.hitEnt = hitEnt; G.approach = approach; G.walkToCell = walkToCell; // used by the automated playthrough tests
   var last = 0;
   function frame(ts) {
     requestAnimationFrame(frame);

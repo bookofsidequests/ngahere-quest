@@ -29,3 +29,8 @@ function doPost(e) {
   return out('ok');
 }
 function out(s) { return ContentService.createTextOutput(s); }
+
+/* Checks: open the web app address in a browser and it says the log is running (doGet). In the editor, pick testVisit and press Run to add a test row
+   (it also asks you to authorise the script the first time). If neither works, look at Executions in the left menu of the Apps Script editor for errors. */
+function doGet() { return out('Ngahere Quest visit log is running.'); }
+function testVisit() { doPost({ parameter: { id: 'abcdef0123456789', v: '0', m: 'mouse' } }); }

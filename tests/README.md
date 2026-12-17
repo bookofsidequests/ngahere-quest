@@ -22,6 +22,7 @@ Needs `playwright` (`require('playwright')` must resolve). Screenshots go to `te
 | `debug_tickets.js` | The debug menu ticket shortcuts |
 | `pressure_messages.js` | The morning pest pressure line, locked and unlocked |
 | `hunt_layouts_bot.js` | A greedy bot beats all three Stoat Queen hunt layouts (plain node, no browser) |
+| `dig_out.js` | Dig a planted plant out of a restoration zone: patch clears, seed returns, opened stages stay open |
 | `lib.js` | Helpers: `helpers(page)` gives `settle`, `tapWorld`, `go`, `battleBtn` |
 
 Useful debug hooks on the page: `NQ.S` (state), `NQ.G.approach(entity)`, `NQ.G.processNight()`, `NQ.G.night()`, `NQ.G.newDay()`, `NQ.G.maps`, `NQ.G.countWeeds(res)`, `NQ.G.bumpTicket(zone, n)`, `NQ.tix()`. Add `?debug` to the URL for the Debug menu (it never saves).

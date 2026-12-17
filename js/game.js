@@ -1457,7 +1457,11 @@
     z.st.cells.forEach(function (c) { if (c.st === 'planted' && st.species.indexOf(c.sp) >= 0) { planted++; if (isEstablished(c)) est++; } });
     return { st: st, est: est, planted: planted, need: st.need, met: est >= st.need };
   }
-  function unlockedStage(z) { z = z || ZONES.dry; var n = 1; while (n < z.def.stages.length && stageInfo(n, z).met) n++; return n; }
+  function unlockedStage(z) {   // a stage stays open once it has been reached, even if you later dig plants out to replant
+    z = z || ZONES.dry; var n = 1; while (n < z.def.stages.length && stageInfo(n, z).met) n++;
+    if (n > (z.st.maxOpen || 1)) z.st.maxOpen = n;
+    return z.st.maxOpen || n;
+  }
   N.plotInfo = function (which) {
     var z = which === 'wet' ? ZONES.wet : ZONES.dry, c = z.st, pl = plantedCells(z); return { transformed: !!c.transformed, weedFree: pl.filter(function (x) { return x.weed === 0; }).length, plantedCount: pl.length, unlocked: c.unlocked, prepped: c.prepped, done: c.done, open: unlockedStage(z), mulch: c.mulch, cells: c.cells, stages: z.def.stages.map(function (s) { return stageInfo(s.n, z); }) };
   };
@@ -1570,12 +1574,21 @@
     if (cell.st === 'planted') {
       var sd = N.seed[cell.sp], sn = stageOfSpecies(cell.sp, z) || 1, look = ['seedling', 'sapling', 'young tree', 'grown plant'][lookStage(cell)];
       var pick = await ui.choose(sd.maori + ' (stage ' + sn + ', ' + z.def.stages[sn - 1].name + ')',
-        look + ', ' + cell.nights + ' night' + (cell.nights === 1 ? '' : 's') + ' in. Weeds ' + cell.weed + '/3, health ' + cell.hp + '/3.' + (isEstablished(cell) ? ' Established.' : (cell.weed >= 2 ? ' Choked by weeds, it has stopped growing.' : '')), [mulchItem]);
+        look + ', ' + cell.nights + ' night' + (cell.nights === 1 ? '' : 's') + ' in. Weeds ' + cell.weed + '/3, health ' + cell.hp + '/3.' + (isEstablished(cell) ? ' Established.' : (cell.weed >= 2 ? ' Choked by weeds, it has stopped growing.' : '')), [mulchItem, { value: 'dig', label: 'Dig it out', sub: 'Clears the patch so you can plant something else. You get the seed back.', icon: 'objects/seed_pickup' }]);
       if (pick === 'mulch') spreadMulch(cell);
+      else if (pick === 'dig') await digOut(cell, sd);
       return;
     }
     var ch = await ui.choose('Cleared patch', 'Bare soil, ready for a plant.', [{ value: 'plant', label: 'Plant a seedling', sub: S.ride ? 'Pick a grown seedling from the nursery pots.' : 'Needs an e-bike or a ute to haul the plants out.' }, mulchItem]);
     if (ch === 'mulch') spreadMulch(cell); else if (ch === 'plant') await plantOut(cell);
+  }
+  // lift a plant out to make room for another (the stage you reached stays open). The seed comes back to the pouch.
+  async function digOut(cell, sd) {
+    var yes = await ui.confirm('Dig out the ' + sd.maori + '?', 'The patch goes back to bare soil and you get the seed back, ready to pot up again. The stages you have already opened stay open.', 'Dig it out', 'Leave it');
+    if (!yes) return;
+    S.seeds.push(cell.sp); cell.st = 'cleared'; cell.sp = null; cell.nights = 0; cell.weed = 0; cell.hp = 3;
+    N.spend(1); N.passTime(10); N.audio.play('good'); ui.hud(); refreshOcc();
+    ui.toast(sd.maori + ' is out. The seed is back in your pouch.', 3000);
   }
   function spreadMulch(cell) { var c = curZone().st; c.mulch--; cell.mulch = true; N.spend(0.25); N.audio.play('good'); ui.toast('Mulch down. Weeds will struggle here.'); }
   function takeMulch() {

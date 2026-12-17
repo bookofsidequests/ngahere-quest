@@ -1384,7 +1384,7 @@
     // trees can be shaken again
     ['ngahere', 'awa'].forEach(function (mid) { if (G.maps[mid]) G.maps[mid].ents.forEach(function (e) {
       if (e.type === 'tree') e.shaken = false;
-      if (S.won && e.type === 'pickup' && e.kind === 'seed' && e.dead && e.id !== 'tutSeed' && Math.random() < 0.4) e.dead = false;   // after the Rat King the forest floor grows new seeds
+      if (S.won && e.type === 'pickup' && e.kind === 'seed' && e.dead && Math.random() < 0.4) e.dead = false;   // after the Rat King the forest floor grows new seeds, the tutorial māhoe seed too (it is the only māhoe source)
     }); });
     refreshOcc();
     S.soldToday = {}; growGrove(ZONES.dry); growGrove(ZONES.wet); S.clock = DAY_START; G.warn30 = G.warn10 = false;

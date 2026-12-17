@@ -3,7 +3,7 @@
 (function (N) {
   var T = N.T, $ = function (id) { return document.getElementById(id); }, ui = N.ui;
   var cv = $('game'), g = cv.getContext('2d');
-  N.VISIT_URL = '';   // paste the web app URL from docs/visit-log/apps_script.gs here to switch the anonymous visit log on
+  N.VISIT_URL = 'https://script.google.com/macros/s/AKfycbxZxbTubtbJu1BfqBM6VZ6AnS_v2M0GHREofbNhKiC_yIu-lyFAVTbavQu9224nzP24og/exec';   // paste the web app URL from docs/visit-log/apps_script.gs here to switch the anonymous visit log on
   var G = N.G = { map: null, maps: {}, t: 0, cam: { x: 0, y: 0 }, player: null, follower: null, mode: 'title', Z: 1, LW: 0, LH: 0,
     busy: false, pending: null, marker: null, noEnc: 0, tNow: 0, hudT: 0 };
   var S = null; // game state (also N.S)

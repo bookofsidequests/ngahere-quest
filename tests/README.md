@@ -30,3 +30,5 @@ Needs `playwright` (`require('playwright')` must resolve). Screenshots go to `te
 | `lib.js` | Helpers: `helpers(page)` gives `settle`, `tapWorld`, `go`, `battleBtn` |
 
 Useful debug hooks on the page: `NQ.S` (state), `NQ.G.approach(entity)`, `NQ.G.processNight()`, `NQ.G.night()`, `NQ.G.newDay()`, `NQ.G.maps`, `NQ.G.countWeeds(res)`, `NQ.G.bumpTicket(zone, n)`, `NQ.tix()`. Add `?debug` to the URL for the Debug menu (it never saves).
+
+Note: the page now ships with the real visit log address. Tests that open the game without `?debug` and without stubbing it (for example `daily_weeds.js`) would add rows to the real Sheet if the network lets them through. The cloud sandbox blocks that host, but on a normal machine route `**/script.google.com/**` to a stub first.
